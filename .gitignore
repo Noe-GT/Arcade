@@ -1,0 +1,7 @@
+*.txt
+*.a
+*.o
+*.log
+bin/
+vgcore*
+*.sh
