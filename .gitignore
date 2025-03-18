@@ -3,8 +3,4 @@ bin/
 *.o
 arcade
 a.out
-unit_tests*
-*.txt
-*.a
-*.so
-*.sh
+vgcore*
