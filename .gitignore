@@ -1,7 +1,10 @@
+.vscode
+bin/
+*.o
+arcade
+a.out
+unit_tests*
 *.txt
 *.a
-*.o
-*.log
-bin/
-vgcore*
+*.so
 *.sh
