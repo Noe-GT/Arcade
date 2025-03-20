@@ -1,6 +1,8 @@
 .vscode
 bin/
 *.o
+lib/
+*.so
 arcade
 a.out
 vgcore*
