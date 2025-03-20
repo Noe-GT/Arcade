@@ -1,0 +1,40 @@
+##
+## EPITECH PROJECT, 2025
+## Arcade
+## File description:
+## Makefile
+##
+
+ROOT	=	../../..
+
+CXX	=	g++
+CXXFLAGS	=	-std=c++20 -Wall -Wextra -Werror -fno-gnu-unique -g3
+CPPFLAGS	=	-I$(ROOT)/include
+
+BIN_DIR	=	bin
+LIB_DIR	=	$(ROOT)/lib
+
+SRCS	=	\
+
+OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
+
+LIB	=	$(LIB_DIR)/arcade_minesweeper.so
+
+all:	$(LIB)
+
+$(LIB):	$(OBJS)
+	@mkdir -p $(LIB_DIR)
+	$(CXX) -shared -o $(LIB) $(OBJS)
+
+$(BIN_DIR)/%.o:	%.cpp
+	@mkdir -p $(BIN_DIR)
+	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS)
+
+clean:
+	rm -rf $(BIN_DIR)
+
+fclean:	clean
+
+re:	fclean all
+
+.PHONY:	all clean fclean re
