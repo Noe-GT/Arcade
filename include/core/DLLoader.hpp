@@ -11,7 +11,7 @@
 #include <dlfcn.h>
 #include <string>
 #include <functional>
-#include "Exception.hpp"
+#include "Exceptions.hpp"
 
 class DLLoader
 {
@@ -20,7 +20,7 @@ class DLLoader
         {
             this->_lib = dlopen(libName.c_str(), RTLD_LAZY);
             if (!this->_lib)
-                throw DLLoaderException("Failed to open library.");
+                throw LibraryLoadingException("Failed to open library.");
         };
 
         ~DLLoader()
@@ -35,7 +35,7 @@ class DLLoader
             std::function<T *()> func = reinterpret_cast<T *(*)()>(dlsym(this->_lib, instanceName.c_str()));
 
             if (!func)
-                throw DLLoaderException("Failed to get function.");
+                throw LibraryLoadingException("Failed to get function.");
             return func();
         };
 

@@ -13,7 +13,7 @@ CPPFLAGS	=	-I$(ROOT)/include
 
 BIN_DIR	=	bin
 
-SRCS	=	Exception.cpp	\
+SRCS	=	Exceptions.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
