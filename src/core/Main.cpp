@@ -5,17 +5,23 @@
 ** Main
 */
 
-#include "core/Main.hpp"
+#include "core/Core.hpp"
 
 int main(int ac, char **av)
 {
     try {
         if (ac != 2)
             throw ParametersException("Binary must be launched with one parameter");
-    } catch(const ParametersException &e) {
+    } catch (const ParametersException &e) {
         std::cerr << e.what() << std::endl;
         return 84;
     }
-    std::cout << av[1] << std::endl;
+    try {
+        Core core(av[1]);
+    } catch (const LibraryLoadingException &e) {
+        std::cerr << e.what() << std::endl;
+        return 84;
+    }
+    std::cout << "OK" << std::endl;
     return 0;
 }

@@ -14,6 +14,7 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 
 SRCS	=	Main.cpp	\
+			Core.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
