@@ -22,11 +22,4 @@ class Exception : public std::exception
         std::string _exception;
 };
 
-class DLLoaderException : public Exception
-{
-    public:
-        DLLoaderException(const std::string &exception) noexcept;
-        ~DLLoaderException() noexcept;
-};
-
 #endif /* !EXCEPTION_HPP_ */
