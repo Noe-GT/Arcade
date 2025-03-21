@@ -32,17 +32,17 @@ $ make
 ```shell
 $ make core
 ```
-> Will compile only the core of the program
+> Will compile only the core of the program.
 
 ```shell
 $ make graphicals
 ```
-> Will compile only the graphical libraries
+> Will only compile the graphical libraries.
 
 ```shell
 $ make games
 ```
-> Will compile only the games
+> Will only compile the games.
 
 > **Note:** Shared Objects will be located in ```./lib/``` folder at the root of this project.
 
@@ -59,7 +59,7 @@ $ ./arcade ./lib/arcade_[GRAPHIC_LIBRARY].so
 
 ---
 
-You can find the technical documentation [here](./doc/documentation.md)
+You can find the technical documentation [here](./doc/documentation.md).
 
 ## Credit
 
