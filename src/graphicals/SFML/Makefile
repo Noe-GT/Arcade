@@ -8,7 +8,7 @@
 ROOT	=	../../..
 
 CXX	=	g++
-CXXFLAGS	=	-std=c++20 -Wall -Wextra -Werror -fno-gnu-unique -g3 -lsfml-graphics -lsfml-window -lsfml-system
+CXXFLAGS	=	-std=c++20 -Wall -Wextra -Werror -fno-gnu-unique -g3
 CPPFLAGS	=	-I$(ROOT)/include
 
 BIN_DIR	=	bin
@@ -26,7 +26,7 @@ all:	$(LIB)
 
 $(LIB):	$(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS)
+	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS) -lsfml-graphics -lsfml-window -lsfml-system
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)

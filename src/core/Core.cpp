@@ -9,9 +9,8 @@
 
 Core::Core(const std::string &graphicalLib)
 {
-    DLLoader loader(graphicalLib);
-
-    this->_graphical.reset(loader.getInstance<IGraphical>("arcadeEntryPoint"));
+    this->_loader = std::make_unique<DLLoader>(graphicalLib);
+    this->_graphical.reset(this->_loader->getInstance<IGraphical>("arcadeEntryPoint"));
 }
 
 std::unique_ptr<IGame> &Core::getGame()

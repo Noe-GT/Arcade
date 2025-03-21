@@ -24,6 +24,7 @@ class Core
         std::unique_ptr<IGraphical> &getGraphical();
 
     private:
+        std::unique_ptr<DLLoader> _loader;
         std::unique_ptr<IGame> _game;
         std::unique_ptr<IGraphical> _graphical;
 };
