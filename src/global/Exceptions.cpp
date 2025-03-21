@@ -2,17 +2,13 @@
 ** EPITECH PROJECT, 2025
 ** Arcade
 ** File description:
-** Exception
+** Exceptions
 */
 
-#include "global/Exception.hpp"
+#include "global/Exceptions.hpp"
 
 Exception::Exception(const std::string &exception) noexcept:
     _exception(exception)
-{
-}
-
-Exception::~Exception() noexcept
 {
 }
 
@@ -26,15 +22,7 @@ ParametersException::ParametersException(const std::string &exception) noexcept:
 {
 }
 
-ParametersException::~ParametersException() noexcept
-{
-}
-
 LibraryLoadingException::LibraryLoadingException(const std::string &exception) noexcept:
     Exception(exception)
-{
-}
-
-LibraryLoadingException::~LibraryLoadingException() noexcept
 {
 }
