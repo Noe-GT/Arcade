@@ -11,7 +11,7 @@
 class IGame
 {
     public:
-        ~IGame() = default;
+        virtual ~IGame() = default;
 };
 
 #endif /* !IGAME_HPP_ */
