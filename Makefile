@@ -5,6 +5,8 @@
 ## Makefile
 ##
 
+GLOBAL_DIR	=	src/global
+
 CORE_DIR	=	src/core
 
 GAMES_DIRS	=	src/games
@@ -19,7 +21,10 @@ GRAPHICALS	=	#$(GRAPHICAL_DIRS)/nCurses	\
 LIB_DIR	=	lib
 EXEC	=	arcade
 
-all:	core games graphicals
+all:	global core games graphicals
+
+global:
+	make -C $(GLOBAL_DIR)
 
 core:
 	make -C $(CORE_DIR)
@@ -32,6 +37,7 @@ graphicals:
 
 clean:
 	rm -rf $(LIB_DIR)
+	make clean -C $(GLOBAL_DIR)
 	make clean -C $(CORE_DIR)
 	$(foreach file, $(GAMES), make clean -C $(file);)
 	$(foreach file, $(GRAPHICALS), make clean -C $(file);)
