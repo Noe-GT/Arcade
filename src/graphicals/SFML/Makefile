@@ -8,13 +8,13 @@
 ROOT	=	../../..
 
 CXX	=	g++
-CXXFLAGS	=	-std=c++20 -Wall -Wextra -Werror -fno-gnu-unique -g3
+CXXFLAGS	=	-std=c++20 -Wall -Wextra -Werror -fno-gnu-unique -g3 -lsfml-graphics -lsfml-window -lsfml-system
 CPPFLAGS	=	-I$(ROOT)/include
 
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	\
+SRCS	=	SFML.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 

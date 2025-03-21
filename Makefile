@@ -13,10 +13,10 @@ GAMES_DIRS	=	src/games
 GAMES	=	#$(GAMES_DIRS)/minesweeper	\
 			#$(GAMES_DIRS)/snake
 
-GRAPHICAL_DIRS	=	src/graphical
-GRAPHICALS	=	#$(GRAPHICAL_DIRS)/nCurses	\
+GRAPHICAL_DIRS	=	src/graphicals
+GRAPHICALS	=	$(GRAPHICAL_DIRS)/SFML	\
+				#$(GRAPHICAL_DIRS)/nCurses	\
 				#$(GRAPHICAL_DIRS)/SDL2	\
-				#$(GRAPHICAL_DIRS)/SFML
 
 LIB_DIR	=	lib
 EXEC	=	arcade

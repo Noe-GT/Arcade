@@ -20,7 +20,7 @@ class DLLoader
         {
             this->_lib = dlopen(libName.c_str(), RTLD_LAZY);
             if (!this->_lib)
-                throw LibraryLoadingException("Failed to open library.");
+                throw LibraryLoadingException(dlerror());
         };
 
         ~DLLoader()
@@ -35,7 +35,7 @@ class DLLoader
             std::function<T *()> func = reinterpret_cast<T *(*)()>(dlsym(this->_lib, instanceName.c_str()));
 
             if (!func)
-                throw LibraryLoadingException("Failed to get function.");
+                throw LibraryLoadingException(dlerror());
             return func();
         };
 

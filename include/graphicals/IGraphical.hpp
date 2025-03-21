@@ -12,7 +12,7 @@ class IGraphical
 {
     public:
         ~IGraphical() = default;
-        virtual void display() const = 0;
+        virtual void runWindow() = 0;
 };
 
 #endif /* !IGRAPHICAL_HPP_ */

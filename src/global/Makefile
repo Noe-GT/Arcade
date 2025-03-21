@@ -21,7 +21,7 @@ all:	$(OBJS)
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)
-	$(CXX) -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS)
+	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS)
 
 clean:
 	rm -rf $(BIN_DIR)
