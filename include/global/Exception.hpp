@@ -22,4 +22,11 @@ class Exception : public std::exception
         std::string _exception;
 };
 
+class LibraryLoadingException: public Exception
+{
+    public:
+        LibraryLoadingException(const std::string &exception) noexcept;
+        ~LibraryLoadingException() noexcept;
+};
+
 #endif /* !EXCEPTION_HPP_ */

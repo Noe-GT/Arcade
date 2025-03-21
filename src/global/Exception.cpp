@@ -20,3 +20,12 @@ const char *Exception::what() const noexcept
 {
     return this->_exception.c_str();
 }
+
+LibraryLoadingException::LibraryLoadingException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}
+
+LibraryLoadingException::~LibraryLoadingException() noexcept
+{
+}
