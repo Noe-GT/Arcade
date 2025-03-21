@@ -16,8 +16,16 @@ SFML::SFML():
 
 void SFML::runWindow()
 {
-    while (this->_window.isOpen())
+    sf::Event event;
+    while (this->_window.isOpen()) {
+        while (this->_window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed ||
+                (event.type == sf::Event::KeyPressed && event.key.code ==
+                sf::Keyboard::Escape))
+                this->_window.close();
+        }
         this->_window.display();
+    }
 }
 
 extern "C"

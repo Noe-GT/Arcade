@@ -11,7 +11,7 @@
 class IGraphical
 {
     public:
-        ~IGraphical() = default;
+        virtual ~IGraphical() = default;
         virtual void runWindow() = 0;
 };
 
