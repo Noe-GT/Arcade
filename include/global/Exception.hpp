@@ -22,6 +22,13 @@ class Exception : public std::exception
         std::string _exception;
 };
 
+class ParametersException: public Exception
+{
+    public:
+        ParametersException(const std::string &exception) noexcept;
+        ~ParametersException() noexcept;
+};
+
 class LibraryLoadingException: public Exception
 {
     public:

@@ -9,8 +9,13 @@
 
 int main(int ac, char **av)
 {
-    (void)ac;
-    (void)av;
-    std::cout << "Test" << std::endl;
+    try {
+        if (ac != 2)
+            throw ParametersException("Binary must be launched with one parameter");
+    } catch(const ParametersException &e) {
+        std::cerr << e.what() << std::endl;
+        return 84;
+    }
+    std::cout << av[1] << std::endl;
     return 0;
 }

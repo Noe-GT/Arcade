@@ -9,5 +9,6 @@
 #define MAIN_HPP_
 
 #include <iostream>
+#include "global/Exception.hpp"
 
 #endif /* !MAIN_HPP_ */
