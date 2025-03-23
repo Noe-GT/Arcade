@@ -23,6 +23,7 @@ class SDL2 : public IGraphical {
     private:
         SDL_Surface *_surface;
         SDL_Window *_window;
+        bool _isRunning;
 };
 
 #endif /* !SDL2_HPP_ */

@@ -14,15 +14,23 @@ SDL2::SDL2(): _surface(nullptr), _window(nullptr) {
     SDL_WINDOWPOS_UNDEFINED, 1280, 720, SDL_WINDOW_SHOWN);
     if (!_window)
         throw LibraryLoadingException("Failed to create window SDL2");
+    this->_isRunning = true;
 }
 
 void SDL2::runWindow() {
+    SDL_Event event;
 
+    while (this->_isRunning) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT)
+                this->_isRunning = false;
+        }
+    }
 }
 
 SDL2::~SDL2() {
     if (this->_window)
-        SDL_DestroyWindow(_window);
+        SDL_DestroyWindow(this->_window);
     SDL_Quit();
 }
 
