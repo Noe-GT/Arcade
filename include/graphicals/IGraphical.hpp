@@ -7,6 +7,9 @@
 
 #ifndef IGRAPHICAL_HPP_
 #define IGRAPHICAL_HPP_
+#include <iostream>
+#include <memory>
+#include <vector>
 
 class IGraphical
 {

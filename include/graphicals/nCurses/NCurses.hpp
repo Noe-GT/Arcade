@@ -8,4 +8,18 @@
 #ifndef NCURSES_HPP_
 #define NCURSES_HPP_
 
+#include "graphicals/IGraphical.hpp"
+#include <ncurses.h>
+
+class NCurses : public IGraphical
+{
+    public:
+        NCurses();
+        ~NCurses();
+        void runWindow() final;
+    private:
+        WINDOW *_window;
+        std::vector<std::vector<int>> _data;
+};
+
 #endif /* !NCURSES_HPP_ */

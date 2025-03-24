@@ -14,7 +14,7 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	\
+SRCS	=	NCurses.cpp \
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
@@ -26,7 +26,7 @@ all:	$(LIB)
 
 $(LIB):	$(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS)
+	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS) -lncurses
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)
