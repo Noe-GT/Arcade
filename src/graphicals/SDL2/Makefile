@@ -14,9 +14,11 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	\
+SRCS	=	SDL2.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
+
+GLOBAL_OBJS	=	../../global/bin/*.o
 
 LIB	=	$(LIB_DIR)/arcade_sdl2.so
 
@@ -24,11 +26,11 @@ all:	$(LIB)
 
 $(LIB):	$(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CXX) -shared -o $(LIB) $(OBJS)
+	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS) -lSDL2
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)
-	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS)
+	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS) -lSDL2
 
 clean:
 	rm -rf $(BIN_DIR)

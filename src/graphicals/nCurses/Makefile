@@ -18,13 +18,15 @@ SRCS	=	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
+GLOBAL_OBJS	=	../../global/bin/*.o
+
 LIB	=	$(LIB_DIR)/arcade_ncurses.so
 
 all:	$(LIB)
 
 $(LIB):	$(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CXX) -shared -o $(LIB) $(OBJS)
+	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS)
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)

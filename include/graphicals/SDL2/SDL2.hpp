@@ -6,6 +6,25 @@
 */
 
 #ifndef SDL2_HPP_
-#define SDL2_HPP_
+    #define SDL2_HPP_
+
+    #include "../IGraphical.hpp"
+    #include "global/Exceptions.hpp"
+    #include <SDL2/SDL.h>
+    #include <memory>
+    #include <iostream>
+
+class SDL2 : public IGraphical {
+    public:
+        SDL2();
+        ~SDL2();
+        void runWindow() final;
+
+    private:
+        std::shared_ptr<SDL_Surface> _surface;
+        std::shared_ptr<SDL_Window> _window;
+        SDL_Event _event;
+        bool _isRunning;
+};
 
 #endif /* !SDL2_HPP_ */
