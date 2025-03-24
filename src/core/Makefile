@@ -14,15 +14,18 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 
 SRCS	=	Main.cpp	\
+			Core.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
+
+GLOBAL_OBJS	=	../global/bin/*.o
 
 EXEC	=	arcade
 
 all:	$(ROOT)/$(EXEC)
 
 $(ROOT)/$(EXEC):	$(OBJS)
-	$(CXX) -o $(EXEC) $(OBJS)
+	$(CXX) -o $(EXEC) $(OBJS) $(GLOBAL_OBJS)
 	@mv $(EXEC) $(ROOT)
 
 $(BIN_DIR)/%.o:	%.cpp

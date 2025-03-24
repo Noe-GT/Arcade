@@ -5,21 +5,26 @@
 ## Makefile
 ##
 
+GLOBAL_DIR	=	src/global
+
 CORE_DIR	=	src/core
 
 GAMES_DIRS	=	src/games
 GAMES	=	#$(GAMES_DIRS)/minesweeper	\
 			#$(GAMES_DIRS)/snake
 
-GRAPHICAL_DIRS	=	src/graphical
-GRAPHICALS	=	#$(GRAPHICAL_DIRS)/nCurses	\
+GRAPHICAL_DIRS	=	src/graphicals
+GRAPHICALS	=	$(GRAPHICAL_DIRS)/SFML	\
+				#$(GRAPHICAL_DIRS)/nCurses	\
 				#$(GRAPHICAL_DIRS)/SDL2	\
-				#$(GRAPHICAL_DIRS)/SFML
 
 LIB_DIR	=	lib
 EXEC	=	arcade
 
-all:	core games graphicals
+all:	global core games graphicals
+
+global:
+	make -C $(GLOBAL_DIR)
 
 core:
 	make -C $(CORE_DIR)
@@ -32,6 +37,7 @@ graphicals:
 
 clean:
 	rm -rf $(LIB_DIR)
+	make clean -C $(GLOBAL_DIR)
 	make clean -C $(CORE_DIR)
 	$(foreach file, $(GAMES), make clean -C $(file);)
 	$(foreach file, $(GRAPHICALS), make clean -C $(file);)
