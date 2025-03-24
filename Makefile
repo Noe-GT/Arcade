@@ -16,7 +16,7 @@ GAMES	=	#$(GAMES_DIRS)/minesweeper	\
 GRAPHICAL_DIRS	=	src/graphicals
 GRAPHICALS	=	$(GRAPHICAL_DIRS)/SFML	\
 				$(GRAPHICAL_DIRS)/nCurses	\
-				#$(GRAPHICAL_DIRS)/SDL2	\
+				$(GRAPHICAL_DIRS)/SDL2	\
 
 LIB_DIR	=	lib
 EXEC	=	arcade

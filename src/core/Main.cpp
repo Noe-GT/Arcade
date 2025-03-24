@@ -18,7 +18,8 @@ int main(int ac, char **av)
     }
     try {
         Core core(av[1]);
-        // core.getGraphical()->runWindow(); // valgrind errors here !!!
+//        Data data;
+//        core.getGraphical()->display(data); // valgrind errors here !!!
     } catch (const LibraryLoadingException &e) {
         std::cerr << e.what() << std::endl;
         return 84;

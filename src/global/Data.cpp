@@ -1,0 +1,27 @@
+/*
+** EPITECH PROJECT, 2025
+** Arcade
+** File description:
+** Data
+*/
+
+#include "global/Data.hpp"
+
+Data::Data()
+{
+}
+
+std::vector<std::vector<int>> &Data::getGameMap()
+{
+    return this->_gameMap;
+}
+
+std::map<int, std::pair<std::string, char>> &Data::getMapReferences()
+{
+    return this->_mapReferences;
+}
+
+std::queue<Event> &Data::getEventsQueue()
+{
+    return this->_eventsQueue;
+}
