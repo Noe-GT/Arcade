@@ -23,7 +23,8 @@ class Data
         std::vector<std::vector<int>> &getGameMap();
         std::map<int, std::pair<std::string, char>> &getMapReferences();
         std::queue<Event> &getEventsQueue();
-
+        void pushEvent(Event event);
+        Event popEvent();
     private:
         std::vector<std::vector<int>> _gameMap;
         std::map<int, std::pair<std::string, char>> _mapReferences;

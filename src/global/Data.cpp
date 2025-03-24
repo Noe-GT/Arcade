@@ -25,3 +25,16 @@ std::queue<Event> &Data::getEventsQueue()
 {
     return this->_eventsQueue;
 }
+
+Event Data::popEvent()
+{
+    Event tmp = this->_eventsQueue.front();
+
+    this->_eventsQueue.pop();
+    return tmp;
+}
+
+void Data::pushEvent(Event event)
+{
+    this->_eventsQueue.push(event);
+}

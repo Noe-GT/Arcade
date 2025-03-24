@@ -16,7 +16,8 @@ class NCurses : public IGraphical
     public:
         NCurses();
         ~NCurses();
-        void runWindow() final;
+        void display(Data &data) final;
+        void catchEvent(Data &data) final;
     private:
         WINDOW *_window;
         std::vector<std::vector<int>> _data;
