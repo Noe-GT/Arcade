@@ -22,21 +22,14 @@ class Event {
             MOUSE_MOVE,
             UNKNOWN
         };
-        enum class State {
-            NONE,
-            PRESSED,
-            RELEASED
-        };
-        Event(Type type, State state = State::NONE, int x = -1, int y = -1);
+        Event(Type type, int x = -1, int y = -1);
         Type getType() const;
-        State getState() const;
         std::pair<int, int> getMousePosition() const;
         bool isKeyboardEvent() const;
         bool isMouseEvent() const;
 
     private:
         Type _type;
-        State _state;
         int _mouseX;
         int _mouseY;
 };

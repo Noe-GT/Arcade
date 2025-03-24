@@ -35,7 +35,8 @@ void NCurses::display(Data &data)
 
 void NCurses::catchEvent(Data &data)
 {
-    int event = wgetch(this->_window);
+    (void)data;
+    // int event = wgetch(this->_window);
 }
 
 extern "C"
