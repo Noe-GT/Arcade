@@ -18,7 +18,8 @@ class SDL2 : public IGraphical {
     public:
         SDL2();
         ~SDL2();
-        void runWindow() final;
+        void display(Data &data);
+        void catchEvent(Data &data);
 
     private:
         std::shared_ptr<SDL_Surface> _surface;

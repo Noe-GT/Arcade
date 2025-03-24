@@ -18,13 +18,18 @@ SDL2::SDL2() {
     this->_isRunning = true;
 }
 
-void SDL2::runWindow() {
+void SDL2::display(Data &data) {
+    (void)data;
     while (this->_isRunning) {
         while (SDL_PollEvent(&this->_event)) {
             if (this->_event.type == SDL_QUIT)
                 this->_isRunning = false;
         }
     }
+}
+
+void SDL2::catchEvent(Data &data) {
+    (void)data;
 }
 
 SDL2::~SDL2() {
