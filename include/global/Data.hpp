@@ -8,12 +8,10 @@
 #ifndef DATA_HPP_
 #define DATA_HPP_
 
-#include <vector>
-#include <map>
-#include <utility>
-#include <string>
-#include <queue>
 #include "global/Event.hpp"
+#include <queue>
+#include <map>
+#include <string>
 
 class Data
 {

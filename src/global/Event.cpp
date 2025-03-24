@@ -7,8 +7,9 @@
 
 #include "global/Event.hpp"
 
-Event::Event(Type type, int x, int y) :
+Event::Event(Type type, State state, int x, int y) :
 _type(type),
+_state(state),
 _mouseX(x),
 _mouseY(y)
 {
@@ -40,4 +41,9 @@ std::pair<int, int> Event::getMousePosition() const
 Event::Type Event::getType() const
 {
     return this->_type;
+}
+
+Event::State Event::getState() const
+{
+    return this->_state;
 }

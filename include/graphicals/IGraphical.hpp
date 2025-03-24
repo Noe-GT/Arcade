@@ -10,6 +10,10 @@
 #include <iostream>
 #include <memory>
 #include <vector>
+#include <map>
+#include <utility>
+#include <string>
+#include <queue>
 
 #include "global/Data.hpp"
 
