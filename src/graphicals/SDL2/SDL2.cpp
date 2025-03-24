@@ -13,7 +13,7 @@ SDL2::SDL2() {
     this->_window = std::shared_ptr<SDL_Window>(
     SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
     1280, 720, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
-    if (!_window)
+    if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
     this->_isRunning = true;
 }
