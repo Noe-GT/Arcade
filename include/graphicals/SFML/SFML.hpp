@@ -16,7 +16,8 @@ class SFML: public IGraphical
     public:
         SFML();
         ~SFML() = default;
-        void runWindow() final;
+        void display(Data &data) final;
+        void catchEvent(Data &data) final;
 
     private:
         sf::RenderWindow _window;

@@ -8,11 +8,14 @@
 #ifndef IGRAPHICAL_HPP_
 #define IGRAPHICAL_HPP_
 
+#include "global/Data.hpp"
+
 class IGraphical
 {
     public:
         virtual ~IGraphical() = default;
-        virtual void runWindow() = 0;
+        virtual void display(Data &data) = 0;
+        virtual void catchEvent(Data &data) = 0;
 };
 
 #endif /* !IGRAPHICAL_HPP_ */

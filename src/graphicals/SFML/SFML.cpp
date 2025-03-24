@@ -14,18 +14,14 @@ SFML::SFML():
     this->_window.setFramerateLimit(60);
 }
 
-void SFML::runWindow()
+void SFML::display(Data &data)
 {
-    sf::Event event;
-    while (this->_window.isOpen()) {
-        while (this->_window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed ||
-                (event.type == sf::Event::KeyPressed && event.key.code ==
-                sf::Keyboard::Escape))
-                this->_window.close();
-        }
-        this->_window.display();
-    }
+    (void)data;
+}
+
+void SFML::catchEvent(Data &data)
+{
+    (void)data;
 }
 
 extern "C"
