@@ -40,7 +40,7 @@ SDL2::~SDL2() {
 
 extern "C"
 {
-    SDL2 *arcadeEntryPoint()
+    IGraphical *arcadeEntryPoint()
     {
         return new SDL2;
     }

@@ -26,7 +26,7 @@ void SFML::catchEvent(Data &data)
 
 extern "C"
 {
-    SFML *arcadeEntryPoint()
+    IGraphical *arcadeEntryPoint()
     {
         return new SFML;
     }
