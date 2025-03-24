@@ -7,22 +7,21 @@
 
 #include "graphicals/SDL2/SDL2.hpp"
 
-SDL2::SDL2(): _surface(nullptr), _window(nullptr) {
+SDL2::SDL2() {
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
         throw LibraryLoadingException("Failed to init SDL2");
-    this->_window = SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED,
-    SDL_WINDOWPOS_UNDEFINED, 1280, 720, SDL_WINDOW_SHOWN);
+    this->_window = std::shared_ptr<SDL_Window>(
+    SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+    1280, 720, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
     if (!_window)
         throw LibraryLoadingException("Failed to create window SDL2");
     this->_isRunning = true;
 }
 
 void SDL2::runWindow() {
-    SDL_Event event;
-
     while (this->_isRunning) {
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT)
+        while (SDL_PollEvent(&this->_event)) {
+            if (this->_event.type == SDL_QUIT)
                 this->_isRunning = false;
         }
     }
@@ -30,7 +29,7 @@ void SDL2::runWindow() {
 
 SDL2::~SDL2() {
     if (this->_window)
-        SDL_DestroyWindow(this->_window);
+        SDL_DestroyWindow(this->_window.get());
     SDL_Quit();
 }
 

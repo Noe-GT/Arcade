@@ -21,8 +21,9 @@ class SDL2 : public IGraphical {
         void runWindow() final;
 
     private:
-        SDL_Surface *_surface;
-        SDL_Window *_window;
+        std::shared_ptr<SDL_Surface> _surface;
+        std::shared_ptr<SDL_Window> _window;
+        SDL_Event _event;
         bool _isRunning;
 };
 
