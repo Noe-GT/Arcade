@@ -27,7 +27,6 @@ class Event {
         std::pair<int, int> getMousePosition() const;
         bool isKeyboardEvent() const;
         bool isMouseEvent() const;
-
     private:
         Type _type;
         int _mouseX;
