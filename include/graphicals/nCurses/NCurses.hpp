@@ -18,6 +18,8 @@ class NCurses : public IGraphical
         ~NCurses();
         void display(Data &data) final;
         void catchEvent(Data &data) final;
+        static const std::unordered_map<int, Event::Type> eventMap;
+        void manageMouseEvents(Data &data);
     private:
         WINDOW *_window;
 };

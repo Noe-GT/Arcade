@@ -7,44 +7,44 @@
 
 #include "graphicals/nCurses/NCurses.hpp"
 
-// const std::unordered_map<int, Event::Type> NCurses::eventMap = {
-//     {KEY_A, Event::Type::A},
-//     {KEY_B, Event::Type::B},
-//     {KEY_C, Event::Type::C},
-//     {KEY_D, Event::Type::D},
-//     {KEY_E, Event::Type::E},
-//     {KEY_F, Event::Type::F},
-//     {KEY_G, Event::Type::G},
-//     {KEY_H, Event::Type::H},
-//     {KEY_I, Event::Type::I},
-//     {KEY_J, Event::Type::J},
-//     {KEY_K, Event::Type::K},
-//     {KEY_L, Event::Type::L},
-//     {KEY_M, Event::Type::M},
-//     {KEY_N, Event::Type::N},
-//     {KEY_O, Event::Type::O},
-//     {KEY_P, Event::Type::P},
-//     {KEY_Q, Event::Type::Q},
-//     {KEY_R, Event::Type::R},
-//     {KEY_S, Event::Type::S},
-//     {KEY_T, Event::Type::T},
-//     {KEY_U, Event::Type::U},
-//     {KEY_V, Event::Type::V},
-//     {KEY_W, Event::Type::W},
-//     {KEY_X, Event::Type::X},
-//     {KEY_Y, Event::Type::Y},
-//     {KEY_Z, Event::Type::Z},
-//     {KEY_Up, Event::Type::UP},
-//     {KEY_Down, Event::Type::DOWN},
-//     {KEY_Left, Event::Type::LEFT},
-//     {KEY_Right, Event::Type::RIGHT},
-//     {KEY_Delete, Event::Type::DEL},
-//     {KEY_Escape, Event::Type::ESCAPE},
-//     {KEY_Enter, Event::Type::ENTER},
-//     {KEY_Space, Event::Type::SPACE}
-// }
+const std::unordered_map<int, Event::Type> NCurses::eventMap = {
+    {'a', Event::Type::A},
+    {'b', Event::Type::B},
+    {'c', Event::Type::C},
+    {'d', Event::Type::D},
+    {'e', Event::Type::E},
+    {'f', Event::Type::F},
+    {'g', Event::Type::G},
+    {'h', Event::Type::H},
+    {'i', Event::Type::I},
+    {'j', Event::Type::J},
+    {'k', Event::Type::K},
+    {'l', Event::Type::L},
+    {'m', Event::Type::M},
+    {'n', Event::Type::N},
+    {'o', Event::Type::O},
+    {'p', Event::Type::P},
+    {'q', Event::Type::Q},
+    {'r', Event::Type::R},
+    {'s', Event::Type::S},
+    {'t', Event::Type::T},
+    {'u', Event::Type::U},
+    {'v', Event::Type::V},
+    {'w', Event::Type::W},
+    {'x', Event::Type::X},
+    {'y', Event::Type::Y},
+    {'z', Event::Type::Z},
+    {KEY_UP, Event::Type::UP},
+    {KEY_DOWN, Event::Type::DOWN},
+    {KEY_LEFT, Event::Type::LEFT},
+    {KEY_RIGHT, Event::Type::RIGHT},
+    {KEY_DL, Event::Type::DEL},
+    {666666666, Event::Type::ESCAPE},
+    {KEY_ENTER, Event::Type::ENTER},
+    {KEY_F0, Event::Type::SPACE}
+};
 
-NCurses::NCurses() : 
+NCurses::NCurses() :
 _window(initscr())
 {
     noecho();
@@ -70,10 +70,31 @@ void NCurses::display(Data &data)
     (void)data;
 }
 
+void NCurses::manageMouseEvents(Data &data)
+{
+    MEVENT mEvent;
+
+    if (getmouse(&mEvent) == OK) 
+        { 
+            if(mEvent.bstate & BUTTON1_PRESSED)
+            {
+                data.pushEvent(Event(Event::Type::MOUSE_RIGHT_CLICK));
+            } 
+            else if(mEvent.bstate & BUTTON2_PRESSED)
+            {
+                data.pushEvent(Event(Event::Type::MOUSE_LEFT_CLICK));
+            } 
+        } 
+}
+
 void NCurses::catchEvent(Data &data)
 {
-    (void)data;
-    // int event = wgetch(this->_window);
+    int event = wgetch(this->_window);
+
+    if (event == KEY_MOUSE)
+        this->manageMouseEvents(data);
+    else
+        data.pushEvent(Event(this->eventMap.at(event)));
 }
 
 extern "C"
