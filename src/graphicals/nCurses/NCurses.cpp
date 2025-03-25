@@ -66,8 +66,6 @@ void NCurses::display(Data &data)
         printw("\n");
     }
     refresh();
-    getch();
-    (void)data;
 }
 
 void NCurses::manageMouseEvents(Data &data)
@@ -99,7 +97,7 @@ void NCurses::catchEvent(Data &data)
 
 extern "C"
 {
-    NCurses *arcadeEntryPoint()
+    IGraphical *arcadeEntryPoint()
     {
         return new NCurses;
     }
