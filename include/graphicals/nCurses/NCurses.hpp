@@ -20,9 +20,6 @@ class NCurses : public IGraphical
         void catchEvent(Data &data) final;
     private:
         WINDOW *_window;
-        // const std::map<int, Event::Type> _typeMap = {
-        //     {KEY_MOUSE}
-        // }
 };
 
 #endif /* !NCURSES_HPP_ */

@@ -38,3 +38,8 @@ void Data::pushEvent(Event event)
 {
     this->_eventsQueue.push(event);
 }
+
+std::pair<std::string, char> &Data::getReference(int label)
+{
+    return this->_mapReferences[label];
+}
