@@ -67,14 +67,14 @@ void arcade::SDL2::catchEvent(arcade::Data &data) {
             SDL_Keycode code = this->_event.key.keysym.sym;
             auto it = this->_eventMap.find(code);
             if (it != this->_eventMap.end()) {
-                data.pushEvent(Event(this->_eventMap.at(code)));
+                data.getEventsQueue().push(Event(this->_eventMap.at(code)));
             }
         }
         if (this->_event.type == SDL_MOUSEBUTTONDOWN) {
             if (this->_event.button.button == SDL_BUTTON_LEFT)
-                data.pushEvent(Event(Event::Type::MOUSE_LEFT_CLICK, this->_event.button.x, this->_event.button.y));
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_LEFT_CLICK, this->_event.button.x, this->_event.button.y));
             if (this->_event.button.button == SDL_BUTTON_RIGHT)
-                data.pushEvent(Event(Event::Type::MOUSE_RIGHT_CLICK, this->_event.button.x, this->_event.button.y));
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_RIGHT_CLICK, this->_event.button.x, this->_event.button.y));
         }
     }
 }
