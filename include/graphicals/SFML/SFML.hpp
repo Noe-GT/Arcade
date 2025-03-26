@@ -14,6 +14,7 @@
 namespace arcade {
     class SFML : public IGraphical {
         public:
+            static const std::unordered_map<sf::Keyboard::Key, Event::Type> _eventMap;
             SFML();
             ~SFML() = default;
             void display(Data &data) final;
