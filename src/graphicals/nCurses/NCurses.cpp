@@ -76,11 +76,11 @@ void NCurses::manageMouseEvents(Data &data)
         { 
             if(mEvent.bstate & BUTTON1_PRESSED)
             {
-                data.pushEvent(Event(Event::Type::MOUSE_RIGHT_CLICK));
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_RIGHT_CLICK));
             } 
             else if(mEvent.bstate & BUTTON2_PRESSED)
             {
-                data.pushEvent(Event(Event::Type::MOUSE_LEFT_CLICK));
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_LEFT_CLICK));
             } 
         } 
 }
@@ -92,7 +92,7 @@ void NCurses::catchEvent(Data &data)
     if (event == KEY_MOUSE)
         this->manageMouseEvents(data);
     else
-        data.pushEvent(Event(this->eventMap.at(event)));
+        data.getEventsQueue().push(Event(this->eventMap.at(event)));
 }
 
 extern "C"

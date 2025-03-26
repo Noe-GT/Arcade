@@ -7,10 +7,9 @@
 
 #include "global/Event.hpp"
 
-Event::Event(Type type, int x, int y) :
-_type(type),
-_mouseX(x),
-_mouseY(y)
+Event::Event(Type type, int x, int y):
+    _type(type),
+    _mousePos(x, y)
 {
 }
 
@@ -32,9 +31,9 @@ bool Event::isMouseEvent() const
     return false;
 }
 
-std::pair<int, int> Event::getMousePosition() const
+std::pair<int, int> &Event::getMousePosition()
 {
-    return std::pair(this->_mouseX, this->_mouseY);
+    return this->_mousePos;
 }
 
 Event::Type Event::getType() const

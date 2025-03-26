@@ -14,7 +14,7 @@ class IGame
 {
     public:
         virtual ~IGame() = default;
-        virtual Data &compute(Data &data) = 0;
+        virtual void compute(Data &data) = 0;
 };
 
 #endif /* !IGAME_HPP_ */

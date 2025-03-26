@@ -26,19 +26,6 @@ std::queue<Event> &Data::getEventsQueue()
     return this->_eventsQueue;
 }
 
-Event Data::popEvent()
-{
-    Event tmp = this->_eventsQueue.front();
-
-    this->_eventsQueue.pop();
-    return tmp;
-}
-
-void Data::pushEvent(Event event)
-{
-    this->_eventsQueue.push(event);
-}
-
 std::pair<std::string, char> &Data::getReference(int label)
 {
     return this->_mapReferences[label];
