@@ -71,19 +71,14 @@ void arcade::SFML::catchEvent(Data &data)
         }
         if (event.type == sf::Event::MouseButtonPressed) {
             if (event.mouseButton.button == sf::Mouse::Left)
-                data.getEventsQueue().push(Event(Event::Type::MOUSE_LEFT_CLICK));
-            else if (event.mouseButton.button == sf::Mouse::Left)
-                data.getEventsQueue().push(Event(Event::Type::MOUSE_RIGHT_CLICK));
-            else
-                data.getEventsQueue().push(Event(Event::Type::UNKNOWN));
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_LEFT_CLICK, event.mouseButton.x, event.mouseButton.y));
+            else if (event.mouseButton.button == sf::Mouse::Right)
+                data.getEventsQueue().push(Event(Event::Type::MOUSE_RIGHT_CLICK, event.mouseButton.x, event.mouseButton.y));
         } else if (event.type == sf::Event::KeyPressed) {
             it = this->_eventMap.find(event.key.code);
             if (it != this->_eventMap.end())
                 data.getEventsQueue().push(Event(this->_eventMap.at(event.key.code)));
-            else
-                data.getEventsQueue().push(Event(Event::Type::UNKNOWN));
-        } else
-            data.getEventsQueue().push(Event(Event::Type::UNKNOWN));
+        }
     }
 }
 
