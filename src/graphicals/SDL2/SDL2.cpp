@@ -87,6 +87,11 @@ arcade::SDL2::~SDL2() {
 
 extern "C"
 {
+    std::string getLibType()
+    {
+        return "graphical";
+    }
+
     arcade::IGraphical *arcadeEntryPoint()
     {
         return new arcade::SDL2;
