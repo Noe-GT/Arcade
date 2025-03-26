@@ -26,9 +26,9 @@ void arcade::SFML::catchEvent(Data &data)
 
 extern "C"
 {
-    std::string getLibType()
+    std::string *getLibType()
     {
-        return "graphical";
+        return new std::string("graphical");
     }
 
     arcade::IGraphical *arcadeEntryPoint()

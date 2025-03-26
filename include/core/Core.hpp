@@ -14,6 +14,7 @@
 #include "games/IGame.hpp"
 #include "graphicals/IGraphical.hpp"
 #include "DLLoader.hpp"
+#include "core/LibLister.hpp"
 
 namespace arcade {
     class Core {

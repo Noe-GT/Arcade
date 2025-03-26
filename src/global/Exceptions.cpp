@@ -26,3 +26,8 @@ LibraryLoadingException::LibraryLoadingException(const std::string &exception) n
     Exception(exception)
 {
 }
+
+PathFindingException::PathFindingException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}
