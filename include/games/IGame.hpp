@@ -10,11 +10,14 @@
 
 #include "global/Data.hpp"
 
-class IGame
+namespace arcade
 {
-    public:
-        virtual ~IGame() = default;
-        virtual void compute(Data &data) = 0;
-};
+    class IGame
+    {
+        public:
+            virtual ~IGame() = default;
+            virtual void compute(Data &data) = 0;
+    };
+}
 
 #endif /* !IGAME_HPP_ */

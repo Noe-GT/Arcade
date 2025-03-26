@@ -7,7 +7,7 @@
 
 #include "graphicals/nCurses/NCurses.hpp"
 
-const std::unordered_map<int, Event::Type> NCurses::eventMap = {
+const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {'a', Event::Type::A},
     {'b', Event::Type::B},
     {'c', Event::Type::C},
@@ -44,7 +44,7 @@ const std::unordered_map<int, Event::Type> NCurses::eventMap = {
     {KEY_F0, Event::Type::SPACE}
 };
 
-NCurses::NCurses() :
+arcade::NCurses::NCurses() :
 _window(initscr())
 {
     noecho();
@@ -52,12 +52,12 @@ _window(initscr())
     
 }
 
-NCurses::~NCurses()
+arcade::NCurses::~NCurses()
 {
     endwin();
 }
 
-void NCurses::display(Data &data)
+void arcade::NCurses::display(arcade::Data &data)
 {
     clear();
     for (std::vector vect : data.getGameMap()) {
@@ -68,7 +68,7 @@ void NCurses::display(Data &data)
     refresh();
 }
 
-void NCurses::manageMouseEvents(Data &data)
+void arcade::NCurses::manageMouseEvents(arcade::Data &data)
 {
     MEVENT mEvent;
 
@@ -85,7 +85,7 @@ void NCurses::manageMouseEvents(Data &data)
         } 
 }
 
-void NCurses::catchEvent(Data &data)
+void arcade::NCurses::catchEvent(arcade::Data &data)
 {
     int event = wgetch(this->_window);
 
@@ -97,8 +97,8 @@ void NCurses::catchEvent(Data &data)
 
 extern "C"
 {
-    IGraphical *arcadeEntryPoint()
+    arcade::IGraphical *arcadeEntryPoint()
     {
-        return new NCurses;
+        return new arcade::NCurses;
     }
 }

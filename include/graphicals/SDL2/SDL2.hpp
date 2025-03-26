@@ -13,19 +13,22 @@
     #include <SDL2/SDL.h>
     #include <memory>
     #include <iostream>
+    #include <map>
 
-class SDL2 : public IGraphical {
-    public:
-        SDL2();
-        ~SDL2();
-        void display(Data &data);
-        void catchEvent(Data &data);
-
-    private:
-        std::shared_ptr<SDL_Surface> _surface;
-        std::shared_ptr<SDL_Window> _window;
-        SDL_Event _event;
-        bool _isRunning;
-};
+namespace arcade {
+    class SDL2 : public IGraphical {
+        public:
+            SDL2();
+            ~SDL2();
+            void display(Data &data);
+            void catchEvent(Data &data);
+            static const std::unordered_map<SDL_Keycode, Event::Type> _eventMap;
+        private:
+            std::shared_ptr <SDL_Surface> _surface;
+            std::shared_ptr <SDL_Window> _window;
+            SDL_Event _event;
+            bool _isRunning;
+    };
+}
 
 #endif /* !SDL2_HPP_ */
