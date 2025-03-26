@@ -21,25 +21,12 @@ std::map<int, std::pair<std::string, char>> &arcade::Data::getMapReferences()
     return this->_mapReferences;
 }
 
-std::queue<arcade::Event> &arcade::Data::getEventsQueue()
-{
-    return this->_eventsQueue;
-}
-
-arcade::Event arcade::Data::popEvent()
-{
-    Event tmp = this->_eventsQueue.front();
-
-    this->_eventsQueue.pop();
-    return tmp;
-}
-
-void arcade::Data::pushEvent(Event event)
-{
-    this->_eventsQueue.push(event);
-}
-
 std::pair<std::string, char> &arcade::Data::getReference(int label)
 {
     return this->_mapReferences[label];
+}
+
+std::vector<std::string> &arcade::Data::getTexts()
+{
+    return this->_texts;
 }

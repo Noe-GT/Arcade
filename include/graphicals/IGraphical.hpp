@@ -19,11 +19,12 @@
 #include "global/Data.hpp"
 
 namespace arcade {
-    class IGraphical {
+    class IGraphical
+    {
         public:
             virtual ~IGraphical() = default;
             virtual void display(Data &data) = 0;
-            virtual void catchEvent(Data &data) = 0;
+            virtual void catchEvent(std::queue<Event> &eventQueue) = 0;
     };
 }
 

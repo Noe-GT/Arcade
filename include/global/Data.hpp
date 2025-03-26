@@ -14,21 +14,20 @@
 #include <string>
 
 namespace arcade {
-    class Data {
+    class Data
+    {
         public:
             Data();
             ~Data() = default;
-            std::vector <std::vector<int>> &getGameMap();
+            std::vector<std::vector<int>> &getGameMap();
             std::map<int, std::pair<std::string, char>> &getMapReferences();
-            std::queue <Event> &getEventsQueue();
-            void pushEvent(Event event);
-            Event popEvent();
             std::pair<std::string, char> &getReference(int label);
+            std::vector<std::string> &getTexts();
 
         private:
-            std::vector <std::vector<int>> _gameMap;
+            std::vector<std::vector<int>> _gameMap;
             std::map<int, std::pair<std::string, char>> _mapReferences;
-            std::queue <Event> _eventsQueue;
+            std::vector<std::string> _texts;
     };
 }
 

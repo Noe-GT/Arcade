@@ -20,8 +20,8 @@ namespace arcade {
         public:
             SDL2();
             ~SDL2();
-            void display(Data &data);
-            void catchEvent(Data &data);
+            void display(Data &data) final;
+            void catchEvent(std::queue<Event> &eventQueue) final;
             static const std::unordered_map<SDL_Keycode, Event::Type> _eventMap;
         private:
             std::shared_ptr <SDL_Surface> _surface;

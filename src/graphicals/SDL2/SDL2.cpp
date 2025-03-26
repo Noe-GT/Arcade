@@ -55,26 +55,31 @@ arcade::SDL2::SDL2() {
     this->_isRunning = true;
 }
 
-void arcade::SDL2::display(arcade::Data &data) {
-    while (this->_isRunning) {
-        SDL2::catchEvent(data);
-    }
+void arcade::SDL2::display(arcade::Data &data)
+{
+    (void)data;
 }
 
-void arcade::SDL2::catchEvent(arcade::Data &data) {
+// void arcade::SDL2::display(arcade::Data &data) {
+//     while (this->_isRunning) {
+//         SDL2::catchEvent(data);
+//     }
+// }
+
+void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
     while (SDL_PollEvent(&this->_event)) {
         if (this->_event.type == SDL_KEYDOWN) {
             SDL_Keycode code = this->_event.key.keysym.sym;
             auto it = this->_eventMap.find(code);
             if (it != this->_eventMap.end()) {
-                data.pushEvent(Event(this->_eventMap.at(code)));
+                eventQueue.push(Event(this->_eventMap.at(code)));
             }
         }
         if (this->_event.type == SDL_MOUSEBUTTONDOWN) {
             if (this->_event.button.button == SDL_BUTTON_LEFT)
-                data.pushEvent(Event(Event::Type::MOUSE_LEFT_CLICK, this->_event.button.x, this->_event.button.y));
+                eventQueue.push(Event(Event::Type::MOUSE_LEFT_CLICK, this->_event.button.x, this->_event.button.y));
             if (this->_event.button.button == SDL_BUTTON_RIGHT)
-                data.pushEvent(Event(Event::Type::MOUSE_RIGHT_CLICK, this->_event.button.x, this->_event.button.y));
+                eventQueue.push(Event(Event::Type::MOUSE_RIGHT_CLICK, this->_event.button.x, this->_event.button.y));
         }
     }
 }

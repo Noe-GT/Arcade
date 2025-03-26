@@ -22,3 +22,16 @@ std::unique_ptr<arcade::IGraphical> &arcade::Core::getGraphical()
 {
     return this->_graphical;
 }
+
+std::queue<arcade::Event> &arcade::Core::getEventQueue()
+{
+    return this->_eventQueue;
+}
+
+void arcade::Core::run()
+{
+    // while (1) {
+    //     this->_graphical->catchEvent(data);
+    //     this->_graphical->display(data);
+    // }
+}
