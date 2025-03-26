@@ -11,17 +11,18 @@
 #include "graphicals/IGraphical.hpp"
 #include <ncurses.h>
 
-class NCurses : public IGraphical
-{
-    public:
-        NCurses();
-        ~NCurses();
-        void display(Data &data) final;
-        void catchEvent(Data &data) final;
-        static const std::unordered_map<int, Event::Type> eventMap;
-        void manageMouseEvents(Data &data);
-    private:
-        WINDOW *_window;
-};
+namespace arcade {
+    class NCurses : public IGraphical {
+        public:
+            NCurses();
+            ~NCurses();
+            void display(Data &data) final;
+            void catchEvent(Data &data) final;
+            static const std::unordered_map<int, Event::Type> eventMap;
+            void manageMouseEvents(Data &data);
+        private:
+            WINDOW *_window;
+    };
+}
 
 #endif /* !NCURSES_HPP_ */

@@ -7,7 +7,7 @@
 
 #include "graphicals/SDL2/SDL2.hpp"
 
-const std::unordered_map<SDL_Keycode, Event::Type> arcade::SDL2::_eventMap = {
+const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventMap = {
     {SDLK_a, Event::Type::A},
     {SDLK_b, Event::Type::B},
     {SDLK_c, Event::Type::C},
@@ -55,13 +55,13 @@ arcade::SDL2::SDL2() {
     this->_isRunning = true;
 }
 
-void arcade::SDL2::display(Data &data) {
+void arcade::SDL2::display(arcade::Data &data) {
     while (this->_isRunning) {
         SDL2::catchEvent(data);
     }
 }
 
-void arcade::SDL2::catchEvent(Data &data) {
+void arcade::SDL2::catchEvent(arcade::Data &data) {
     while (SDL_PollEvent(&this->_event)) {
         if (this->_event.type == SDL_KEYDOWN) {
             SDL_Keycode code = this->_event.key.keysym.sym;
@@ -87,7 +87,7 @@ arcade::SDL2::~SDL2() {
 
 extern "C"
 {
-    IGraphical *arcadeEntryPoint()
+    arcade::IGraphical *arcadeEntryPoint()
     {
         return new arcade::SDL2;
     }

@@ -7,26 +7,26 @@
 
 #include "global/Data.hpp"
 
-Data::Data()
+arcade::Data::Data()
 {
 }
 
-std::vector<std::vector<int>> &Data::getGameMap()
+std::vector<std::vector<int>> &arcade::Data::getGameMap()
 {
     return this->_gameMap;
 }
 
-std::map<int, std::pair<std::string, char>> &Data::getMapReferences()
+std::map<int, std::pair<std::string, char>> &arcade::Data::getMapReferences()
 {
     return this->_mapReferences;
 }
 
-std::queue<Event> &Data::getEventsQueue()
+std::queue<arcade::Event> &arcade::Data::getEventsQueue()
 {
     return this->_eventsQueue;
 }
 
-Event Data::popEvent()
+arcade::Event arcade::Data::popEvent()
 {
     Event tmp = this->_eventsQueue.front();
 
@@ -34,12 +34,12 @@ Event Data::popEvent()
     return tmp;
 }
 
-void Data::pushEvent(Event event)
+void arcade::Data::pushEvent(Event event)
 {
     this->_eventsQueue.push(event);
 }
 
-std::pair<std::string, char> &Data::getReference(int label)
+std::pair<std::string, char> &arcade::Data::getReference(int label)
 {
     return this->_mapReferences[label];
 }

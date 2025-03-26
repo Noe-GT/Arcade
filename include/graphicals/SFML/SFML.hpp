@@ -11,16 +11,17 @@
 #include "graphicals/IGraphical.hpp"
 #include <SFML/Graphics.hpp>
 
-class SFML: public IGraphical
-{
-    public:
-        SFML();
-        ~SFML() = default;
-        void display(Data &data) final;
-        void catchEvent(Data &data) final;
+namespace arcade {
+    class SFML : public IGraphical {
+        public:
+            SFML();
+            ~SFML() = default;
+            void display(Data &data) final;
+            void catchEvent(Data &data) final;
 
-    private:
-        sf::RenderWindow _window;
-};
+        private:
+            sf::RenderWindow _window;
+    };
+}
 
 #endif /* !SFML_HPP_ */

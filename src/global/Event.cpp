@@ -7,14 +7,14 @@
 
 #include "global/Event.hpp"
 
-Event::Event(Type type, int x, int y) :
+arcade::Event::Event(Type type, int x, int y) :
 _type(type),
 _mouseX(x),
 _mouseY(y)
 {
 }
 
-bool Event::isKeyboardEvent() const
+bool arcade::Event::isKeyboardEvent() const
 {
     if (this->_type == Type::MOUSE_LEFT_CLICK ||
         this->_type == Type::MOUSE_RIGHT_CLICK ||
@@ -23,7 +23,7 @@ bool Event::isKeyboardEvent() const
     return true;
 }
 
-bool Event::isMouseEvent() const
+bool arcade::Event::isMouseEvent() const
 {
     if (this->_type == Type::MOUSE_LEFT_CLICK ||
         this->_type == Type::MOUSE_RIGHT_CLICK ||
@@ -32,12 +32,12 @@ bool Event::isMouseEvent() const
     return false;
 }
 
-std::pair<int, int> Event::getMousePosition() const
+std::pair<int, int> arcade::Event::getMousePosition() const
 {
     return std::pair(this->_mouseX, this->_mouseY);
 }
 
-Event::Type Event::getType() const
+arcade::Event::Type arcade::Event::getType() const
 {
     return this->_type;
 }

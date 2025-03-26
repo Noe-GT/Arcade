@@ -18,12 +18,13 @@
 
 #include "global/Data.hpp"
 
-class IGraphical
-{
-    public:
-        virtual ~IGraphical() = default;
-        virtual void display(Data &data) = 0;
-        virtual void catchEvent(Data &data) = 0;
-};
+namespace arcade {
+    class IGraphical {
+        public:
+            virtual ~IGraphical() = default;
+            virtual void display(Data &data) = 0;
+            virtual void catchEvent(Data &data) = 0;
+    };
+}
 
 #endif /* !IGRAPHICAL_HPP_ */
