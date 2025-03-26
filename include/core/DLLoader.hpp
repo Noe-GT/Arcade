@@ -16,22 +16,23 @@
 namespace arcade {
     class DLLoader {
         public:
-            DLLoader(const std::string &libName) {
+            DLLoader(const std::string &libName)
+            {
                 this->_lib = dlopen(libName.c_str(), RTLD_LAZY);
                 if (!this->_lib)
                     throw LibraryLoadingException(dlerror());
             };
 
-            ~DLLoader() {
+            ~DLLoader()
+            {
                 if (this->_lib)
                     dlclose(this->_lib);
             };
 
             template<typename T>
-            T *getInstance(const std::string &instanceName) const {
-                std::function < T * () >
-                func = reinterpret_cast<T *(*)()>(dlsym(this->_lib,
-                instanceName.c_str()));
+            T *getInstance(const std::string &instanceName) const
+            {
+                std::function<T *()> func = reinterpret_cast<T *(*)()>(dlsym(this->_lib, instanceName.c_str()));
 
                 if (!func)
                     throw LibraryLoadingException(dlerror());
