@@ -8,40 +8,40 @@
 #include "graphicals/nCurses/NCurses.hpp"
 
 const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
-    {'a', Event::Type::A},
-    {'b', Event::Type::B},
-    {'c', Event::Type::C},
-    {'d', Event::Type::D},
-    {'e', Event::Type::E},
-    {'f', Event::Type::F},
-    {'g', Event::Type::G},
-    {'h', Event::Type::H},
-    {'i', Event::Type::I},
-    {'j', Event::Type::J},
-    {'k', Event::Type::K},
-    {'l', Event::Type::L},
-    {'m', Event::Type::M},
-    {'n', Event::Type::N},
-    {'o', Event::Type::O},
-    {'p', Event::Type::P},
-    {'q', Event::Type::Q},
-    {'r', Event::Type::R},
-    {'s', Event::Type::S},
-    {'t', Event::Type::T},
-    {'u', Event::Type::U},
-    {'v', Event::Type::V},
-    {'w', Event::Type::W},
-    {'x', Event::Type::X},
-    {'y', Event::Type::Y},
-    {'z', Event::Type::Z},
-    {KEY_UP, Event::Type::UP},
-    {KEY_DOWN, Event::Type::DOWN},
-    {KEY_LEFT, Event::Type::LEFT},
-    {KEY_RIGHT, Event::Type::RIGHT},
-    {KEY_DL, Event::Type::DEL},
-    {666666666, Event::Type::ESCAPE},
-    {KEY_ENTER, Event::Type::ENTER},
-    {KEY_F0, Event::Type::SPACE}
+    {'a', arcade::Event::Type::A},
+    {'b', arcade::Event::Type::B},
+    {'c', arcade::Event::Type::C},
+    {'d', arcade::Event::Type::D},
+    {'e', arcade::Event::Type::E},
+    {'f', arcade::Event::Type::F},
+    {'g', arcade::Event::Type::G},
+    {'h', arcade::Event::Type::H},
+    {'i', arcade::Event::Type::I},
+    {'j', arcade::Event::Type::J},
+    {'k', arcade::Event::Type::K},
+    {'l', arcade::Event::Type::L},
+    {'m', arcade::Event::Type::M},
+    {'n', arcade::Event::Type::N},
+    {'o', arcade::Event::Type::O},
+    {'p', arcade::Event::Type::P},
+    {'q', arcade::Event::Type::Q},
+    {'r', arcade::Event::Type::R},
+    {'s', arcade::Event::Type::S},
+    {'t', arcade::Event::Type::T},
+    {'u', arcade::Event::Type::U},
+    {'v', arcade::Event::Type::V},
+    {'w', arcade::Event::Type::W},
+    {'x', arcade::Event::Type::X},
+    {'y', arcade::Event::Type::Y},
+    {'z', arcade::Event::Type::Z},
+    {KEY_UP, arcade::Event::Type::UP},
+    {KEY_DOWN, arcade::Event::Type::DOWN},
+    {KEY_LEFT, arcade::Event::Type::LEFT},
+    {KEY_RIGHT, arcade::Event::Type::RIGHT},
+    {KEY_DL, arcade::Event::Type::DEL},
+    {666666666, arcade::Event::Type::ESCAPE},
+    {KEY_ENTER, arcade::Event::Type::ENTER},
+    {KEY_F0, arcade::Event::Type::SPACE}
 };
 
 arcade::NCurses::NCurses() :
@@ -68,7 +68,7 @@ void arcade::NCurses::display(arcade::Data &data)
     refresh();
 }
 
-void arcade::NCurses::manageMouseEvents(arcade::Data &data)
+void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
 {
     MEVENT mEvent;
 
@@ -76,23 +76,23 @@ void arcade::NCurses::manageMouseEvents(arcade::Data &data)
         { 
             if(mEvent.bstate & BUTTON1_PRESSED)
             {
-                data.pushEvent(arcade::Event(Event::Type::MOUSE_RIGHT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK));
             } 
             else if(mEvent.bstate & BUTTON2_PRESSED)
             {
-                data.pushEvent(arcade::Event(Event::Type::MOUSE_LEFT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK));
             } 
         } 
 }
 
-void arcade::NCurses::catchEvent(arcade::Data &data)
+void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     int event = wgetch(this->_window);
 
     if (event == KEY_MOUSE)
-        this->manageMouseEvents(data);
+        this->manageMouseEvents(eventQueue);
     else
-        data.pushEvent(arcade::Event(this->eventMap.at(event)));
+        eventQueue.push(arcade::Event(this->eventMap.at(event)));
 }
 
 extern "C"

@@ -17,9 +17,9 @@ namespace arcade {
             NCurses();
             ~NCurses();
             void display(Data &data) final;
-            void catchEvent(Data &data) final;
+            void catchEvent(std::queue<Event> &eventQueue) final;
             static const std::unordered_map<int, Event::Type> eventMap;
-            void manageMouseEvents(Data &data);
+            void manageMouseEvents(std::queue<Event> &eventQueue);
         private:
             WINDOW *_window;
     };

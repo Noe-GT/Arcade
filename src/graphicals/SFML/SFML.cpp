@@ -19,9 +19,9 @@ void arcade::SFML::display(Data &data)
     (void)data;
 }
 
-void arcade::SFML::catchEvent(Data &data)
+void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
-    (void)data;
+    (void)eventQueue;
 }
 
 extern "C"

@@ -17,7 +17,7 @@ namespace arcade {
             SFML();
             ~SFML() = default;
             void display(Data &data) final;
-            void catchEvent(Data &data) final;
+            void catchEvent(std::queue<Event> &eventQueue) final;
 
         private:
             sf::RenderWindow _window;

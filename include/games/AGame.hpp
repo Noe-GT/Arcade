@@ -1,0 +1,27 @@
+/*
+** EPITECH PROJECT, 2025
+** Arcade
+** File description:
+** AGame
+*/
+
+#ifndef AGAME_HPP_
+#define AGAME_HPP_
+
+#include "games/IGame.hpp"
+
+namespace arcade
+{
+    class AGame : public arcade::IGame
+    {
+        public:
+            AGame();
+            ~AGame() = default;
+            virtual void compute() = 0;
+            Data &getData() final;
+        private:
+            Data _data;
+    };
+    
+};
+#endif /* !AGAME_HPP_ */

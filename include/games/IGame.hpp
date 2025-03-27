@@ -11,10 +11,12 @@
 #include "global/Data.hpp"
 
 namespace arcade {
-    class IGame {
+    class IGame
+    {
         public:
             virtual ~IGame() = default;
-            virtual Data &compute(Data &data) = 0;
+            virtual void compute(std::vector<Event> &eventQueue) = 0;
+            virtual Data &getData() = 0;
     };
 }
 
