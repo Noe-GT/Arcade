@@ -13,7 +13,7 @@
 #include "graphicals/IGraphical.hpp"
 #include <SFML/Graphics.hpp>
 #include "global/Exceptions.hpp"
-#include "graphicals/global/Utils.hpp"
+#include "global/Utils.hpp"
 
 namespace arcade {
     class SFML : public IGraphical {

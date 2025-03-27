@@ -19,6 +19,7 @@ namespace arcade
             ~AGame() = default;
             virtual void compute() = 0;
             Data &getData() final;
+
         private:
             Data _data;
     };
