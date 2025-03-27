@@ -24,7 +24,7 @@ namespace arcade {
             void catchEvent(std::queue<Event> &eventQueue) final;
 
         private:
-            sf::Sprite &createChunk(const sf::Vector2f chunkPos, const std::string &filepath);
+            void setChunk(const std::string &filepath, const sf::Vector2f &chunkPos);
             sf::RenderWindow _window;
     };
 }

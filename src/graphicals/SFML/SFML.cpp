@@ -98,7 +98,7 @@ void arcade::SFML::display(Data &data)
     for (size_t i = 0; i < data.getGameMap().size(); i++) {
         for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
             filepath = data.getReference(data.getGameMap()[i][j]).first;
-            this->_window.draw(this->createChunk(pos, filepath));
+            this->setChunk(filepath, pos);
             pos.x += CHUNK_WIDTH;
         }
         pos.y += CHUNK_HEIGHT;
@@ -107,7 +107,7 @@ void arcade::SFML::display(Data &data)
     this->_window.display();
 }
 
-sf::Sprite &arcade::SFML::createChunk(const sf::Vector2f chunkPos, const std::string &filepath)
+void arcade::SFML::setChunk(const std::string &filepath, const sf::Vector2f &chunkPos)
 {
     sf::Texture texture;
     sf::Vector2u textureSize;
@@ -119,7 +119,7 @@ sf::Sprite &arcade::SFML::createChunk(const sf::Vector2f chunkPos, const std::st
     chunk.setTexture(texture);
     chunk.setScale(sf::Vector2f(textureSize.x / CHUNK_WIDTH, textureSize.y / CHUNK_HEIGHT));
     chunk.setPosition(chunkPos);
-    return chunk;
+    this->_window.draw(chunk);
 }
 
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
