@@ -103,7 +103,8 @@ void arcade::SFML::display(Data &data)
         }
         pos.y += CHUNK_HEIGHT;
     }
-
+    for (size_t i = 0; i < data.getTexts().size(); i++)
+        this->setExtras(data.getTexts()[i]);
     this->_window.display();
 }
 
@@ -120,6 +121,17 @@ void arcade::SFML::setChunk(const std::string &filepath, const sf::Vector2f &chu
     chunk.setScale(sf::Vector2f(textureSize.x / CHUNK_WIDTH, textureSize.y / CHUNK_HEIGHT));
     chunk.setPosition(chunkPos);
     this->_window.draw(chunk);
+}
+
+void arcade::SFML::setExtras(const Text &extras)
+{
+    sf::Font font;
+
+    if (!font.loadFromFile(FONT_PATH))
+        throw LoadingException("Can't load font");
+    sf::Text text(extras.getContent(), font, extras.getSize());
+    text.setPosition(sf::Vector2f(extras.getPosition().first, extras.getPosition().second));
+    this->_window.draw(text);
 }
 
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
