@@ -7,10 +7,10 @@
 
 #include "games/minesweeper/Minesweeper.hpp"
 
-Minesweeper::Minesweeper()
+arcade::Minesweeper::Minesweeper()
 {
 }
 
-Minesweeper::~Minesweeper()
+void arcade::Minesweeper::compute()
 {
 }
