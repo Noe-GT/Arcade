@@ -50,4 +50,11 @@ class LoadingException: public Exception
         ~LoadingException() noexcept = default;
 };
 
+class OutOfRangeException: public Exception
+{
+    public:
+        OutOfRangeException(const std::string &exception) noexcept;
+        ~OutOfRangeException() noexcept = default;
+};
+
 #endif /* !EXCEPTIONS_HPP_ */

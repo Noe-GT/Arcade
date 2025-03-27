@@ -12,6 +12,7 @@
 #include <queue>
 #include <map>
 #include <string>
+#include "global/Exceptions.hpp"
 
 namespace arcade {
     class Text
@@ -38,6 +39,12 @@ namespace arcade {
             std::map<int, std::pair<std::string, char>> getMapReferences() const;
             std::pair<std::string, char> getReference(int label) const;
             std::vector<Text> getTexts() const;
+
+            void setGameMap(std::vector<std::vector<int>> newMap);
+            void setGameMapCell(int x, int y, int value);
+            void setMapReferences(std::map<int, std::pair<std::string, char>> NewMapReferences);
+            void setTexts(std::vector<Text> newTexts);
+            void addText(Text newText);
 
         private:
             std::vector<std::vector<int>> _gameMap;

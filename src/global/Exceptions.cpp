@@ -36,3 +36,8 @@ LoadingException::LoadingException(const std::string &exception) noexcept:
     Exception(exception)
 {
 }
+
+OutOfRangeException::OutOfRangeException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}

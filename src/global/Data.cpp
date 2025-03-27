@@ -52,3 +52,32 @@ std::vector<arcade::Text> arcade::Data::getTexts() const
 {
     return this->_texts;
 }
+
+void arcade::Data::setGameMap(std::vector<std::vector<int>> newMap)
+{
+    this->_gameMap = newMap;
+}
+
+void arcade::Data::setGameMapCell(int x, int y, int value)
+{
+    if (x >= this->_gameMap.size())
+        throw OutOfRangeException("x is out of range");
+    if (y >= this->_gameMap[x].size())
+        throw OutOfRangeException("y is out of range");
+    this->_gameMap[x][y] = value;
+}
+
+void arcade::Data::setMapReferences(std::map<int, std::pair<std::string, char>> newMapReferences)
+{
+    this->_mapReferences = newMapReferences;
+}
+
+void arcade::Data::setTexts(std::vector<Text> newTexts)
+{
+    this->_texts = newTexts;
+}
+
+void arcade::Data::addText(Text newText)
+{
+    this->_texts.push_back(newText);
+}
