@@ -96,7 +96,24 @@ void arcade::SFML::display(Data &data)
 
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
-    (void)eventQueue;
+    sf::Event event;
+    std::unordered_map<sf::Keyboard::Key, arcade::Event::Type>::const_iterator it;
+
+    while (this->_window.pollEvent(event)) {
+        if (event.type == sf::Event::Closed) {
+            this->_window.close();
+            eventQueue.push(arcade::Event(arcade::Event::Type::WINDOW_CLOSED));
+        } else if (event.type == sf::Event::MouseButtonPressed) {
+            if (event.mouseButton.button == sf::Mouse::Left)
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK));
+            else if (event.mouseButton.button == sf::Mouse::Right)
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK));
+        } else if (event.type == sf::Event::KeyPressed) {
+            it = this->_eventMap.find(event.key.code);
+            if (it != this->_eventMap.end())
+                eventQueue.push(arcade::Event(this->_eventMap.at(event.key.code)));
+        }
+    }
 }
 
 extern "C"
