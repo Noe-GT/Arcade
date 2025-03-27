@@ -12,7 +12,7 @@
 #include <queue>
 #include <map>
 #include <string>
-#include "global/Exceptions.hpp"
+#include <stdexcept>
 
 namespace arcade {
     class Text
