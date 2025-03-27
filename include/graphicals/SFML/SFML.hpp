@@ -10,6 +10,8 @@
 
 #include "graphicals/IGraphical.hpp"
 #include <SFML/Graphics.hpp>
+#include "global/Exceptions.hpp"
+#include "graphicals/global/Utils.hpp"
 
 namespace arcade {
     class SFML : public IGraphical {
@@ -22,6 +24,7 @@ namespace arcade {
             void catchEvent(std::queue<Event> &eventQueue) final;
 
         private:
+            sf::Sprite &createChunk(const sf::Vector2f chunkPos, const std::string &filepath);
             sf::RenderWindow _window;
     };
 }

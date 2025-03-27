@@ -31,3 +31,8 @@ PathFindingException::PathFindingException(const std::string &exception) noexcep
     Exception(exception)
 {
 }
+
+LoadingException::LoadingException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}

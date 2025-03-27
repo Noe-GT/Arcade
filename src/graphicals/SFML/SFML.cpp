@@ -84,20 +84,47 @@ const std::unordered_map<sf::Keyboard::Key, arcade::Event::Type> arcade::SFML::_
 };
 
 arcade::SFML::SFML():
-    _window(sf::VideoMode(800, 600), "SFML")
+    _window(sf::VideoMode(MATRIX_WIDTH + PADDING_WIDTH, MATRIX_HEIGHT + PADDING_HEIGHT), "SFML")
 {
     this->_window.setFramerateLimit(60);
 }
 
 void arcade::SFML::display(Data &data)
 {
-    (void)data;
+    sf::Vector2f pos(PADDING_WIDTH / 2, PADDING_HEIGHT / 2);
+    std::string filepath;
+
+    this->_window.clear(sf::Color::Black);
+    for (size_t i = 0; i < data.getGameMap().size(); i++) {
+        for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
+            filepath = data.getReference(data.getGameMap()[i][j]).first;
+            this->_window.draw(this->createChunk(pos, filepath));
+            pos.x += CHUNK_WIDTH;
+        }
+        pos.y += CHUNK_HEIGHT;
+    }
+
+    this->_window.display();
+}
+
+sf::Sprite &arcade::SFML::createChunk(const sf::Vector2f chunkPos, const std::string &filepath)
+{
+    sf::Texture texture;
+    sf::Vector2u textureSize;
+    sf::Sprite chunk;
+
+    if (!texture.loadFromFile(filepath))
+        throw LoadingException("Can't load file '" + filepath + "'");
+    textureSize = texture.getSize();
+    chunk.setTexture(texture);
+    chunk.setScale(sf::Vector2f(textureSize.x / CHUNK_WIDTH, textureSize.y / CHUNK_HEIGHT));
+    chunk.setPosition(chunkPos);
+    return chunk;
 }
 
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     sf::Event event;
-    std::unordered_map<sf::Keyboard::Key, arcade::Event::Type>::const_iterator it;
 
     while (this->_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
@@ -105,12 +132,11 @@ void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
             eventQueue.push(arcade::Event(arcade::Event::Type::WINDOW_CLOSED));
         } else if (event.type == sf::Event::MouseButtonPressed) {
             if (event.mouseButton.button == sf::Mouse::Left)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, event.mouseButton.x, event.mouseButton.y));
             else if (event.mouseButton.button == sf::Mouse::Right)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, event.mouseButton.x, event.mouseButton.y));
         } else if (event.type == sf::Event::KeyPressed) {
-            it = this->_eventMap.find(event.key.code);
-            if (it != this->_eventMap.end())
+            if (this->_eventMap.find(event.key.code) != this->_eventMap.end())
                 eventQueue.push(arcade::Event(this->_eventMap.at(event.key.code)));
         }
     }
