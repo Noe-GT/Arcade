@@ -19,7 +19,10 @@ int main(int ac, char **av)
     try {
         arcade::Core core(av[1]);
         arcade::Data data;
-        core.getGraphical()->display(data); // valgrind errors here !!!
+        while (true) {
+            core.getGraphical()->display(data); // valgrind errors here !!!
+            core.getGraphical()->catchEvent(core.getEventQueue());
+        }
     } catch (const LibraryLoadingException &e) {
         std::cerr << e.what() << std::endl;
         return 84;
