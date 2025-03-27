@@ -21,6 +21,7 @@ namespace arcade {
             static const std::unordered_map<int, Event::Type> eventMap;
             void manageMouseEvents(std::queue<Event> &eventQueue);
         private:
+            void display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs);
             WINDOW *_window;
     };
 }

@@ -10,8 +10,8 @@ GLOBAL_DIR	=	src/global
 CORE_DIR	=	src/core
 
 GAMES_DIRS	=	src/games
-GAMES	=	#$(GAMES_DIRS)/minesweeper	\
-			#$(GAMES_DIRS)/snake
+GAMES	=	$(GAMES_DIRS)/snake\
+			#$(GAMES_DIRS)/minesweeper	\
 
 GRAPHICAL_DIRS	=	src/graphicals
 GRAPHICALS	=	$(GRAPHICAL_DIRS)/SFML	\

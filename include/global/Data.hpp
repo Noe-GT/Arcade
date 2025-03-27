@@ -23,6 +23,7 @@ namespace arcade {
             std::map<int, std::pair<std::string, char>> &getMapReferences();
             std::pair<std::string, char> &getReference(int label);
             std::vector<std::string> &getTexts();
+            void displayGameMap() const;
 
         private:
             std::vector<std::vector<int>> _gameMap;

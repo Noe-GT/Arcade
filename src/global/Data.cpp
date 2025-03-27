@@ -6,6 +6,7 @@
 */
 
 #include "global/Data.hpp"
+#include <iostream>
 
 arcade::Data::Data()
 {
@@ -29,4 +30,12 @@ std::pair<std::string, char> &arcade::Data::getReference(int label)
 std::vector<std::string> &arcade::Data::getTexts()
 {
     return this->_texts;
+}
+
+void arcade::Data::displayGameMap() const
+{
+    for (std::vector vect : this->_gameMap) {
+        for (int label : vect)
+            std::cout << label << std::endl;
+    }
 }
