@@ -23,8 +23,8 @@ namespace arcade
             std::string libName;
             std::string name;
             LibType type;
-            size_t matrixX;
-            size_t matrixY;
+            size_t matrixWidth;
+            size_t matrixHeight;
         } metadata_t;
     }
 }

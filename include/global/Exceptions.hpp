@@ -50,4 +50,11 @@ class LoadingException: public Exception
         ~LoadingException() noexcept = default;
 };
 
+class TypeException: public Exception
+{
+    public:
+        TypeException(const std::string &exception) noexcept;
+        ~TypeException() noexcept = default;
+};
+
 #endif /* !EXCEPTIONS_HPP_ */

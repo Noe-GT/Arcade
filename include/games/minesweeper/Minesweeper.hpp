@@ -9,6 +9,8 @@
 #define MINESWEEPER_HPP_
 
 #include "games/AGame.hpp"
+#include "global/RandGen.hpp"
+#include <iostream>
 
 namespace arcade
 {
@@ -50,14 +52,21 @@ namespace arcade
             ~Minesweeper() = default;
             void compute(std::vector<Event> &eventQueue) final;
             std::unique_ptr<metadata::metadata_t> &getMetadatas();
+            Tile &getTile(size_t x, size_t y);
+            size_t getNbBombsAround(size_t x, size_t y);
+            void mapDisplay() const;
 
         private:
             void setMetadatas();
             void initMap();
+            bool areCoordsInRange(size_t x, size_t y);
+            void incAroundTile(size_t x, size_t y);
             std::vector<std::vector<Tile>> _map;
             GameStatus _status;
             bool _firstMove;
             std::unique_ptr<metadata::metadata_t> _metadatas;
+            const size_t _nbBombs;
+            size_t _bombsLeft;
     };
 }
 

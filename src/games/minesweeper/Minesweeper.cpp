@@ -84,7 +84,9 @@ void arcade::Minesweeper::Tile::resetId(TileId newId)
 
 arcade::Minesweeper::Minesweeper():
     _status(PLAYING),
-    _firstMove(true)
+    _firstMove(true),
+    _nbBombs(40),
+    _bombsLeft(this->_nbBombs)
 {
     this->setMetadatas();
     this->initMap();
@@ -96,22 +98,103 @@ void arcade::Minesweeper::setMetadatas()
     this->_metadatas->libName = "arcade_minesweeper.so";
     this->_metadatas->name = "MineSweeper";
     this->_metadatas->type = arcade::metadata::GAME;
-    this->_metadatas->matrixX = 20;
-    this->_metadatas->matrixY = 15;
+    this->_metadatas->matrixWidth = 20;
+    this->_metadatas->matrixHeight = 15;
 }
 
 void arcade::Minesweeper::initMap()
 {
+    RandGen gen;
+    size_t x;
+    size_t y;
+
+    for (size_t i = 0; i < this->_metadatas->matrixHeight; i++) {
+        for (size_t j = 0; j < this->_metadatas->matrixWidth; j++) {
+            this->_map[i][j] = Tile(Tile::N0);
+        }
+    }
+    for (size_t i = 0; i < this->_nbBombs; i++) {
+        while (this->getTile(x, y).getId() == Tile::BOMB) {
+            x = gen.get<size_t>(0, this->_metadatas->matrixHeight - 1);
+            y = gen.get<size_t>(0, this->_metadatas->matrixWidth - 1);
+        }
+        this->getTile(x, y).resetId(Tile::BOMB);
+        this->incAroundTile(x, y);
+    }
+}
+
+bool arcade::Minesweeper::areCoordsInRange(size_t x, size_t y)
+{
+    if (x >= this->_map.size())
+        return false;
+    if (y >= this->_map[x].size())
+        return false;
+    return true;
+}
+
+void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
+{
+    if (!this->areCoordsInRange(x, y))
+        throw std::out_of_range("Tile coords out of range");
+    for (size_t i = x - 1; i <= x + 1; i++) {
+        for (size_t j = y - 1; j <= y + 1; j++) {
+            if (i == x && j == y)
+                continue;
+            try {
+                if (this->getTile(x, y).getId() == Tile::TileId::BOMB)
+                    continue;
+                this->getTile(x, y).resetId(static_cast<Tile::TileId>(this->getTile(x, y).getId() + 1));
+            } catch(const std::out_of_range &e) {
+                continue;
+            }
+        }
+    }
 }
 
 void arcade::Minesweeper::compute(std::vector<Event> &eventQueue)
 {
-    (void)eventQueue;
+    this->mapDisplay();
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadatas()
 {
     return this->_metadatas;
+}
+
+arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
+{
+    if (this->areCoordsInRange(x, y))
+        throw std::out_of_range("Tile coords out of range");
+    return this->_map[x][y];
+}
+
+size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
+{
+    size_t n = 0;
+
+    if (this->areCoordsInRange(x, y))
+        throw std::out_of_range("Tile coords out of range");
+    for (long i = x - 1; i <= x + 1; i++) {
+        for (long j = y - 1; j <= y + 1; j++) {
+            try {
+                if (this->getTile(i, j).getId() == Minesweeper::Tile::BOMB)
+                    n++;
+            } catch(const std::out_of_range &e) {
+                continue;
+            }
+        }
+    }
+    return n;
+}
+
+void arcade::Minesweeper::mapDisplay() const
+{
+    for (size_t i = 0; i < this->_map.size(); i++) {
+        for (size_t j = 0; j < this->_map[i].size(); j++) {
+            std::cout << this->_map[i][j].getId() << " ";
+        }
+        std::cout << std::endl;
+    }
 }
 
 extern "C"
