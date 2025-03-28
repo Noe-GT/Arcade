@@ -12,12 +12,12 @@
 
 namespace arcade
 {
-    class Minesweeper
+    class Minesweeper : public AGame
     {
         public:
             Minesweeper();
             ~Minesweeper() = default;
-            void compute();
+            void compute(std::vector<Event> &eventQueue) final;
     };
 }
 
