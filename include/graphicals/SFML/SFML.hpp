@@ -24,10 +24,13 @@ namespace arcade {
             ~SFML() = default;
             void display(Data &data) final;
             void catchEvent(std::queue<Event> &eventQueue) final;
+            std::unique_ptr<metadata::metadata_t> &getMetadatas();
 
         private:
+            void setMetadatas();
             void setChunk(const std::string &filepath, const sf::Vector2f &chunkPos);
             void setExtras(const Text &extras);
+            std::unique_ptr<metadata::metadata_t> _metadatas;
             sf::RenderWindow _window;
     };
 }

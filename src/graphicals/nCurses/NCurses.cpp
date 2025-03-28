@@ -45,11 +45,11 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
 };
 
 arcade::NCurses::NCurses() :
-_window(initscr())
+    _window(initscr())
 {
     noecho();
     keypad(this->_window, TRUE);
-    
+    this->setMetadatas();
 }
 
 arcade::NCurses::~NCurses()
@@ -85,6 +85,19 @@ void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
         } 
 }
 
+std::unique_ptr<arcade::metadata::metadata_t> &arcade::NCurses::getMetadatas()
+{
+    return this->_metadatas;
+}
+
+void arcade::NCurses::setMetadatas()
+{
+    this->_metadatas = std::make_unique<metadata::metadata_t>();
+    this->_metadatas->libName = "arcade_ncurses.so";
+    this->_metadatas->name = "NCurses";
+    this->_metadatas->type = arcade::metadata::GRAPHICAL;
+}
+
 void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     int event = wgetch(this->_window);
@@ -99,12 +112,9 @@ extern "C"
 {
     arcade::metadata::metadata_t *getMetadatas()
     {
-        arcade::metadata::metadata_t *md = new arcade::metadata::metadata_t;
+        arcade::NCurses obj;
 
-        md->libName = "arcade_ncurses.so";
-        md->name = "NCurses";
-        md->type = arcade::metadata::GRAPHICAL;
-        return md;
+        return obj.getMetadatas().get();
     }
 
     arcade::IGraphical *arcadeEntryPoint()

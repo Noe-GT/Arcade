@@ -20,7 +20,11 @@ namespace arcade {
             void catchEvent(std::queue<Event> &eventQueue) final;
             static const std::unordered_map<int, Event::Type> eventMap;
             void manageMouseEvents(std::queue<Event> &eventQueue);
+            std::unique_ptr<metadata::metadata_t> &getMetadatas();
+
         private:
+            void setMetadatas();
+            std::unique_ptr<metadata::metadata_t> _metadatas;
             WINDOW *_window;
     };
 }

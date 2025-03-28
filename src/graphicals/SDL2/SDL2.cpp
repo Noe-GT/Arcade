@@ -45,6 +45,7 @@ const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventM
 };
 
 arcade::SDL2::SDL2() {
+    this->setMetadatas();
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
         throw LibraryLoadingException("Failed to init SDL2");
     this->_window = std::shared_ptr<SDL_Window>(
@@ -84,6 +85,19 @@ void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
     }
 }
 
+std::unique_ptr<arcade::metadata::metadata_t> &arcade::SDL2::getMetadatas()
+{
+    return this->_metadatas;
+}
+
+void arcade::SDL2::setMetadatas()
+{
+    this->_metadatas = std::make_unique<metadata::metadata_t>();
+    this->_metadatas->libName = "arcade_sdl2.so";
+    this->_metadatas->name = "SDL2";
+    this->_metadatas->type = arcade::metadata::GRAPHICAL;
+}
+
 arcade::SDL2::~SDL2() {
     if (this->_window)
         SDL_DestroyWindow(this->_window.get());
@@ -94,12 +108,9 @@ extern "C"
 {
     arcade::metadata::metadata_t *getMetadatas()
     {
-        arcade::metadata::metadata_t *md = new arcade::metadata::metadata_t;
+        arcade::SDL2 obj;
 
-        md->libName = "arcade_sdl2.so";
-        md->name = "SDL2";
-        md->type = arcade::metadata::GRAPHICAL;
-        return md;
+        return obj.getMetadatas().get();
     }
 
     arcade::IGraphical *arcadeEntryPoint()
