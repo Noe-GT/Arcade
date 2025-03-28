@@ -30,6 +30,7 @@ core:
 	make -C $(CORE_DIR)
 
 games:
+	make -C $(GAMES_DIRS)
 	$(foreach file, $(GAMES), make -C $(file);)
 
 graphicals:
@@ -39,6 +40,7 @@ clean:
 	rm -rf $(LIB_DIR)
 	make clean -C $(GLOBAL_DIR)
 	make clean -C $(CORE_DIR)
+	make clean -C $(GAMES_DIRS)
 	$(foreach file, $(GAMES), make clean -C $(file);)
 	$(foreach file, $(GRAPHICALS), make clean -C $(file);)
 
