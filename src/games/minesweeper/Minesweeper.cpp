@@ -9,8 +9,8 @@
 
 arcade::Minesweeper::Tile::Tile(TileId id):
     _id(id),
-    _revealed(false),
-    _hiddenFilepath("assets/games/minesweeper/hidden")
+    _hiddenFilepath("assets/games/minesweeper/hidden"),
+    _revealed(false)
 {
     this->setFilepath();
 }
@@ -151,8 +151,9 @@ void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
     }
 }
 
-void arcade::Minesweeper::compute(std::vector<Event> &eventQueue)
+void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
+    (void)eventQueue;
     this->mapDisplay();
 }
 
@@ -174,8 +175,8 @@ size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
 
     if (this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
-    for (long i = x - 1; i <= x + 1; i++) {
-        for (long j = y - 1; j <= y + 1; j++) {
+    for (size_t i = x - 1; i <= x + 1; i++) {
+        for (size_t j = y - 1; j <= y + 1; j++) {
             try {
                 if (this->getTile(i, j).getId() == Minesweeper::Tile::BOMB)
                     n++;

@@ -27,11 +27,11 @@ class RandGen
         {
             if (!std::is_arithmetic_v<T>)
                 throw TypeException("Template must be an arithmetic type");
-            if (std::is_integral_v<T>) {
+            if constexpr (std::is_integral_v<T>) {
                 std::uniform_int_distribution<T> distribution(a, b);
                 return distribution(this->_generator);
             }
-            if (std::is_floating_point_v<T>) {
+            if constexpr (std::is_floating_point_v<T>) {
                 std::uniform_real_distribution<T> distribution(a, b);
                 return distribution(this->_generator);
             }

@@ -50,7 +50,7 @@ namespace arcade
 
             Minesweeper();
             ~Minesweeper() = default;
-            void compute(std::vector<Event> &eventQueue) final;
+            void compute(std::queue<Event> &eventQueue) final;
             std::unique_ptr<metadata::metadata_t> &getMetadatas();
             Tile &getTile(size_t x, size_t y);
             size_t getNbBombsAround(size_t x, size_t y);
