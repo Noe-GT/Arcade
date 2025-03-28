@@ -14,7 +14,7 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	\
+SRCS	=	Snake.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 

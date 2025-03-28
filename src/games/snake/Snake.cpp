@@ -16,6 +16,7 @@ arcade::Snake::Snake()
 
 void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
 {
+    (void)eventQueue;
 }
 
 extern "C"
