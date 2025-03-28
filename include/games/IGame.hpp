@@ -10,6 +10,8 @@
 
 #include "global/Data.hpp"
 #include "global/Metadata.hpp"
+#include "global/Exceptions.hpp"
+#include <memory>
 
 namespace arcade {
     class IGame
