@@ -12,7 +12,7 @@ arcade::Core::Core(const std::string &graphicalLib)
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
     this->_gameLoader = std::make_unique<DLLoader>("lib/arcade_snake.so");
     this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("arcadeEntryPoint"));
-    this->_game.reset(this->_gameLoader->getInstance<IGame>("arcadeEntryPoint"));
+    // this->_game.reset(this->_gameLoader->getInstance<IGame>("arcadeEntryPoint"));
 }
 
 std::unique_ptr<arcade::IGame> &arcade::Core::getGame()
@@ -33,7 +33,6 @@ std::queue<arcade::Event> &arcade::Core::getEventQueue()
 void arcade::Core::run()
 {
     // std::queue<arcade::Event> &events = this->getEventQueue();
-    this->_graphical->display(this->_game->getData());
 
     // while (1) {
         // this->_graphical->display(this->_game->getData());
