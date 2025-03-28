@@ -156,9 +156,14 @@ void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 
 extern "C"
 {
-    std::string *getLibType()
+    arcade::metadata::metadata_t *getMetadatas()
     {
-        return new std::string("graphical");
+        arcade::metadata::metadata_t *md = new arcade::metadata::metadata_t;
+
+        md->libName = "arcade_sfml.so";
+        md->name = "SFML";
+        md->type = arcade::metadata::GRAPHICAL;
+        return md;
     }
 
     arcade::IGraphical *arcadeEntryPoint()

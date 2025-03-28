@@ -9,6 +9,7 @@
 #define IGAME_HPP_
 
 #include "global/Data.hpp"
+#include "global/Metadata.hpp"
 
 namespace arcade {
     class IGame

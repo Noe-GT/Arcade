@@ -10,17 +10,23 @@
 
 #include <string>
 
-typedef enum {
-    GRAPHICAL,
-    GAME
-} LibType;
+namespace arcade
+{
+    namespace metadata
+    {
+        typedef enum {
+            GRAPHICAL,
+            GAME
+        } LibType;
 
-typedef struct metadata_s {
-    std::string libName;
-    std::string name;
-    LibType type;
-    size_t matrixX;
-    size_t matrixY;
-} metadata_t;
+        typedef struct {
+            std::string libName;
+            std::string name;
+            LibType type;
+            size_t matrixX;
+            size_t matrixY;
+        } metadata_t;
+    }
+}
 
 #endif /* !METADATA_HPP_ */

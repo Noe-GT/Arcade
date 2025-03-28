@@ -92,9 +92,14 @@ arcade::SDL2::~SDL2() {
 
 extern "C"
 {
-    std::string *getLibType()
+    arcade::metadata::metadata_t *getMetadatas()
     {
-        return new std::string("graphical");
+        arcade::metadata::metadata_t *md = new arcade::metadata::metadata_t;
+
+        md->libName = "arcade_sdl2.so";
+        md->name = "SDL2";
+        md->type = arcade::metadata::GRAPHICAL;
+        return md;
     }
 
     arcade::IGraphical *arcadeEntryPoint()

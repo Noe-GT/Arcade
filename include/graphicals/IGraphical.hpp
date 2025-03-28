@@ -17,6 +17,7 @@
 #include <queue>
 #include <unordered_map>
 #include "global/Data.hpp"
+#include "global/Metadata.hpp"
 
 namespace arcade {
     class IGraphical

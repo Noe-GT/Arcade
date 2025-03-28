@@ -97,9 +97,14 @@ void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 
 extern "C"
 {
-    std::string *getLibType()
+    arcade::metadata::metadata_t *getMetadatas()
     {
-        return new std::string("graphical");
+        arcade::metadata::metadata_t *md = new arcade::metadata::metadata_t;
+
+        md->libName = "arcade_ncurses.so";
+        md->name = "NCurses";
+        md->type = arcade::metadata::GRAPHICAL;
+        return md;
     }
 
     arcade::IGraphical *arcadeEntryPoint()
