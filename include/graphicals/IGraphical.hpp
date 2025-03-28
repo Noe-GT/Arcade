@@ -7,6 +7,7 @@
 
 #ifndef IGRAPHICAL_HPP_
 #define IGRAPHICAL_HPP_
+
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -15,7 +16,6 @@
 #include <string>
 #include <queue>
 #include <unordered_map>
-
 #include "global/Data.hpp"
 
 namespace arcade {

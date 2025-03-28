@@ -36,4 +36,25 @@ class LibraryLoadingException: public Exception
         ~LibraryLoadingException() noexcept = default;
 };
 
+class PathFindingException: public Exception
+{
+    public:
+        PathFindingException(const std::string &exception) noexcept;
+        ~PathFindingException() noexcept = default;
+};
+
+class LoadingException: public Exception
+{
+    public:
+        LoadingException(const std::string &exception) noexcept;
+        ~LoadingException() noexcept = default;
+};
+
+class OutOfRangeException: public Exception
+{
+    public:
+        OutOfRangeException(const std::string &exception) noexcept;
+        ~OutOfRangeException() noexcept = default;
+};
+
 #endif /* !EXCEPTIONS_HPP_ */

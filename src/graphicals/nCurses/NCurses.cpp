@@ -109,6 +109,11 @@ void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 
 extern "C"
 {
+    std::string *getLibType()
+    {
+        return new std::string("graphical");
+    }
+
     arcade::IGraphical *arcadeEntryPoint()
     {
         return new arcade::NCurses;

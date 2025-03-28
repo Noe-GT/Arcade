@@ -8,18 +8,26 @@
 #ifndef SFML_HPP_
 #define SFML_HPP_
 
+#define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
+
 #include "graphicals/IGraphical.hpp"
 #include <SFML/Graphics.hpp>
+#include "global/Exceptions.hpp"
+#include "graphicals/global/Utils.hpp"
 
 namespace arcade {
     class SFML : public IGraphical {
         public:
+            static const std::unordered_map<sf::Keyboard::Key, Event::Type> _eventMap;
+
             SFML();
             ~SFML() = default;
             void display(Data &data) final;
             void catchEvent(std::queue<Event> &eventQueue) final;
 
         private:
+            void setChunk(const std::string &filepath, const sf::Vector2f &chunkPos);
+            void setExtras(const Text &extras);
             sf::RenderWindow _window;
     };
 }
