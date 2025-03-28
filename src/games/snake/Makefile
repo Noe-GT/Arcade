@@ -14,7 +14,8 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	Snake.cpp	\
+SRCS	=	../AGame.cpp	\
+			Snake.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
