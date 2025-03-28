@@ -45,9 +45,6 @@ void arcade::Minesweeper::Tile::setFilepath()
         case N8:
             this->_filepath = "assets/games/minesweeper/case8";
             break;
-        case N9:
-            this->_filepath = "assets/games/minesweeper/case9";
-            break;
         case BOMB:
             this->_filepath = "assets/games/minesweeper/bomb";
             break;
@@ -108,16 +105,14 @@ void arcade::Minesweeper::initMap()
     size_t x;
     size_t y;
 
-    for (size_t i = 0; i < this->_metadatas->matrixHeight; i++) {
-        for (size_t j = 0; j < this->_metadatas->matrixWidth; j++) {
-            this->_map[i][j] = Tile(Tile::N0);
-        }
-    }
+    this->_map.resize(this->_metadatas->matrixHeight);
+    for (size_t i = 0; i < this->_metadatas->matrixHeight; i++)
+        this->_map[i].resize(this->_metadatas->matrixWidth, Tile(Tile::N0));
     for (size_t i = 0; i < this->_nbBombs; i++) {
-        while (this->getTile(x, y).getId() == Tile::BOMB) {
+        do {
             x = gen.get<size_t>(0, this->_metadatas->matrixHeight - 1);
             y = gen.get<size_t>(0, this->_metadatas->matrixWidth - 1);
-        }
+        } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
         this->incAroundTile(x, y);
     }
@@ -136,17 +131,15 @@ void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
 {
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
-    for (size_t i = x - 1; i <= x + 1; i++) {
-        for (size_t j = y - 1; j <= y + 1; j++) {
-            if (i == x && j == y)
+    for (long i = static_cast<long>(x) - 1; i <= static_cast<long>(x) + 1; i++) {
+        for (long j = static_cast<long>(y) - 1; j <= static_cast<long>(y) + 1; j++) {
+            if (i < 0 || static_cast<size_t>(i) >= this->_map.size() || j < 0 || static_cast<size_t>(j) >= this->_map[i].size())
                 continue;
-            try {
-                if (this->getTile(x, y).getId() == Tile::TileId::BOMB)
-                    continue;
-                this->getTile(x, y).resetId(static_cast<Tile::TileId>(this->getTile(x, y).getId() + 1));
-            } catch(const std::out_of_range &e) {
+            if (i == static_cast<long>(x) && j == static_cast<long>(y))
                 continue;
-            }
+            if (this->getTile(i, j).getId() == Tile::TileId::BOMB)
+                continue;
+            this->getTile(i, j).resetId(static_cast<Tile::TileId>(this->getTile(i, j).getId() + 1));
         }
     }
 }
@@ -164,7 +157,7 @@ std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadatas
 
 arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
 {
-    if (this->areCoordsInRange(x, y))
+    if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
     return this->_map[x][y];
 }
@@ -173,7 +166,7 @@ size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
 {
     size_t n = 0;
 
-    if (this->areCoordsInRange(x, y))
+    if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
     for (size_t i = x - 1; i <= x + 1; i++) {
         for (size_t j = y - 1; j <= y + 1; j++) {
