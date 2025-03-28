@@ -23,6 +23,7 @@ namespace arcade {
             std::unique_ptr<metadata::metadata_t> &getMetadatas();
 
         private:
+            void display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs);
             void setMetadatas();
             std::unique_ptr<metadata::metadata_t> _metadatas;
             WINDOW *_window;

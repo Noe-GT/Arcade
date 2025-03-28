@@ -52,17 +52,26 @@ arcade::NCurses::NCurses() :
     this->setMetadatas();
 }
 
+
 arcade::NCurses::~NCurses()
 {
     endwin();
+}
+
+void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs)
+{
+    if (mapRefs.find(label) == mapRefs.end())
+        printw("%d ", label);
+    else
+        printw("%c ", mapRefs[label].second);
 }
 
 void arcade::NCurses::display(arcade::Data &data)
 {
     clear();
     for (std::vector vect : data.getGameMap()) {
-        for (int nb : vect)
-            printw("%c ", data.getReference(nb).second);
+        for (int label : vect)
+            display_char(label, data.getMapReferences());
         printw("\n");
     }
     refresh();
@@ -72,17 +81,17 @@ void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
 {
     MEVENT mEvent;
 
-    if (getmouse(&mEvent) == OK) 
-        { 
+    if (getmouse(&mEvent) == OK)
+        {
             if(mEvent.bstate & BUTTON1_PRESSED)
             {
                 eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK));
-            } 
+            }
             else if(mEvent.bstate & BUTTON2_PRESSED)
             {
                 eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK));
-            } 
-        } 
+            }
+        }
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::NCurses::getMetadatas()

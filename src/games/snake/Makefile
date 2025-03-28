@@ -14,11 +14,12 @@ CPPFLAGS	=	-I$(ROOT)/include
 BIN_DIR	=	bin
 LIB_DIR	=	$(ROOT)/lib
 
-SRCS	=	\
+SRCS	=	Snake.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
-GLOBAL_OBJS	=	../../global/bin/*.o
+GLOBAL_OBJS	=	../../global/bin/*.o	\
+				../bin/*.o	\
 
 LIB	=	$(LIB_DIR)/arcade_snake.so
 

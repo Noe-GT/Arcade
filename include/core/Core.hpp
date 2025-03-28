@@ -28,7 +28,8 @@ namespace arcade {
             void run();
 
         private:
-            std::unique_ptr<DLLoader> _loader;
+            std::unique_ptr<DLLoader> _graphLoader;
+            std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;
             std::unique_ptr<IGame> _game;
             std::queue<Event> _eventQueue;

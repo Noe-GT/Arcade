@@ -18,7 +18,8 @@ SRCS	=	Minesweeper.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
-GLOBAL_OBJS	=	../../global/bin/*.o
+GLOBAL_OBJS	=	../../global/bin/*.o	\
+				../bin/*.o	\
 
 LIB	=	$(LIB_DIR)/arcade_minesweeper.so
 

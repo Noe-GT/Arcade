@@ -6,6 +6,7 @@
 */
 
 #include "global/Data.hpp"
+#include <iostream>
 
 arcade::Text::Text(std::string content, int x, int y, int size):
     _content(content),
