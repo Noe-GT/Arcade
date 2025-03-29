@@ -84,7 +84,7 @@ const std::unordered_map<sf::Keyboard::Key, arcade::Event::Type> arcade::SFML::_
 };
 
 arcade::SFML::SFML():
-    _window(sf::VideoMode(MATRIX_WIDTH + PADDING_WIDTH, MATRIX_HEIGHT + PADDING_HEIGHT), "SFML")
+    _window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "SFML")
 {
     this->_window.setFramerateLimit(60);
     this->setMetadata();
@@ -92,7 +92,10 @@ arcade::SFML::SFML():
 
 void arcade::SFML::display(Data &data)
 {
-    sf::Vector2f pos(PADDING_WIDTH / 2, PADDING_HEIGHT / 2);
+    sf::Vector2f pos(
+        (WINDOW_WIDTH - data.getGameMap().size() * CHUNK_SIZE) / 2,
+        (WINDOW_HEIGHT - data.getGameMap()[0].size() * CHUNK_SIZE) / 2
+    );
     std::string filepath;
 
     this->_window.clear(sf::Color::Black);
@@ -100,9 +103,9 @@ void arcade::SFML::display(Data &data)
         for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
             filepath = data.getReference(data.getGameMap()[i][j]).first;
             this->setChunk(filepath, pos);
-            pos.x += CHUNK_WIDTH;
+            pos.x += CHUNK_SIZE;
         }
-        pos.y += CHUNK_HEIGHT;
+        pos.y += CHUNK_SIZE;
     }
     for (size_t i = 0; i < data.getTexts().size(); i++)
         this->setExtras(data.getTexts()[i]);
@@ -127,7 +130,7 @@ void arcade::SFML::setChunk(const std::string &filepath, const sf::Vector2f &chu
         throw LoadingException("Can't load file '" + filepath + "'");
     textureSize = texture.getSize();
     chunk.setTexture(texture);
-    chunk.setScale(sf::Vector2f(textureSize.x / CHUNK_WIDTH, textureSize.y / CHUNK_HEIGHT));
+    chunk.setScale(sf::Vector2f(textureSize.x / CHUNK_SIZE, textureSize.y / CHUNK_SIZE));
     chunk.setPosition(chunkPos);
     this->_window.draw(chunk);
 }
