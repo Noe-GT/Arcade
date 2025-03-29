@@ -15,6 +15,7 @@
 #include "global/Exceptions.hpp"
 #include "core/DLLoader.hpp"
 #include <iostream>
+#include "global/Metadata.hpp"
 
 class LibLister {
     public:

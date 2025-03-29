@@ -85,18 +85,18 @@ arcade::Minesweeper::Minesweeper():
     _nbBombs(40),
     _bombsLeft(this->_nbBombs)
 {
-    this->setMetadatas();
+    this->setMetadata();
     this->initMap();
 }
 
-void arcade::Minesweeper::setMetadatas()
+void arcade::Minesweeper::setMetadata()
 {
-    this->_metadatas = std::make_unique<metadata::metadata_t>();
-    this->_metadatas->libName = "arcade_minesweeper.so";
-    this->_metadatas->name = "MineSweeper";
-    this->_metadatas->type = arcade::metadata::GAME;
-    this->_metadatas->matrixWidth = 20;
-    this->_metadatas->matrixHeight = 15;
+    this->_metadata = std::make_unique<metadata::metadata_t>();
+    this->_metadata->libName = "arcade_minesweeper.so";
+    this->_metadata->name = "MineSweeper";
+    this->_metadata->type = arcade::metadata::GAME;
+    this->_metadata->matrixWidth = 20;
+    this->_metadata->matrixHeight = 15;
 }
 
 void arcade::Minesweeper::initMap()
@@ -105,13 +105,13 @@ void arcade::Minesweeper::initMap()
     size_t x;
     size_t y;
 
-    this->_map.resize(this->_metadatas->matrixHeight);
-    for (size_t i = 0; i < this->_metadatas->matrixHeight; i++)
-        this->_map[i].resize(this->_metadatas->matrixWidth, Tile(Tile::N0));
+    this->_map.resize(this->_metadata->matrixHeight);
+    for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
+        this->_map[i].resize(this->_metadata->matrixWidth, Tile(Tile::N0));
     for (size_t i = 0; i < this->_nbBombs; i++) {
         do {
-            x = gen.get<size_t>(0, this->_metadatas->matrixHeight - 1);
-            y = gen.get<size_t>(0, this->_metadatas->matrixWidth - 1);
+            x = gen.get<size_t>(0, this->_metadata->matrixHeight - 1);
+            y = gen.get<size_t>(0, this->_metadata->matrixWidth - 1);
         } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
         this->incAroundTile(x, y);
@@ -150,9 +150,9 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
     this->mapDisplay();
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadatas()
+std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
 {
-    return this->_metadatas;
+    return this->_metadata;
 }
 
 arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
@@ -193,14 +193,14 @@ void arcade::Minesweeper::mapDisplay() const
 
 extern "C"
 {
-    arcade::metadata::metadata_t *getMetadatas()
+    arcade::metadata::metadata_t *getLibMetadata()
     {
-        arcade::Minesweeper obj;
+        arcade::Minesweeper tmp;
 
-        return obj.getMetadatas().get();
+        return new arcade::metadata::metadata_t(*tmp.getMetadata());
     }
 
-    arcade::IGame *arcadeEntryPoint()
+    arcade::IGame *getLibEntryPoint()
     {
         return new arcade::Minesweeper;
     }

@@ -87,7 +87,7 @@ arcade::SFML::SFML():
     _window(sf::VideoMode(MATRIX_WIDTH + PADDING_WIDTH, MATRIX_HEIGHT + PADDING_HEIGHT), "SFML")
 {
     this->_window.setFramerateLimit(60);
-    this->setMetadatas();
+    this->setMetadata();
 }
 
 void arcade::SFML::display(Data &data)
@@ -109,12 +109,12 @@ void arcade::SFML::display(Data &data)
     this->_window.display();
 }
 
-void arcade::SFML::setMetadatas()
+void arcade::SFML::setMetadata()
 {
-    this->_metadatas = std::make_unique<arcade::metadata::metadata_t>();
-    this->_metadatas->libName = "arcade_sfml.so";
-    this->_metadatas->name = "SFML";
-    this->_metadatas->type = arcade::metadata::GRAPHICAL;
+    this->_metadata = std::make_unique<arcade::metadata::metadata_t>();
+    this->_metadata->libName = "arcade_sfml.so";
+    this->_metadata->name = "SFML";
+    this->_metadata->type = arcade::metadata::GRAPHICAL;
 }
 
 void arcade::SFML::setChunk(const std::string &filepath, const sf::Vector2f &chunkPos)
@@ -163,21 +163,21 @@ void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
     }
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::SFML::getMetadatas()
+std::unique_ptr<arcade::metadata::metadata_t> &arcade::SFML::getMetadata()
 {
-    return this->_metadatas;
+    return this->_metadata;
 }
 
 extern "C"
 {
-    arcade::metadata::metadata_t *getMetadatas()
+    arcade::metadata::metadata_t *getLibMetadata()
     {
-        arcade::SFML obj;
+        arcade::SFML tmp;
 
-        return obj.getMetadatas().get();
+        return new arcade::metadata::metadata_t(*tmp.getMetadata());
     }
 
-    arcade::IGraphical *arcadeEntryPoint()
+    arcade::IGraphical *getLibEntryPoint()
     {
         return new arcade::SFML;
     }

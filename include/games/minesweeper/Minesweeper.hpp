@@ -51,20 +51,20 @@ namespace arcade
             Minesweeper();
             ~Minesweeper() = default;
             void compute(std::queue<Event> &eventQueue) final;
-            std::unique_ptr<metadata::metadata_t> &getMetadatas();
+            std::unique_ptr<metadata::metadata_t> &getMetadata();
             Tile &getTile(size_t x, size_t y);
             size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay() const;
 
         private:
-            void setMetadatas();
+            void setMetadata();
             void initMap();
             bool areCoordsInRange(size_t x, size_t y);
             void incAroundTile(size_t x, size_t y);
             std::vector<std::vector<Tile>> _map;
             GameStatus _status;
             bool _firstMove;
-            std::unique_ptr<metadata::metadata_t> _metadatas;
+            std::unique_ptr<metadata::metadata_t> _metadata;
             const size_t _nbBombs;
             size_t _bombsLeft;
     };
