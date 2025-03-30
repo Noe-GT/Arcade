@@ -32,11 +32,14 @@ std::queue<arcade::Event> &arcade::Core::getEventQueue()
 
 void arcade::Core::run()
 {
-    // std::queue<arcade::Event> &events = this->getEventQueue();
+    std::queue<arcade::Event> &events = this->getEventQueue();
 
+    while (1) {
+        this->_graphical->display(this->_game->getData());
+        this->_game->compute(events);
+    }
     // while (1) {
         // this->_graphical->display(this->_game->getData());
-        // this->_game->compute(events);
         // this->_graphical->catchEvent(events);
     // }
 }

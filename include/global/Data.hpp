@@ -36,7 +36,7 @@ namespace arcade {
             Data();
             ~Data() = default;
             std::vector<std::vector<int>> getGameMap() const;
-            std::map<int, std::pair<std::string, char>> getMapReferences() const;
+            std::map<int, std::pair<std::string, char>> getMapReferences();
             std::pair<std::string, char> getReference(int label) const;
             std::vector<Text> getTexts() const;
 

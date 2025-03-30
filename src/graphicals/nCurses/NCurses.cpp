@@ -44,17 +44,12 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {KEY_F0, arcade::Event::Type::SPACE}
 };
 
-// arcade::NCurses::NCurses() :
-// _window(initscr())
-// {
-//     noecho();
-//     keypad(this->_window, TRUE);
-// }
-
-arcade::NCurses::NCurses()
+arcade::NCurses::NCurses() :
+_window(initscr())
 {
+    noecho();
+    keypad(this->_window, TRUE);
 }
-
 
 arcade::NCurses::~NCurses()
 {
