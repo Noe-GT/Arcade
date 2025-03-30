@@ -30,17 +30,16 @@ namespace arcade
                 Tile(TileId id);
                 ~Tile() = default;
                 TileId getId() const;
-                std::string getFilepath() const;
-                std::string getHiddenFilepath() const;
+                std::pair<std::string, char> getTileDisplayInfos() const;
                 bool isRevealed() const;
                 void resetId(TileId newId);
 
             private:
                 void setFilepath();
                 TileId _id;
-                std::string _filepath;
-                std::string _hiddenFilepath;
                 bool _revealed;
+                bool _flaged;
+                std::pair<std::string, char> _tileDisplayInfos;
         };
 
         public:
@@ -59,6 +58,8 @@ namespace arcade
             size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay() const;
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
+            std::pair<std::string, char> getHiddenDisplayInfos() const;
+            std::pair<std::string, char> getFlagDisplayInfos() const;
 
         private:
             void setMetadata();
@@ -73,6 +74,8 @@ namespace arcade
             std::unique_ptr<metadata::metadata_t> _metadata;
             const size_t _nbBombs;
             size_t _bombsLeft;
+            std::pair<std::string, char> _hiddenDisplayInfos;
+            std::pair<std::string, char> _flagDisplayInfos;
     };
 }
 
