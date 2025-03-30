@@ -11,6 +11,7 @@
 #include "games/AGame.hpp"
 
 #include <chrono>
+#include <random>
 #define DUP arcade::Snake::Direction::UP
 #define DDOWN arcade::Snake::Direction::DOWN
 #define DRIGHT arcade::Snake::Direction::RIGHT
@@ -47,6 +48,17 @@ namespace arcade
                     Direction _direction;
             };
 
+            class Food
+            {
+                public:
+                    Food();
+                    Food(Data &data);
+                    Food(Data &data, int x, int y);
+                    ~Food() = default;
+                private:
+                    std::pair<int,int> _pos;
+            };
+
             Snake();
             ~Snake() = default;
             void compute(std::queue<arcade::Event> &eventQueue) final;
@@ -54,6 +66,7 @@ namespace arcade
         private:
             void move();
             void handleEvents(std::queue<arcade::Event> &eventQueue);
+            void eventSwitch(Event &event);
             void setTile(std::pair<int, int> pos, int label);
             void drawSnake();
 
@@ -65,6 +78,7 @@ namespace arcade
             std::chrono::steady_clock::time_point _timeRef;
             std::chrono::steady_clock::time_point _currentTime;
             arcade::Snake::GameState _gameState;
+            arcade::Snake::Food _food;
     };
 };
 

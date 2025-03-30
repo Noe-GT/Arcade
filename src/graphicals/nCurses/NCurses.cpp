@@ -44,10 +44,15 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {KEY_F0, arcade::Event::Type::SPACE}
 };
 
+// arcade::NCurses::NCurses()
+// {
+// }
+
 arcade::NCurses::NCurses() :
 _window(initscr())
 {
     noecho();
+    nodelay(this->_window, TRUE);
     keypad(this->_window, TRUE);
 }
 
@@ -98,8 +103,10 @@ void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 
     if (event == KEY_MOUSE)
         this->manageMouseEvents(eventQueue);
-    else
-        eventQueue.push(arcade::Event(this->eventMap.at(event)));
+    else {
+        if (this->eventMap.find(event) != this->eventMap.end())
+            eventQueue.push(arcade::Event(this->eventMap.at(event)));
+    }
 }
 
 extern "C"

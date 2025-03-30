@@ -8,6 +8,7 @@
 #include "games/snake/Snake.hpp"
 
 arcade::Snake::Snake() :
+arcade::AGame(),
 _snakeTiles(),
 _headPos(20, 15),
 _direction(DRIGHT),
@@ -15,10 +16,12 @@ _snakeLen(4),
 _startTime(std::chrono::steady_clock::now()),
 _timeRef(this->_startTime),
 _currentTime(this->_startTime),
-_gameState(arcade::Snake::GameState::RUNNING)
+_gameState(arcade::Snake::GameState::RUNNING),
+_food()
 {
     arcade::Data &data = this->getData();
     data.setGameMap(std::vector(MAPY, std::vector(MAPX, 0)));
+    this->_food = Food(data, 10, 15);
     _snakeTiles.emplace(std::pair(17, 15), this->_direction);
     _snakeTiles.emplace(std::pair(18, 15), this->_direction);
     _snakeTiles.emplace(std::pair(19, 15), this->_direction);
@@ -35,7 +38,6 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
         this->move();
         this->_timeRef = this->_currentTime;
     }
-    // this->move();
 }
 
 void arcade::Snake::move()
@@ -67,9 +69,37 @@ void arcade::Snake::move()
     }
 }
 
+void arcade::Snake::eventSwitch(Event &event)
+{
+    switch (event.getType())
+    {
+        case arcade::Event::Type::UP:
+            if (this->_direction != DDOWN)
+                this->_direction = DUP;
+            break;
+        case arcade::Event::Type::DOWN:
+            if (this->_direction != DUP)
+                this->_direction = DDOWN;
+            break;
+        case arcade::Event::Type::RIGHT:
+            if (this->_direction != DLEFT)
+                this->_direction = DRIGHT;
+            break;
+        case arcade::Event::Type::LEFT:
+            if (this->_direction != DRIGHT)
+                this->_direction = DLEFT;
+            break;
+        default:
+            break;
+    }
+}
+
 void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
-    (void)eventQueue;
+    while (!eventQueue.empty()) {
+        this->eventSwitch(eventQueue.front());
+        eventQueue.pop();
+    }
 }
 
 void arcade::Snake::drawSnake()
@@ -96,6 +126,33 @@ arcade::Snake::SnakeTile::SnakeTile(std::pair<int, int> pos, arcade::Snake::Dire
 _pos(pos),
 _direction(direction)
 {
+}
+
+arcade::Snake::Food::Food() :
+_pos(-1, -1)
+{
+}
+
+arcade::Snake::Food::Food(Data &data) :
+_pos(-1, -1)
+{
+    while (this->_pos.first != -1 && data.getGameMap()[this->_pos.second][this->_pos.first] != 0) {
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> disx(0, MAPX);
+        std::uniform_int_distribution<> disy(0, MAPY);
+
+        this->_pos.first = disx(gen);
+        this->_pos.second = disy(gen);
+    }
+    data.setGameMapCell(this->_pos.first, this->_pos.second, 2);
+}
+
+arcade::Snake::Food::Food(Data &data, int x, int y) :
+_pos(x, y)
+{
+    printf("x : %d / y : %d\n", this->_pos.first, this->_pos.second);
+    data.setGameMapCell(this->_pos.first, this->_pos.second, 2);
 }
 
 extern "C"

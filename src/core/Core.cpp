@@ -36,10 +36,7 @@ void arcade::Core::run()
 
     while (1) {
         this->_graphical->display(this->_game->getData());
+        this->_graphical->catchEvent(events);
         this->_game->compute(events);
     }
-    // while (1) {
-        // this->_graphical->display(this->_game->getData());
-        // this->_graphical->catchEvent(events);
-    // }
 }
