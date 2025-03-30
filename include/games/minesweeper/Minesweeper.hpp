@@ -54,14 +54,14 @@ namespace arcade
             ~Minesweeper() = default;
             void compute(std::queue<Event> &eventQueue) final;
             std::unique_ptr<metadata::metadata_t> &getMetadata();
+
+        private:
             Tile &getTile(size_t x, size_t y);
             size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay() const;
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
             std::pair<std::string, char> getHiddenDisplayInfos() const;
             std::pair<std::string, char> getFlagDisplayInfos() const;
-
-        private:
             void setMetadata();
             void initMap();
             bool areCoordsInRange(size_t x, size_t y);
