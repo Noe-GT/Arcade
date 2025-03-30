@@ -105,6 +105,10 @@ void arcade::Minesweeper::initMap()
     size_t x;
     size_t y;
 
+    // clear the map if it was already initialized
+    for (size_t i = 0; i < this->_map.size(); i++)
+        this->_map[i].clear();
+    this->_map.clear();
     this->_map.resize(this->_metadata->matrixHeight);
     for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
         this->_map[i].resize(this->_metadata->matrixWidth, Tile(Tile::N0));
@@ -129,19 +133,42 @@ bool arcade::Minesweeper::areCoordsInRange(size_t x, size_t y)
 
 void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
 {
+    this->iterAround(x, y,
+        std::function<void(size_t, size_t)>(
+            [this](size_t x, size_t y) -> void
+            {
+                if (this->getTile(x, y).getId() == Tile::TileId::BOMB || this->getTile(x, y).getId() == Tile::TileId::N8)
+                    return;
+                this->getTile(x, y).resetId(static_cast<Tile::TileId>(this->getTile(x, y).getId() + 1));
+            }
+        )
+    );
+}
+
+void arcade::Minesweeper::iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback)
+{
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
     for (long i = static_cast<long>(x) - 1; i <= static_cast<long>(x) + 1; i++) {
         for (long j = static_cast<long>(y) - 1; j <= static_cast<long>(y) + 1; j++) {
+            // check if coords are in the map range
             if (i < 0 || static_cast<size_t>(i) >= this->_map.size() || j < 0 || static_cast<size_t>(j) >= this->_map[i].size())
                 continue;
+            // check if the tile is the middle one (the current)
             if (i == static_cast<long>(x) && j == static_cast<long>(y))
                 continue;
-            if (this->getTile(i, j).getId() == Tile::TileId::BOMB)
-                continue;
-            this->getTile(i, j).resetId(static_cast<Tile::TileId>(this->getTile(i, j).getId() + 1));
+            callback(static_cast<size_t>(i), static_cast<size_t>(j));
         }
     }
+}
+
+void arcade::Minesweeper::firstMoveManager(size_t x, size_t y)
+{
+    if (!this->_firstMove)
+        return;
+    while (this->getTile(x, y).getId() != Tile::N0)
+        this->initMap();
+    this->_firstMove = false;
 }
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
@@ -166,18 +193,15 @@ size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
 {
     size_t n = 0;
 
-    if (!this->areCoordsInRange(x, y))
-        throw std::out_of_range("Tile coords out of range");
-    for (size_t i = x - 1; i <= x + 1; i++) {
-        for (size_t j = y - 1; j <= y + 1; j++) {
-            try {
-                if (this->getTile(i, j).getId() == Minesweeper::Tile::BOMB)
+    this->iterAround(x, y,
+        std::function<void(size_t, size_t)>(
+            [this, &n](size_t x, size_t y) -> void
+            {
+                if (this->getTile(x, y).getId() == Minesweeper::Tile::BOMB)
                     n++;
-            } catch(const std::out_of_range &e) {
-                continue;
             }
-        }
-    }
+        )
+    );
     return n;
 }
 
@@ -189,6 +213,26 @@ void arcade::Minesweeper::mapDisplay() const
         }
         std::cout << std::endl;
     }
+}
+
+std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMouseClick(const std::pair<int, int> &mousePos)
+{
+    int x1 = (WINDOW_WIDTH - this->_metadata->matrixWidth * CHUNK_SIZE) / 2;
+    int y1 = (WINDOW_HEIGHT - this->_metadata->matrixHeight * CHUNK_SIZE) / 2;
+    int x2 = WINDOW_WIDTH - x1;
+    int y2 = WINDOW_HEIGHT - y1;
+    int x;
+    int y;
+
+    // check if the mouse click isn't outside the window range
+    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH && mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
+        return std::nullopt;
+    // check if the mouse click is somewhere on the grid
+    if (!(mousePos.first >= x1 && mousePos.first <= x2 && mousePos.second >= y1 && mousePos.second <= y2))
+        return std::nullopt;
+    x = (mousePos.first - x1) / CHUNK_SIZE;
+    y = (mousePos.second - y1) / CHUNK_SIZE;
+    return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }
 
 extern "C"

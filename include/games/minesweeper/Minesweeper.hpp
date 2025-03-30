@@ -11,6 +11,9 @@
 #include "games/AGame.hpp"
 #include "global/RandGen.hpp"
 #include <iostream>
+#include <optional>
+#include "global/Utils.hpp"
+#include <functional>
 
 namespace arcade
 {
@@ -55,12 +58,15 @@ namespace arcade
             Tile &getTile(size_t x, size_t y);
             size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay() const;
+            std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
 
         private:
             void setMetadata();
             void initMap();
             bool areCoordsInRange(size_t x, size_t y);
             void incAroundTile(size_t x, size_t y);
+            void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);
+            void firstMoveManager(size_t x, size_t y);
             std::vector<std::vector<Tile>> _map;
             GameStatus _status;
             bool _firstMove;
