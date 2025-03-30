@@ -20,7 +20,7 @@ namespace arcade
             virtual void compute(std::queue<arcade::Event> &eventQueue) = 0;
             Data &getData() final;
 
-        private:
+        protected:
             Data _data;
     };
 };

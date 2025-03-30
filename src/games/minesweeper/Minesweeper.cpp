@@ -12,55 +12,11 @@ arcade::Minesweeper::Tile::Tile(TileId id):
     _revealed(false),
     _flaged(false)
 {
-    this->setFilepath();
-}
-
-void arcade::Minesweeper::Tile::setFilepath()
-{
-    switch (this->_id) {
-        case N0:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/0.png", '0');
-            break;
-        case N1:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/1.png", '1');
-            break;
-        case N2:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/2.png", '2');
-            break;
-        case N3:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/3.png", '3');
-            break;
-        case N4:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/4.png", '4');
-            break;
-        case N5:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/5.png", '5');
-            break;
-        case N6:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/6.png", '6');
-            break;
-        case N7:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/7.png", '7');
-            break;
-        case N8:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/8.png", '8');
-            break;
-        case BOMB:
-            this->_tileDisplayInfos = std::make_pair<std::string, char>("assets/games/minesweeper/bomb.png", '9');
-            break;
-        default:
-            throw LoadingException("Tile ID not found");
-    }
 }
 
 arcade::Minesweeper::Tile::TileId arcade::Minesweeper::Tile::getId() const
 {
     return this->_id;
-}
-
-std::pair<std::string, char> arcade::Minesweeper::Tile::getTileDisplayInfos() const
-{
-    return this->_tileDisplayInfos;
 }
 
 bool arcade::Minesweeper::Tile::isRevealed() const
@@ -71,18 +27,16 @@ bool arcade::Minesweeper::Tile::isRevealed() const
 void arcade::Minesweeper::Tile::resetId(TileId newId)
 {
     this->_id = newId;
-    this->setFilepath();
 }
 
 arcade::Minesweeper::Minesweeper():
     _status(PLAYING),
     _firstMove(true),
     _nbBombs(40),
-    _bombsLeft(this->_nbBombs),
-    _hiddenDisplayInfos("assets/games/minesweeper/hidden.png", '$'),
-    _flagDisplayInfos("assets/games/minesweeper/flag.png", 'F')
+    _bombsLeft(this->_nbBombs)
 {
     this->setMetadata();
+    this->initData();
     this->initMap();
 }
 
@@ -94,6 +48,34 @@ void arcade::Minesweeper::setMetadata()
     this->_metadata->type = arcade::metadata::GAME;
     this->_metadata->matrixWidth = 20;
     this->_metadata->matrixHeight = 15;
+}
+
+void arcade::Minesweeper::initData()
+{
+    // set matrix
+    std::vector<std::vector<int>> matrix;
+
+    matrix.resize(this->_metadata->matrixHeight);
+    for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
+        matrix[i].resize(this->_metadata->matrixWidth, 0);
+    this->_data.setGameMap(matrix);
+
+    // set dict
+    std::map<int, std::pair<std::string, char>> dict;
+
+    dict[-1] = std::make_pair<std::string, char>("assets/games/minesweeper/hidden.png", '$');
+    dict[0] = std::make_pair<std::string, char>("assets/games/minesweeper/0.png", '0');
+    dict[1] = std::make_pair<std::string, char>("assets/games/minesweeper/1.png", '1');
+    dict[2] = std::make_pair<std::string, char>("assets/games/minesweeper/2.png", '2');
+    dict[3] = std::make_pair<std::string, char>("assets/games/minesweeper/3.png", '3');
+    dict[4] = std::make_pair<std::string, char>("assets/games/minesweeper/4.png", '4');
+    dict[5] = std::make_pair<std::string, char>("assets/games/minesweeper/5.png", '5');
+    dict[6] = std::make_pair<std::string, char>("assets/games/minesweeper/6.png", '6');
+    dict[7] = std::make_pair<std::string, char>("assets/games/minesweeper/7.png", '7');
+    dict[8] = std::make_pair<std::string, char>("assets/games/minesweeper/8.png", '8');
+    dict[9] = std::make_pair<std::string, char>("assets/games/minesweeper/bomb.png", 'X');
+    dict[10] = std::make_pair<std::string, char>("assets/games/minesweeper/flag.png", 'F');
+    this->_data.setMapReferences(dict);
 }
 
 void arcade::Minesweeper::initMap()
@@ -233,16 +215,6 @@ std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMous
     x = (mousePos.first - x1) / CHUNK_SIZE;
     y = (mousePos.second - y1) / CHUNK_SIZE;
     return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
-}
-
-std::pair<std::string, char> arcade::Minesweeper::getHiddenDisplayInfos() const
-{
-    return this->_hiddenDisplayInfos;
-}
-
-std::pair<std::string, char> arcade::Minesweeper::getFlagDisplayInfos() const
-{
-    return this->_flagDisplayInfos;
 }
 
 extern "C"

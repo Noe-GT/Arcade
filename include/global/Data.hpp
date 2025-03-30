@@ -42,7 +42,7 @@ namespace arcade {
 
             void setGameMap(std::vector<std::vector<int>> newMap);
             void setGameMapCell(size_t x, size_t y, int value);
-            void setMapReferences(std::map<int, std::pair<std::string, char>> NewMapReferences);
+            void setMapReferences(std::map<int, std::pair<std::string, char>> newMapReferences);
             void setTexts(std::vector<Text> newTexts);
             void addText(Text newText);
 
