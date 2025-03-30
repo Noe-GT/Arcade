@@ -110,6 +110,7 @@ void arcade::Minesweeper::initMap()
         this->_map[i].clear();
     this->_map.clear();
     this->_map.resize(this->_metadata->matrixHeight);
+    // fill the map with 0
     for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
         this->_map[i].resize(this->_metadata->matrixWidth, Tile(Tile::N0));
     for (size_t i = 0; i < this->_nbBombs; i++) {
@@ -147,6 +148,7 @@ void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
 
 void arcade::Minesweeper::iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback)
 {
+    // explore all the tiles around a certain one and call a function on all of the tiles (except the middle one)
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
     for (long i = static_cast<long>(x) - 1; i <= static_cast<long>(x) + 1; i++) {
@@ -166,6 +168,7 @@ void arcade::Minesweeper::firstMoveManager(size_t x, size_t y)
 {
     if (!this->_firstMove)
         return;
+    // recreate the map until the clicked tile is a void one
     while (this->getTile(x, y).getId() != Tile::N0)
         this->initMap();
     this->_firstMove = false;
