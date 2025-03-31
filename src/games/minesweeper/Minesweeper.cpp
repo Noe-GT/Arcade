@@ -133,12 +133,10 @@ void arcade::Minesweeper::refreshMapData()
 
 void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
 {
-    if (!this->getTile(x, y).isRevealed())
-        this->_data.setGameMapCell(x, y, -1);
+    if (this->getTile(x, y).isRevealed())
+        this->_data.setGameMapCell(x, y, static_cast<int>(this->getTile(x, y).getId()));
     else if (this->getTile(x, y).isFlaged())
         this->_data.setGameMapCell(x, y, 10);
-    else
-        this->_data.setGameMapCell(x, y, static_cast<int>(this->getTile(x, y).getId()));
 }
 
 void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
@@ -151,19 +149,20 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
         if (!this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
             !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
             this->getTile(tileCoords->first, tileCoords->second).reveal();
+            this->refreshMapData(tileCoords->first, tileCoords->second);
             if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
                 std::function<void(size_t, size_t)> revealTiles =
                     [this, &revealTiles](size_t x, size_t y) -> void
                     {
                         if (!this->getTile(x, y).isRevealed()) {
                             this->getTile(x, y).reveal();
+                            this->refreshMapData(x, y);
                             if (this->getTile(x, y).getId() == Tile::N0)
                                 this->iterAround(x, y, revealTiles);
                         }
                     };
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
             }
-            this->refreshMapData(tileCoords->first, tileCoords->second);
         }
     }
 }
