@@ -137,6 +137,8 @@ void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
         this->_data.setGameMapCell(x, y, static_cast<int>(this->getTile(x, y).getId()));
     else if (this->getTile(x, y).isFlaged())
         this->_data.setGameMapCell(x, y, 10);
+    else
+        this->_data.setGameMapCell(x, y, -1);
 }
 
 void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
@@ -173,7 +175,13 @@ void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 
     if (tileCoords != std::nullopt &&
         !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-        this->getTile(tileCoords->first, tileCoords->second).flag(!this->getTile(tileCoords->first, tileCoords->second).isFlaged());
+        if (this->getTile(tileCoords->first, tileCoords->second).isFlaged()) {
+            this->getTile(tileCoords->first, tileCoords->second).flag(false);
+            this->_bombsLeft++;
+        } else {
+            this->getTile(tileCoords->first, tileCoords->second).flag(true);
+            this->_bombsLeft--;
+        }
         this->refreshMapData(tileCoords->first, tileCoords->second);
     }
 }
