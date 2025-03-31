@@ -145,23 +145,26 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
 {
     std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
 
-    if (tileCoords != std::nullopt &&
-        !this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
-        !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-        this->getTile(tileCoords->first, tileCoords->second).reveal();
-        if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
-            std::function<void(size_t, size_t)> revealTiles =
-                [this, &revealTiles](size_t x, size_t y) -> void
-                {
-                    if (!this->getTile(x, y).isRevealed()) {
-                        this->getTile(x, y).reveal();
-                        if (this->getTile(x, y).getId() == Tile::N0)
-                            this->iterAround(x, y, revealTiles);
-                    }
-                };
-            this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
+    if (tileCoords != std::nullopt) {
+        if (this->_firstMove)
+            this->firstMoveManager(tileCoords->first, tileCoords->second);
+        if (!this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
+            !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
+            this->getTile(tileCoords->first, tileCoords->second).reveal();
+            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
+                std::function<void(size_t, size_t)> revealTiles =
+                    [this, &revealTiles](size_t x, size_t y) -> void
+                    {
+                        if (!this->getTile(x, y).isRevealed()) {
+                            this->getTile(x, y).reveal();
+                            if (this->getTile(x, y).getId() == Tile::N0)
+                                this->iterAround(x, y, revealTiles);
+                        }
+                    };
+                this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
+            }
+            this->refreshMapData(tileCoords->first, tileCoords->second);
         }
-        this->refreshMapData(tileCoords->first, tileCoords->second);
     }
 }
 
@@ -239,7 +242,7 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
         }
         eventQueue.pop();
     }
-    // this->mapDisplay();
+    this->mapDisplay();
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
