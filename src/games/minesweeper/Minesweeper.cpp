@@ -24,6 +24,11 @@ bool arcade::Minesweeper::Tile::isRevealed() const
     return this->_revealed;
 }
 
+bool arcade::Minesweeper::Tile::isFlaged() const
+{
+    return this->_flaged;
+}
+
 void arcade::Minesweeper::Tile::resetId(TileId newId)
 {
     this->_id = newId;
@@ -99,6 +104,20 @@ void arcade::Minesweeper::initMap()
         } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
         this->incAroundTile(x, y);
+    }
+}
+
+void arcade::Minesweeper::refreshMapData()
+{
+    for (size_t i = 0; i < this->_map.size(); i++) {
+        for (size_t j = 0; j < this->_map[i].size(); j++) {
+            if (!this->getTile(i, j).isRevealed())
+                this->_data.setGameMapCell(i, j, -1);
+            else if (this->getTile(i, j).isFlaged())
+                this->_data.setGameMapCell(i, j, 10);
+            else
+                this->_data.setGameMapCell(i, j, static_cast<int>(this->getTile(i, j).getId()));
+        }
     }
 }
 

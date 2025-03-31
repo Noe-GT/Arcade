@@ -31,6 +31,7 @@ namespace arcade
                 ~Tile() = default;
                 TileId getId() const;
                 bool isRevealed() const;
+                bool isFlaged() const;
                 void resetId(TileId newId);
 
             private:
@@ -62,6 +63,7 @@ namespace arcade
             void setMetadata();
             void initData();
             void initMap();
+            void refreshMapData();
             bool areCoordsInRange(size_t x, size_t y);
             void incAroundTile(size_t x, size_t y);
             void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);
