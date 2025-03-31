@@ -66,6 +66,7 @@ namespace arcade
             void refreshMapData();
             void refreshMapData(size_t x, size_t y);
             void mine(std::pair<int, int> mousePos);
+            void flag(std::pair<int, int> mousePos);
             bool areCoordsInRange(size_t x, size_t y);
             void incAroundTile(size_t x, size_t y);
             void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);

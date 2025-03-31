@@ -165,6 +165,17 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
     }
 }
 
+void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
+{
+    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+
+    if (tileCoords != std::nullopt &&
+        !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
+        this->getTile(tileCoords->first, tileCoords->second).flag(!this->getTile(tileCoords->first, tileCoords->second).isFlaged());
+        this->refreshMapData(tileCoords->first, tileCoords->second);
+    }
+}
+
 bool arcade::Minesweeper::areCoordsInRange(size_t x, size_t y)
 {
     if (x >= this->_map.size())
