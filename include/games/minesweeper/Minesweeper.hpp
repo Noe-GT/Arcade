@@ -31,7 +31,9 @@ namespace arcade
                 ~Tile() = default;
                 TileId getId() const;
                 bool isRevealed() const;
+                void reveal();
                 bool isFlaged() const;
+                void flag(bool status);
                 void resetId(TileId newId);
 
             private:
@@ -58,12 +60,12 @@ namespace arcade
             size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay() const;
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
-            std::pair<std::string, char> getHiddenDisplayInfos() const;
-            std::pair<std::string, char> getFlagDisplayInfos() const;
             void setMetadata();
             void initData();
             void initMap();
             void refreshMapData();
+            void refreshMapData(size_t x, size_t y);
+            void mine(std::pair<int, int> mousePos);
             bool areCoordsInRange(size_t x, size_t y);
             void incAroundTile(size_t x, size_t y);
             void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);

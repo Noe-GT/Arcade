@@ -24,9 +24,19 @@ bool arcade::Minesweeper::Tile::isRevealed() const
     return this->_revealed;
 }
 
+void arcade::Minesweeper::Tile::reveal()
+{
+    this->_revealed = true;
+}
+
 bool arcade::Minesweeper::Tile::isFlaged() const
 {
     return this->_flaged;
+}
+
+void arcade::Minesweeper::Tile::flag(bool status)
+{
+    this->_flaged = status;
 }
 
 void arcade::Minesweeper::Tile::resetId(TileId newId)
@@ -118,6 +128,40 @@ void arcade::Minesweeper::refreshMapData()
             else
                 this->_data.setGameMapCell(i, j, static_cast<int>(this->getTile(i, j).getId()));
         }
+    }
+}
+
+void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
+{
+    if (!this->getTile(x, y).isRevealed())
+        this->_data.setGameMapCell(x, y, -1);
+    else if (this->getTile(x, y).isFlaged())
+        this->_data.setGameMapCell(x, y, 10);
+    else
+        this->_data.setGameMapCell(x, y, static_cast<int>(this->getTile(x, y).getId()));
+}
+
+void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
+{
+    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+
+    if (tileCoords != std::nullopt &&
+        !this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
+        !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
+        this->getTile(tileCoords->first, tileCoords->second).reveal();
+        if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
+            std::function<void(size_t, size_t)> revealTiles =
+                [this, &revealTiles](size_t x, size_t y) -> void
+                {
+                    if (!this->getTile(x, y).isRevealed()) {
+                        this->getTile(x, y).reveal();
+                        if (this->getTile(x, y).getId() == Tile::N0)
+                            this->iterAround(x, y, revealTiles);
+                    }
+                };
+            this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
+        }
+        this->refreshMapData(tileCoords->first, tileCoords->second);
     }
 }
 
