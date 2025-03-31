@@ -229,8 +229,17 @@ void arcade::Minesweeper::firstMoveManager(size_t x, size_t y)
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
-    (void)eventQueue;
-    this->mapDisplay();
+    while (!eventQueue.empty()) {
+        Event evt = eventQueue.front();
+        if (evt.isMouseEvent()) {
+            if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
+                this->mine(evt.getMousePosition());
+            else if (evt.getType() == Event::Type::MOUSE_RIGHT_CLICK)
+                this->flag(evt.getMousePosition());
+        }
+        eventQueue.pop();
+    }
+    // this->mapDisplay();
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
