@@ -65,12 +65,17 @@ namespace arcade
 
         private:
             void move();
+            void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
             void handleEvents(std::queue<arcade::Event> &eventQueue);
             void eventSwitch(Event &event);
-            void setTile(std::pair<int, int> pos, int label);
+            void setMapTile(std::pair<int, int> pos, int label);
             void drawSnake();
+            void eat();
+            int getMapTile(std::pair<int, int> pos);
+            void elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> &pos);
+            void elongateSnakeY(arcade::Snake::Direction direct, std::pair<int, int> &pos);
 
-            std::queue<SnakeTile> _snakeTiles;
+            std::deque<SnakeTile> _snakeTiles;
             std::pair<int, int> _headPos;
             Direction _direction;
             int _snakeLen;
