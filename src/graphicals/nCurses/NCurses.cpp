@@ -54,6 +54,7 @@ _window(initscr())
     noecho();
     nodelay(this->_window, TRUE);
     keypad(this->_window, TRUE);
+    curs_set(0);
 }
 
 arcade::NCurses::~NCurses()

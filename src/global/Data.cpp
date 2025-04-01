@@ -34,22 +34,22 @@ arcade::Data::Data()
 {
 }
 
-std::vector<std::vector<int>> arcade::Data::getGameMap() const
+std::vector<std::vector<int>> &arcade::Data::getGameMap()
 {
     return this->_gameMap;
 }
 
-std::map<int, std::pair<std::string, char>> arcade::Data::getMapReferences()
+std::map<int, std::pair<std::string, char>> &arcade::Data::getMapReferences()
 {
     return this->_mapReferences;
 }
 
-std::pair<std::string, char> arcade::Data::getReference(int label) const
+std::pair<std::string, char> &arcade::Data::getReference(int label)
 {
     return this->_mapReferences.at(label);
 }
 
-std::vector<arcade::Text> arcade::Data::getTexts() const
+std::vector<arcade::Text> &arcade::Data::getTexts()
 {
     return this->_texts;
 }

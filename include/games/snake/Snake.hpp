@@ -16,6 +16,7 @@
 #define DDOWN arcade::Snake::Direction::DOWN
 #define DRIGHT arcade::Snake::Direction::RIGHT
 #define DLEFT arcade::Snake::Direction::LEFT
+#define AS arcade::Snake
 #define MAPX 40
 #define MAPY 30
 
@@ -24,17 +25,36 @@ namespace arcade
     class Snake : public arcade::AGame
     {
         public:
-            enum class GameState {
+            enum GameState {
                 RUNNING,
                 OVER,
                 PAUSE
             };
 
-            enum class Direction {
+            enum Direction {
                 UP,
                 DOWN,
                 RIGHT,
                 LEFT
+            };
+
+            enum Chunk {
+                EMPTY,
+                FOOD,
+                HEAD_UP,
+                HEAD_DOWN,
+                HEAD_RIGHT,
+                HEAD_LEFT,
+                TAIL_UP,
+                TAIL_DOWN,
+                TAIL_RIGHT,
+                TAIL_LEFT,
+                BODY_VERTICAL,
+                BODY_HORIZONTAL,
+                BODY_TOPRIGHT,
+                BODY_BOTTOMRIGHT,
+                BODY_TOPLEFT,
+                BODY_BOTTOMLEFT
             };
 
             class SnakeTile
@@ -64,66 +84,29 @@ namespace arcade
             void compute(std::queue<arcade::Event> &eventQueue) final;
 
         private:
+            void reset();
+            void init_mapReferences(arcade::Data &data);
             void move();
+            bool colision(std::pair<int, int> pos);
             void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
             void handleEvents(std::queue<arcade::Event> &eventQueue);
             void eventSwitch(Event &event);
-            void setMapTile(std::pair<int, int> pos, int label);
+            void setMapTile(std::pair<int, int> pos, AS::Chunk label);
             void drawSnake();
             void eat();
             int getMapTile(std::pair<int, int> pos);
-            void elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> &pos);
-            void elongateSnakeY(arcade::Snake::Direction direct, std::pair<int, int> &pos);
+            std::pair<int, int> elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> pos);
+            std::pair<int, int> elongateSnakeY(arcade::Snake::Direction direct, std::pair<int, int> pos);
 
-            std::deque<SnakeTile> _snakeTiles;
-            std::pair<int, int> _headPos;
-            Direction _direction;
-            int _snakeLen;
+            arcade::Snake::GameState _gameState;
             std::chrono::steady_clock::time_point _startTime;
             std::chrono::steady_clock::time_point _timeRef;
             std::chrono::steady_clock::time_point _currentTime;
-            arcade::Snake::GameState _gameState;
+            int _snakeLen;
+            Direction _direction;
+            std::deque<SnakeTile> _snakeTiles;
             arcade::Snake::Food _food;
     };
 };
-
-
-// namespace arcade
-// {
-//     class Snake : public arcade::AGame
-//     {
-//         public:
-//             enum class Direct {
-//                 UP,
-//                 DOWN,
-//                 RIGHT,
-//                 LEFT
-//             };
-
-//             class SnakeTile
-//             {
-//                 public:
-//                     SnakeTile();
-//                     // SnakeTile(int x, int y, Direct direction);
-//                     ~SnakeTile() = default;
-
-//                     std::pair<int, int> _headPos;
-//                     Direct _direction;
-//             };
-
-//             Snake();
-//             ~Snake() = default;
-//             void compute(std::queue<arcade::Event> &eventQueue) final;
-//             // void move();
-
-//         // private:
-//         //     std::queue<SnakeTile> _snakeTiles;
-//         //     std::pair<int, int> _headPos;
-//         //     Direction _direction;
-//         //     int _snakeLen;
-//         //     int _startTime;
-//         //     int _clock;
-//     };
-// };
 
 #endif /* !SNAKE_HPP_ */

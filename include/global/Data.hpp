@@ -35,10 +35,10 @@ namespace arcade {
         public:
             Data();
             ~Data() = default;
-            std::vector<std::vector<int>> getGameMap() const;
-            std::map<int, std::pair<std::string, char>> getMapReferences();
-            std::pair<std::string, char> getReference(int label) const;
-            std::vector<Text> getTexts() const;
+            std::vector<std::vector<int>> &getGameMap();
+            std::map<int, std::pair<std::string, char>> &getMapReferences();
+            std::pair<std::string, char> &getReference(int label);
+            std::vector<Text> &getTexts();
 
             void setGameMap(std::vector<std::vector<int>> newMap);
             void setGameMapCell(int x, int y, int value);
