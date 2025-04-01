@@ -84,7 +84,7 @@ const std::unordered_map<sf::Keyboard::Key, arcade::Event::Type> arcade::SFML::_
 };
 
 arcade::SFML::SFML():
-    _window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "SFML")
+    _window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "SFML", sf::Style::Titlebar | sf::Style::Close)
 {
     this->_window.setFramerateLimit(60);
     this->setMetadata();
