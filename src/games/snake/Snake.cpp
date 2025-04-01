@@ -24,6 +24,7 @@ void arcade::Snake::reset()
     this->_snakeLen = 4;
     this->_direction = DRIGHT;
     data.setGameMap(std::vector(MAPY, std::vector(MAPX, 0)));
+    // data.getTexts().emplace(std::string("Snake"), 0, 0, 1);
     this->_snakeTiles = std::deque<SnakeTile>();
     this->_snakeTiles.emplace_back(std::pair(17, 15), this->_direction);
     this->_snakeTiles.emplace_back(std::pair(18, 15), this->_direction);
