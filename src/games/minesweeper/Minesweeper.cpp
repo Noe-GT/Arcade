@@ -53,6 +53,7 @@ arcade::Minesweeper::Minesweeper():
     this->setMetadata();
     this->initData();
     this->initMap();
+    // this->mapDisplay();
 }
 
 void arcade::Minesweeper::setMetadata()
@@ -249,7 +250,7 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
         }
         eventQueue.pop();
     }
-    this->mapDisplay();
+    // this->mapDisplay();
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
