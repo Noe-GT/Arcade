@@ -93,8 +93,8 @@ arcade::SFML::SFML():
 void arcade::SFML::display(Data &data)
 {
     sf::Vector2f pos(
-        (WINDOW_WIDTH - data.getGameMap().size() * CHUNK_SIZE) / 2,
-        (WINDOW_HEIGHT - data.getGameMap()[0].size() * CHUNK_SIZE) / 2
+        (WINDOW_WIDTH - data.getGameMap()[0].size() * CHUNK_SIZE) / 2,
+        (WINDOW_HEIGHT - data.getGameMap().size() * CHUNK_SIZE) / 2
     );
     std::string filepath;
 
@@ -105,6 +105,7 @@ void arcade::SFML::display(Data &data)
             this->setChunk(filepath, pos);
             pos.x += CHUNK_SIZE;
         }
+        pos.x -= CHUNK_SIZE * data.getGameMap()[i].size();
         pos.y += CHUNK_SIZE;
     }
     for (size_t i = 0; i < data.getTexts().size(); i++)
