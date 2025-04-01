@@ -90,6 +90,14 @@ arcade::SFML::SFML():
     this->setMetadata();
 }
 
+void arcade::SFML::setMetadata()
+{
+    this->_metadata = std::make_unique<arcade::metadata::metadata_t>();
+    this->_metadata->libName = "arcade_sfml.so";
+    this->_metadata->name = "SFML";
+    this->_metadata->type = arcade::metadata::GRAPHICAL;
+}
+
 void arcade::SFML::display(Data &data)
 {
     sf::Vector2f pos(
@@ -111,14 +119,6 @@ void arcade::SFML::display(Data &data)
     for (size_t i = 0; i < data.getTexts().size(); i++)
         this->setExtras(data.getTexts()[i]);
     this->_window.display();
-}
-
-void arcade::SFML::setMetadata()
-{
-    this->_metadata = std::make_unique<arcade::metadata::metadata_t>();
-    this->_metadata->libName = "arcade_sfml.so";
-    this->_metadata->name = "SFML";
-    this->_metadata->type = arcade::metadata::GRAPHICAL;
 }
 
 void arcade::SFML::setChunk(const std::string &filepath, const sf::Vector2f &chunkPos)

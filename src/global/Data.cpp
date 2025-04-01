@@ -61,11 +61,9 @@ void arcade::Data::setGameMap(std::vector<std::vector<int>> newMap)
 
 void arcade::Data::setGameMapCell(size_t x, size_t y, int value)
 {
-    if (x >= this->_gameMap.size())
-        throw std::out_of_range("x is out of range");
-    if (y >= this->_gameMap[x].size())
-        throw std::out_of_range("y is out of range");
-    this->_gameMap[x][y] = value;
+    if (y >= this->_gameMap.size() || x >= this->_gameMap[y].size())
+        throw std::out_of_range("Map coords out of range");
+    this->_gameMap[y][x] = value;
 }
 
 void arcade::Data::setMapReferences(std::map<int, std::pair<std::string, char>> newMapReferences)

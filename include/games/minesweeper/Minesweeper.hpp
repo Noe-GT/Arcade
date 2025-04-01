@@ -58,7 +58,7 @@ namespace arcade
         private:
             Tile &getTile(size_t x, size_t y);
             size_t getNbBombsAround(size_t x, size_t y);
-            void mapDisplay() const;
+            void mapDisplay();
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
             void setMetadata();
             void initData();

@@ -110,8 +110,8 @@ void arcade::Minesweeper::initMap()
         this->_map[i].resize(this->_metadata->matrixWidth, Tile(Tile::N0));
     for (size_t i = 0; i < this->_nbBombs; i++) {
         do {
-            x = gen.get<size_t>(0, this->_metadata->matrixHeight - 1);
-            y = gen.get<size_t>(0, this->_metadata->matrixWidth - 1);
+            x = gen.get<size_t>(0, this->_metadata->matrixWidth - 1);
+            y = gen.get<size_t>(0, this->_metadata->matrixHeight - 1);
         } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
         this->incAroundTile(x, y);
@@ -122,12 +122,12 @@ void arcade::Minesweeper::refreshMapData()
 {
     for (size_t i = 0; i < this->_map.size(); i++) {
         for (size_t j = 0; j < this->_map[i].size(); j++) {
-            if (!this->getTile(i, j).isRevealed())
-                this->_data.setGameMapCell(i, j, -1);
-            else if (this->getTile(i, j).isFlaged())
-                this->_data.setGameMapCell(i, j, 10);
+            if (!this->getTile(j, i).isRevealed())
+                this->_data.setGameMapCell(j, i, -1);
+            else if (this->getTile(j, i).isFlaged())
+                this->_data.setGameMapCell(j, i, 10);
             else
-                this->_data.setGameMapCell(i, j, static_cast<int>(this->getTile(i, j).getId()));
+                this->_data.setGameMapCell(j, i, static_cast<int>(this->getTile(j, i).getId()));
         }
     }
 }
@@ -189,11 +189,7 @@ void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 
 bool arcade::Minesweeper::areCoordsInRange(size_t x, size_t y)
 {
-    if (x >= this->_map.size())
-        return false;
-    if (y >= this->_map[x].size())
-        return false;
-    return true;
+    return !(y >= this->_map.size() || x >= this->_map[y].size());
 }
 
 void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
@@ -212,18 +208,21 @@ void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
 
 void arcade::Minesweeper::iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback)
 {
+    long longX = static_cast<long>(x);
+    long longY = static_cast<long>(y);
+
     // explore all the tiles around a certain one and call a function on all of the tiles (except the middle one)
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
-    for (long i = static_cast<long>(x) - 1; i <= static_cast<long>(x) + 1; i++) {
-        for (long j = static_cast<long>(y) - 1; j <= static_cast<long>(y) + 1; j++) {
+    for (long i = longY - 1; i <= longY + 1; i++) {
+        for (long j = longX - 1; j <= longX + 1; j++) {
             // check if coords are in the map range
             if (i < 0 || static_cast<size_t>(i) >= this->_map.size() || j < 0 || static_cast<size_t>(j) >= this->_map[i].size())
                 continue;
             // check if the tile is the middle one (the current)
-            if (i == static_cast<long>(x) && j == static_cast<long>(y))
+            if (i == longY && j == longX)
                 continue;
-            callback(static_cast<size_t>(i), static_cast<size_t>(j));
+            callback(static_cast<size_t>(j), static_cast<size_t>(i));
         }
     }
 }
@@ -262,7 +261,7 @@ arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
 {
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
-    return this->_map[x][y];
+    return this->_map[y][x];
 }
 
 size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
@@ -281,11 +280,11 @@ size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
     return n;
 }
 
-void arcade::Minesweeper::mapDisplay() const
+void arcade::Minesweeper::mapDisplay()
 {
     for (size_t i = 0; i < this->_map.size(); i++) {
         for (size_t j = 0; j < this->_map[i].size(); j++) {
-            std::cout << this->_map[i][j].getId() << " ";
+            std::cout << this->getTile(j, i).getId() << " ";
         }
         std::cout << std::endl;
     }
