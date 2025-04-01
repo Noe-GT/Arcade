@@ -57,18 +57,15 @@ namespace arcade
 
         private:
             Tile &getTile(size_t x, size_t y);
-            size_t getNbBombsAround(size_t x, size_t y);
             void mapDisplay();
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
             void setMetadata();
             void initData();
             void initMap();
-            void refreshMapData();
             void refreshMapData(size_t x, size_t y);
             void mine(std::pair<int, int> mousePos);
             void flag(std::pair<int, int> mousePos);
             bool areCoordsInRange(size_t x, size_t y);
-            void incAroundTile(size_t x, size_t y);
             void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);
             void firstMoveManager(size_t x, size_t y);
             std::vector<std::vector<Tile>> _map;

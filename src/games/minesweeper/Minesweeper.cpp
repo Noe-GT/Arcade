@@ -73,7 +73,7 @@ void arcade::Minesweeper::initData()
 
     matrix.resize(this->_metadata->matrixHeight);
     for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
-        matrix[i].resize(this->_metadata->matrixWidth, 0);
+        matrix[i].resize(this->_metadata->matrixWidth, -1);
     this->_data.setGameMap(matrix);
 
     // set dict
@@ -114,21 +114,16 @@ void arcade::Minesweeper::initMap()
             y = gen.get<size_t>(0, this->_metadata->matrixHeight - 1);
         } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
-        this->incAroundTile(x, y);
-    }
-}
-
-void arcade::Minesweeper::refreshMapData()
-{
-    for (size_t i = 0; i < this->_map.size(); i++) {
-        for (size_t j = 0; j < this->_map[i].size(); j++) {
-            if (!this->getTile(j, i).isRevealed())
-                this->_data.setGameMapCell(j, i, -1);
-            else if (this->getTile(j, i).isFlaged())
-                this->_data.setGameMapCell(j, i, 10);
-            else
-                this->_data.setGameMapCell(j, i, static_cast<int>(this->getTile(j, i).getId()));
-        }
+        // increments the values around the tile (which is set as a bomb) ignoring the bombs
+        this->iterAround(x, y,
+            std::function<void(size_t, size_t)>(
+                [this](size_t x, size_t y) -> void
+                {
+                    if (this->getTile(x, y).getId() != Tile::TileId::BOMB && this->getTile(x, y).getId() != Tile::TileId::N8)
+                        this->getTile(x, y).resetId(static_cast<Tile::TileId>(this->getTile(x, y).getId() + 1));
+                }
+            )
+        );
     }
 }
 
@@ -145,6 +140,7 @@ void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
 void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
 {
     std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+    std::function<void(size_t, size_t)> revealTiles;
 
     if (tileCoords != std::nullopt) {
         if (this->_firstMove)
@@ -153,19 +149,31 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
             !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
             this->getTile(tileCoords->first, tileCoords->second).reveal();
             this->refreshMapData(tileCoords->first, tileCoords->second);
-            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
-                std::function<void(size_t, size_t)> revealTiles =
-                    [this, &revealTiles](size_t x, size_t y) -> void
-                    {
-                        if (!this->getTile(x, y).isRevealed()) {
-                            this->getTile(x, y).reveal();
-                            this->refreshMapData(x, y);
-                            if (this->getTile(x, y).getId() == Tile::N0)
+            // function to reveal a tile and reveal around tiles if the tile is 0
+            revealTiles =
+                [this, &revealTiles](size_t x, size_t y) -> void
+                {
+                    if (!this->getTile(x, y).isRevealed()) {
+                        this->getTile(x, y).reveal();
+                        this->refreshMapData(x, y);
+                        if (this->getTile(x, y).getId() == Tile::N0)
+                            this->iterAround(x, y, revealTiles);
+                    }
+                };
+            // case when the revealed tile is 0 (all the around tiles are revealed)
+            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0)
+                this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
+            // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
+            else
+                this->iterAround(tileCoords->first, tileCoords->second,
+                    std::function<void(size_t, size_t)>(
+                        [this, &revealTiles](size_t x, size_t y) -> void
+                        {
+                            if (!this->getTile(x, y).isRevealed() && this->getTile(x, y).getId() == Tile::N0)
                                 this->iterAround(x, y, revealTiles);
                         }
-                    };
-                this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
-            }
+                    )
+                );
         }
     }
 }
@@ -174,8 +182,7 @@ void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 {
     std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
 
-    if (tileCoords != std::nullopt &&
-        !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
+    if (tileCoords != std::nullopt && !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
         if (this->getTile(tileCoords->first, tileCoords->second).isFlaged()) {
             this->getTile(tileCoords->first, tileCoords->second).flag(false);
             this->_bombsLeft++;
@@ -190,20 +197,6 @@ void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 bool arcade::Minesweeper::areCoordsInRange(size_t x, size_t y)
 {
     return !(y >= this->_map.size() || x >= this->_map[y].size());
-}
-
-void arcade::Minesweeper::incAroundTile(size_t x, size_t y)
-{
-    this->iterAround(x, y,
-        std::function<void(size_t, size_t)>(
-            [this](size_t x, size_t y) -> void
-            {
-                if (this->getTile(x, y).getId() == Tile::TileId::BOMB || this->getTile(x, y).getId() == Tile::TileId::N8)
-                    return;
-                this->getTile(x, y).resetId(static_cast<Tile::TileId>(this->getTile(x, y).getId() + 1));
-            }
-        )
-    );
 }
 
 void arcade::Minesweeper::iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback)
@@ -262,22 +255,6 @@ arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
     if (!this->areCoordsInRange(x, y))
         throw std::out_of_range("Tile coords out of range");
     return this->_map[y][x];
-}
-
-size_t arcade::Minesweeper::getNbBombsAround(size_t x, size_t y)
-{
-    size_t n = 0;
-
-    this->iterAround(x, y,
-        std::function<void(size_t, size_t)>(
-            [this, &n](size_t x, size_t y) -> void
-            {
-                if (this->getTile(x, y).getId() == Minesweeper::Tile::BOMB)
-                    n++;
-            }
-        )
-    );
-    return n;
 }
 
 void arcade::Minesweeper::mapDisplay()
