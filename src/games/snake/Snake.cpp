@@ -21,10 +21,12 @@ void arcade::Snake::reset()
     this->_startTime = std::chrono::steady_clock::now();
     this->_timeRef = this->_startTime;
     this->_currentTime = this->_startTime;
-    this->_snakeLen = 4;
+    this->_snakeLen = BASE_SNAKE_LEN;
     this->_direction = DRIGHT;
     data.setGameMap(std::vector(MAPY, std::vector(MAPX, 0)));
-    // data.getTexts().emplace(std::string("Snake"), 0, 0, 1);
+    data.getTexts().emplace_back(std::string("SNAKE"), 0, 0, 1);
+    data.getTexts().emplace_back(std::string("Score :"), 0, 0, 1);
+    data.getTexts().emplace_back(std::string("0"), 0, 0, 1);
     this->_snakeTiles = std::deque<SnakeTile>();
     this->_snakeTiles.emplace_back(std::pair(17, 15), this->_direction);
     this->_snakeTiles.emplace_back(std::pair(18, 15), this->_direction);
@@ -63,6 +65,8 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     if (this->_gameState == arcade::Snake::GameState::RUNNING &&
         std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= 200) {
         this->move();
+        this->getData().getTexts().pop_back();
+        this->getData().getTexts().emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 1);
         this->_timeRef = this->_currentTime;
     }
 }

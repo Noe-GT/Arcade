@@ -19,6 +19,7 @@
 #define AS arcade::Snake
 #define MAPX 40
 #define MAPY 30
+#define BASE_SNAKE_LEN 4
 
 namespace arcade
 {
