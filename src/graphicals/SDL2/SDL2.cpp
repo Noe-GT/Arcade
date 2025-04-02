@@ -48,27 +48,100 @@ arcade::SDL2::SDL2() {
     this->setMetadata();
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
         throw LibraryLoadingException("Failed to init SDL2");
+    if (TTF_Init() < 0)
+        throw LibraryLoadingException("Failed to init SDL_TTF");
+    if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
+        throw LibraryLoadingException("Failed to init SDL_Image");
     this->_window = std::shared_ptr<SDL_Window>(
     SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
     1200, 900, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
     if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
+    this->_renderer = std::shared_ptr<SDL_Renderer>(
+    SDL_CreateRenderer(this->_window.get(), -1, SDL_RENDERER_ACCELERATED),
+    SDL_DestroyRenderer);
+    if (!this->_renderer)
+        throw LibraryLoadingException("Failed to create renderer SDL2");
     this->_isRunning = true;
 }
 
 void arcade::SDL2::display(arcade::Data &data)
 {
-    (void)data;
+    SDL_Rect pos = {
+        static_cast<int>((WINDOW_WIDTH - data.getGameMap()[0].size() * CHUNK_SIZE) / 2),
+        static_cast<int>((WINDOW_HEIGHT - data.getGameMap().size() * CHUNK_SIZE) / 2),
+        0,
+        0
+    };
+    std::string filepath;
+    SDL_SetRenderDrawColor(this->_renderer.get(), 0, 0, 0, 255);
+    SDL_RenderClear(this->_renderer.get());
+    for (size_t i = 0; i < data.getGameMap().size(); i++) {
+        for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
+            filepath = data.getReference(data.getGameMap()[i][j]).first;
+            this->setChunk(filepath, pos);
+            pos.x += CHUNK_SIZE;
+        }
+        pos.x -= CHUNK_SIZE * data.getGameMap()[i].size();
+        pos.y += CHUNK_SIZE;
+    }
+    for (size_t i = 0; i < data.getTexts().size(); i++)
+        this->setExtras(data.getTexts()[i]);
+    SDL_RenderPresent(this->_renderer.get());
 }
 
-// void arcade::SDL2::display(arcade::Data &data) {
-//     while (this->_isRunning) {
-//         SDL2::catchEvent(data);
-//     }
-// }
+void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
+{
+    SDL_Surface *surface = IMG_Load(filepath.c_str());
+    if (!surface)
+        throw LoadingException("Can't load file '" + filepath + "'");
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    if (!texture) {
+        SDL_FreeSurface(surface);
+        throw LoadingException("Can't create texture from '" + filepath + "'");
+    }
+    SDL_Rect destRect = {
+        pos.x,
+        pos.y,
+        CHUNK_SIZE,
+        CHUNK_SIZE
+        };
+    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    SDL_DestroyTexture(texture);
+    SDL_FreeSurface(surface);
+}
+
+void arcade::SDL2::setExtras(const Text &extras)
+{
+    TTF_Font *font = TTF_OpenFont(FONT_PATH, extras.getSize());
+    if (!font)
+        throw LoadingException("Can't load font");
+    SDL_Color color = {255, 255, 255, 255};
+    SDL_Surface *surface = TTF_RenderText_Solid(font, extras.getContent().c_str(), color);
+    if (!surface) {
+        TTF_CloseFont(font);
+        throw LoadingException("Can't render text");
+    }
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    if (!texture) {
+        SDL_FreeSurface(surface);
+        TTF_CloseFont(font);
+        throw LoadingException("Can't create texture from text");
+    }
+    SDL_Rect destRect = {
+        static_cast<int>(extras.getPosition().first),
+        static_cast<int>(extras.getPosition().second),
+        surface->w,
+        surface->h
+    };
+    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+}
 
 void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
     while (SDL_PollEvent(&this->_event)) {
+        if (this->_event.type == SDL_QUIT) {
+            eventQueue.push(Event::Type::WINDOW_CLOSED);
+        }
         if (this->_event.type == SDL_KEYDOWN) {
             SDL_Keycode code = this->_event.key.keysym.sym;
             auto it = this->_eventMap.find(code);

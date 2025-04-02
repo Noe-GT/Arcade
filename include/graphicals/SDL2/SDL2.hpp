@@ -8,9 +8,14 @@
 #ifndef SDL2_HPP_
     #define SDL2_HPP_
 
+    #define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
+
     #include "../IGraphical.hpp"
     #include "global/Exceptions.hpp"
+    #include "global/Utils.hpp"
     #include <SDL2/SDL.h>
+    #include <SDL2/SDL_ttf.h>
+    #include <SDL2/SDL_image.h>
     #include <memory>
     #include <iostream>
     #include <map>
@@ -27,8 +32,11 @@ namespace arcade {
 
         private:
             void setMetadata();
+            void setChunk(const std::string &filepath, const SDL_Rect &pos);
+            void setExtras(const Text &extras);
             std::shared_ptr <SDL_Surface> _surface;
             std::shared_ptr <SDL_Window> _window;
+            std::shared_ptr<SDL_Renderer> _renderer;
             SDL_Event _event;
             bool _isRunning;
             std::unique_ptr<metadata::metadata_t> _metadata;
