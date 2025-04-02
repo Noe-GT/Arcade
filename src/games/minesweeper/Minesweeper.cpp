@@ -156,8 +156,6 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
             this->firstMoveManager(tileCoords->first, tileCoords->second);
         if (!this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
             !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-            this->getTile(tileCoords->first, tileCoords->second).reveal();
-            this->refreshMapData(tileCoords->first, tileCoords->second);
             // function to reveal a tile and reveal around tiles if the tile is 0
             revealTiles =
                 [this, &revealTiles](size_t x, size_t y) -> void
@@ -174,27 +172,26 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
                             this->iterAround(x, y, revealTiles);
                     }
                 };
-            // case when the revealed tile is 0 (all the around tiles are revealed)
-            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
-                this->_score++;
-                this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
-            } else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
-                this->_status = LOSE;
+            // when the revealed tile is a bomb, it is still revealed but the game is set as lost
+            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
+                this->getTile(tileCoords->first, tileCoords->second).reveal();
+                this->refreshMapData(tileCoords->first, tileCoords->second);
                 this->_data.setGameMapCell(tileCoords->first, tileCoords->second, 11);
+                this->_status = LOSE;
                 this->revealMines();
-            }
-            // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
-            else {
-                this->_score++;
-                this->iterAround(tileCoords->first, tileCoords->second,
-                    std::function<void(size_t, size_t)>(
-                        [this, &revealTiles](size_t x, size_t y) -> void
-                        {
-                            if (!this->getTile(x, y).isRevealed() && this->getTile(x, y).getId() == Tile::N0)
-                                this->iterAround(x, y, revealTiles);
-                        }
-                    )
-                );
+            } else {
+                revealTiles(tileCoords->first, tileCoords->second);
+                // if the revealed tile is not a 0, the around tiles are checked to verify if there is no 0 around
+                if (this->getTile(tileCoords->first, tileCoords->second).getId() != Tile::N0)
+                    this->iterAround(tileCoords->first, tileCoords->second,
+                        std::function<void(size_t, size_t)>(
+                            [this, &revealTiles](size_t x, size_t y) -> void
+                            {
+                                if (!this->getTile(x, y).isRevealed() && this->getTile(x, y).getId() == Tile::N0)
+                                    revealTiles(x, y);
+                            }
+                        )
+                    );
             }
         }
     }
