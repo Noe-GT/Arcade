@@ -69,29 +69,27 @@ void arcade::Minesweeper::setMetadata()
 void arcade::Minesweeper::initData()
 {
     // set matrix
-    std::vector<std::vector<int>> matrix;
+    std::vector<std::vector<int>> &gameMap = this->_data.getGameMap();
 
-    matrix.resize(this->_metadata->matrixHeight);
+    gameMap.resize(this->_metadata->matrixHeight);
     for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
-        matrix[i].resize(this->_metadata->matrixWidth, -1);
-    this->_data.setGameMap(matrix);
+        gameMap[i].resize(this->_metadata->matrixWidth, -1);
 
     // set dict
-    std::map<int, std::pair<std::string, char>> dict;
+    std::map<int, std::pair<std::string, char>> &mapReferences = this->_data.getMapReferences();
 
-    dict[-1] = std::make_pair<std::string, char>("assets/games/minesweeper/hidden.png", '$');
-    dict[0] = std::make_pair<std::string, char>("assets/games/minesweeper/0.png", '0');
-    dict[1] = std::make_pair<std::string, char>("assets/games/minesweeper/1.png", '1');
-    dict[2] = std::make_pair<std::string, char>("assets/games/minesweeper/2.png", '2');
-    dict[3] = std::make_pair<std::string, char>("assets/games/minesweeper/3.png", '3');
-    dict[4] = std::make_pair<std::string, char>("assets/games/minesweeper/4.png", '4');
-    dict[5] = std::make_pair<std::string, char>("assets/games/minesweeper/5.png", '5');
-    dict[6] = std::make_pair<std::string, char>("assets/games/minesweeper/6.png", '6');
-    dict[7] = std::make_pair<std::string, char>("assets/games/minesweeper/7.png", '7');
-    dict[8] = std::make_pair<std::string, char>("assets/games/minesweeper/8.png", '8');
-    dict[9] = std::make_pair<std::string, char>("assets/games/minesweeper/bomb.png", 'X');
-    dict[10] = std::make_pair<std::string, char>("assets/games/minesweeper/flag.png", 'F');
-    this->_data.setMapReferences(dict);
+    mapReferences[-1] = std::make_pair<std::string, char>("assets/games/minesweeper/hidden.png", '$');
+    mapReferences[0] = std::make_pair<std::string, char>("assets/games/minesweeper/0.png", '0');
+    mapReferences[1] = std::make_pair<std::string, char>("assets/games/minesweeper/1.png", '1');
+    mapReferences[2] = std::make_pair<std::string, char>("assets/games/minesweeper/2.png", '2');
+    mapReferences[3] = std::make_pair<std::string, char>("assets/games/minesweeper/3.png", '3');
+    mapReferences[4] = std::make_pair<std::string, char>("assets/games/minesweeper/4.png", '4');
+    mapReferences[5] = std::make_pair<std::string, char>("assets/games/minesweeper/5.png", '5');
+    mapReferences[6] = std::make_pair<std::string, char>("assets/games/minesweeper/6.png", '6');
+    mapReferences[7] = std::make_pair<std::string, char>("assets/games/minesweeper/7.png", '7');
+    mapReferences[8] = std::make_pair<std::string, char>("assets/games/minesweeper/8.png", '8');
+    mapReferences[9] = std::make_pair<std::string, char>("assets/games/minesweeper/bomb.png", 'X');
+    mapReferences[10] = std::make_pair<std::string, char>("assets/games/minesweeper/flag.png", 'F');
 }
 
 void arcade::Minesweeper::initMap()
@@ -163,6 +161,8 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
             // case when the revealed tile is 0 (all the around tiles are revealed)
             if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0)
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
+            else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB)
+                std::cout << "GAME LOST" << std::endl;
             // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
             else
                 this->iterAround(tileCoords->first, tileCoords->second,
