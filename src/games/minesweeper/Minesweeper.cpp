@@ -53,7 +53,6 @@ arcade::Minesweeper::Minesweeper():
     this->setMetadata();
     this->initData();
     this->initMap();
-    // this->mapDisplay();
 }
 
 void arcade::Minesweeper::setMetadata()
@@ -162,7 +161,7 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
             if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0)
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
             else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB)
-                std::cout << "GAME LOST" << std::endl;
+                this->_status = LOSE;
             // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
             else
                 this->iterAround(tileCoords->first, tileCoords->second,
@@ -188,7 +187,8 @@ void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
             this->_bombsLeft++;
         } else {
             this->getTile(tileCoords->first, tileCoords->second).flag(true);
-            this->_bombsLeft--;
+            if (this->_bombsLeft > 0)
+                this->_bombsLeft--;
         }
         this->refreshMapData(tileCoords->first, tileCoords->second);
     }
@@ -230,19 +230,40 @@ void arcade::Minesweeper::firstMoveManager(size_t x, size_t y)
     this->_firstMove = false;
 }
 
+bool arcade::Minesweeper::isGameWon()
+{
+    for (size_t i = 0; i < this->_map.size(); i++)
+        for (size_t j = 0; j < this->_map[i].size(); j++) {
+            if (!this->getTile(j, i).isRevealed() && this->getTile(j, i).getId() != Tile::BOMB)
+                return false;
+            if (!this->getTile(j, i).isFlaged() && this->getTile(j, i).getId() == Tile::BOMB)
+                return false;
+        }
+    return true;
+}
+
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        Event evt = eventQueue.front();
-        if (evt.isMouseEvent()) {
-            if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
-                this->mine(evt.getMousePosition());
-            else if (evt.getType() == Event::Type::MOUSE_RIGHT_CLICK)
-                this->flag(evt.getMousePosition());
+        if (this->_status == PLAYING) {
+            Event evt = eventQueue.front();
+            if (evt.isMouseEvent()) {
+                if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
+                    this->mine(evt.getMousePosition());
+                else if (evt.getType() == Event::Type::MOUSE_RIGHT_CLICK)
+                    this->flag(evt.getMousePosition());
+                if (this->_status == PLAYING && this->isGameWon())
+                    this->_status = WIN;
+            }
         }
         eventQueue.pop();
     }
-    // this->mapDisplay();
+    this->_data.getTexts().clear();
+    this->_data.getTexts().push_back(Text("BOMBS LEFT : " + std::to_string(this->_bombsLeft), 0, 0, 30));
+    if (this->_status == WIN)
+        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
+    else if (this->_status == LOSE)
+        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT / 2, 200));
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
@@ -277,18 +298,15 @@ std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMous
     int y;
 
     // check if the mouse click isn't outside the window range
-    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH &&
-        mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
+    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH && mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
         return std::nullopt;
     // check if the mouse click is somewhere on the grid
-    if (!(mousePos.first >= x1 && mousePos.first <= x2 &&
-        mousePos.second >= y1 && mousePos.second <= y2))
+    if (!(mousePos.first >= x1 && mousePos.first <= x2 && mousePos.second >= y1 && mousePos.second <= y2))
         return std::nullopt;
     x = (mousePos.first - x1) / CHUNK_SIZE;
     y = (mousePos.second - y1) / CHUNK_SIZE;
     // check if the output tile coords is in range
-    if (x < 0 || x >= static_cast<int>(this->_metadata->matrixWidth) ||
-        y < 0 || y >= static_cast<int>(this->_metadata->matrixHeight))
+    if (x < 0 || x >= static_cast<int>(this->_metadata->matrixWidth) || y < 0 || y >= static_cast<int>(this->_metadata->matrixHeight))
         return std::nullopt;
     return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }

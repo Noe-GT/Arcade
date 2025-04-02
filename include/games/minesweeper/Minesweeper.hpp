@@ -68,6 +68,7 @@ namespace arcade
             bool areCoordsInRange(size_t x, size_t y);
             void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);
             void firstMoveManager(size_t x, size_t y);
+            bool isGameWon();
             std::vector<std::vector<Tile>> _map;
             GameStatus _status;
             bool _firstMove;
