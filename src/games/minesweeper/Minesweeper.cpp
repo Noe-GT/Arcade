@@ -93,6 +93,7 @@ void arcade::Minesweeper::initData()
     mapReferences[8] = std::make_pair<std::string, char>("assets/games/minesweeper/8.png", '8');
     mapReferences[9] = std::make_pair<std::string, char>("assets/games/minesweeper/bomb.png", 'X');
     mapReferences[10] = std::make_pair<std::string, char>("assets/games/minesweeper/flag.png", 'F');
+    mapReferences[11] = std::make_pair<std::string, char>("assets/games/minesweeper/current_bomb.png", 'X');
 }
 
 void arcade::Minesweeper::initMap()
@@ -131,7 +132,7 @@ void arcade::Minesweeper::initMap()
 void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
 {
     if (this->getTile(x, y).isRevealed())
-        this->_data.setGameMapCell(x, y, static_cast<int>(this->getTile(x, y).getId()));
+        this->_data.setGameMapCell(x, y, this->getTile(x, y).getId());
     else if (this->getTile(x, y).isFlaged())
         this->_data.setGameMapCell(x, y, 10);
     else
@@ -166,6 +167,7 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
             else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
                 this->_status = LOSE;
+                this->_data.setGameMapCell(tileCoords->first, tileCoords->second, 11);
                 this->revealMines();
             } else // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
                 this->iterAround(tileCoords->first, tileCoords->second,
