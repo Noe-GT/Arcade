@@ -26,6 +26,6 @@ namespace arcade {
             virtual void display(Data &data) = 0;
             virtual void catchEvent(std::queue<Event> &eventQueue) = 0;
     };
-}
+};
 
 #endif /* !IGRAPHICAL_HPP_ */

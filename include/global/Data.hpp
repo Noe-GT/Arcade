@@ -13,7 +13,6 @@
 #include <map>
 #include <string>
 #include "global/Exceptions.hpp"
-
 namespace arcade {
     class Text
     {
@@ -37,20 +36,14 @@ namespace arcade {
             ~Data() = default;
             std::vector<std::vector<int>> &getGameMap();
             std::map<int, std::pair<std::string, char>> &getMapReferences();
-            std::pair<std::string, char> &getReference(int label);
-            std::vector<Text> &getTexts();
-
-            void setGameMap(std::vector<std::vector<int>> newMap);
-            void setGameMapCell(int x, int y, int value);
-            void setMapReferences(std::map<int, std::pair<std::string, char>> NewMapReferences);
-            void setTexts(std::vector<Text> newTexts);
-            void addText(Text newText);
+            std::pair<std::string, char> getReference(int label) const;
+            std::vector<arcade::Text> &getTexts();
+            void setGameMapCell(size_t x, size_t y, int value);
 
         private:
             std::vector<std::vector<int>> _gameMap;
             std::map<int, std::pair<std::string, char>> _mapReferences;
-            std::vector<Text> _texts;
+            std::vector<arcade::Text> _texts;
     };
 };
-
 #endif /* !DATA_HPP_ */

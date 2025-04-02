@@ -17,6 +17,7 @@
 #define DRIGHT arcade::Snake::Direction::RIGHT
 #define DLEFT arcade::Snake::Direction::LEFT
 #define AS arcade::Snake
+#define INITIAL_STATE arcade::Snake::GameState::START
 #define MAPX 40
 #define MAPY 30
 #define BASE_SNAKE_LEN 4
@@ -27,6 +28,7 @@ namespace arcade
     {
         public:
             enum GameState {
+                START,
                 RUNNING,
                 OVER,
                 PAUSE
@@ -88,6 +90,7 @@ namespace arcade
             void reset();
             void init_mapReferences(arcade::Data &data);
             void move();
+            void handleTexts();
             bool colision(std::pair<int, int> pos);
             void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
             void handleEvents(std::queue<arcade::Event> &eventQueue);

@@ -17,13 +17,14 @@ void arcade::Snake::reset()
 {
     arcade::Data &data = this->getData();
 
-    this->_gameState = arcade::Snake::GameState::RUNNING;
+    this->_gameState = INITIAL_STATE;
     this->_startTime = std::chrono::steady_clock::now();
     this->_timeRef = this->_startTime;
     this->_currentTime = this->_startTime;
     this->_snakeLen = BASE_SNAKE_LEN;
     this->_direction = DRIGHT;
-    data.setGameMap(std::vector(MAPY, std::vector(MAPX, 0)));
+    data.getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
+    data.getTexts().clear();
     data.getTexts().emplace_back(std::string("SNAKE"), 0, 0, 1);
     data.getTexts().emplace_back(std::string("Score :"), 0, 0, 1);
     data.getTexts().emplace_back(std::string("0"), 0, 0, 1);
@@ -65,9 +66,25 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     if (this->_gameState == arcade::Snake::GameState::RUNNING &&
         std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= 200) {
         this->move();
-        this->getData().getTexts().pop_back();
-        this->getData().getTexts().emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 1);
         this->_timeRef = this->_currentTime;
+    }
+    this->handleTexts();
+}
+
+void arcade::Snake::handleTexts()
+{
+    std::vector<arcade::Text> &texts = this->getData().getTexts();
+
+    texts.clear();
+    texts.emplace_back(std::string("SNAKE"), 0, 0, 1);
+    if (this->_gameState == AS::GameState::OVER) {
+        texts.emplace_back("GAME OVER!", 0, 0, 1);
+        texts.emplace_back("(press any key to restart)", 0, 0, 1);
+    } else if (this->_gameState == AS::GameState::START) {
+        texts.emplace_back("(press any key to start)", 0, 0, 1);
+    } else {
+        texts.emplace_back(std::string("Score :"), 0, 0, 1);
+        texts.emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 1);
     }
 }
 
@@ -95,8 +112,9 @@ void arcade::Snake::move()
     bool eat = false;
 
     this->directionSwitch(pos, this->_direction);
-    if (this->colision(pos))
+    if (this->colision(pos)) {
         this->_gameState = arcade::Snake::GameState::OVER;
+    }
     else {
         if (this->getData().getGameMap()[pos.second][pos.first] == AS::Chunk::FOOD) {
             eat = true;
@@ -150,7 +168,10 @@ void arcade::Snake::eventSwitch(Event &event)
 void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->_gameState == AS::GameState::OVER) {
+        if (this->_gameState == AS::GameState::START) {
+            if (eventQueue.front().getType() != arcade::Event::Type::ESCAPE)
+                this->_gameState = AS::GameState::RUNNING;
+        } else if (this->_gameState == AS::GameState::OVER) {
             if (eventQueue.front().getType() != arcade::Event::Type::ESCAPE)
                 this->reset();
         } else
