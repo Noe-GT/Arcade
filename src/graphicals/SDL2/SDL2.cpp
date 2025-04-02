@@ -135,9 +135,6 @@ void arcade::SDL2::setExtras(const Text &extras)
         surface->h
     };
     SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
-    SDL_DestroyTexture(texture);
-    SDL_FreeSurface(surface);
-    TTF_CloseFont(font);
 }
 
 void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
