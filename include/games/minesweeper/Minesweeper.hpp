@@ -70,12 +70,15 @@ namespace arcade
             void mine(std::pair<int, int> mousePos);
             void flag(std::pair<int, int> mousePos);
             bool areCoordsInRange(size_t x, size_t y);
-            void iterAround(size_t x, size_t y, std::function<void(size_t, size_t)> callback);
+            void iterAround(size_t x, size_t y, void (Minesweeper::*callback)(size_t, size_t));
             void firstMoveManager(size_t x, size_t y);
             bool isGameWon();
             void revealMines();
             void inputManager(Event &evt);
             void setTexts(int64_t elapsedTime);
+            void incrTile(size_t x, size_t y);
+            void revealTile(size_t x, size_t y);
+            void revealTileIfZero(size_t x, size_t y);
             const size_t _nbBombs;
             size_t _bombsLeft;
             size_t _score;
