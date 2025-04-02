@@ -75,8 +75,10 @@ namespace arcade
             bool isGameWon();
             void revealMines();
             void inputManager(Event &evt);
+            void setTexts(int64_t elapsedTime);
             const size_t _nbBombs;
             size_t _bombsLeft;
+            size_t _score;
             std::chrono::_V2::system_clock::time_point _timer;
             GameStatus _status;
             bool _firstMove;

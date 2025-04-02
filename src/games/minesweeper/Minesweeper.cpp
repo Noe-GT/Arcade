@@ -64,6 +64,7 @@ void arcade::Minesweeper::setMetadata()
 void arcade::Minesweeper::setGame()
 {
     this->_bombsLeft = this->_nbBombs;
+    this->_score = 0;
     this->_timer = std::chrono::high_resolution_clock::now();
     this->_status = PLAYING;
     this->_firstMove = true;
@@ -168,18 +169,23 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
                         }
                         this->getTile(x, y).reveal();
                         this->refreshMapData(x, y);
+                        this->_score++;
                         if (this->getTile(x, y).getId() == Tile::N0)
                             this->iterAround(x, y, revealTiles);
                     }
                 };
             // case when the revealed tile is 0 (all the around tiles are revealed)
-            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0)
+            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0) {
+                this->_score++;
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
-            else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
+            } else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
                 this->_status = LOSE;
                 this->_data.setGameMapCell(tileCoords->first, tileCoords->second, 11);
                 this->revealMines();
-            } else // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
+            }
+            // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
+            else {
+                this->_score++;
                 this->iterAround(tileCoords->first, tileCoords->second,
                     std::function<void(size_t, size_t)>(
                         [this, &revealTiles](size_t x, size_t y) -> void
@@ -189,6 +195,7 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
                         }
                     )
                 );
+            }
         }
     }
 }
@@ -280,6 +287,18 @@ void arcade::Minesweeper::inputManager(Event &evt)
     }
 }
 
+void arcade::Minesweeper::setTexts(int64_t elapsedTime)
+{
+    this->_data.getTexts().clear();
+    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - elapsedTime), 0, 30, 30));
+    this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
+    this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(this->_score), 0, 60, 30));
+    if (this->_status == WIN)
+        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
+    else if (this->_status == LOSE)
+        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT / 2, 200));
+}
+
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
     int64_t elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
@@ -298,14 +317,7 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
         eventQueue.pop();
     }
     // set the game texts
-    this->_data.getTexts().clear();
-    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - elapsedTime), 0, 30, 30));
-    this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
-    this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(0), 0, 60, 30));
-    if (this->_status == WIN)
-        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
-    else if (this->_status == LOSE)
-        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT / 2, 200));
+    this->setTexts(elapsedTime);
 }
 
 std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
