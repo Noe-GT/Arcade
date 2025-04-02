@@ -9,7 +9,6 @@
 
 arcade::Core::Core(const std::string &graphicalLib)
 {
-    (void)graphicalLib;
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
     this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
     this->_gameLoader = std::make_unique<DLLoader>("lib/arcade_snake.so");
