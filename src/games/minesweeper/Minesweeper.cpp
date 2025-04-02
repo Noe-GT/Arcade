@@ -312,8 +312,10 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
     // manage inputs caught by the graphical lib
     while (!eventQueue.empty()) {
         this->inputManager(eventQueue.front());
-        if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon())
+        if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon()) {
             this->_status = WIN;
+            this->_score += TIME_LIMIT_SECONDS - elapsedTime;
+        }
         eventQueue.pop();
     }
     // set the game texts
