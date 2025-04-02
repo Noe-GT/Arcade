@@ -142,6 +142,9 @@ void arcade::SDL2::setExtras(const Text &extras)
 
 void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
     while (SDL_PollEvent(&this->_event)) {
+        if (this->_event.type == SDL_QUIT) {
+            eventQueue.push(Event::Type::WINDOW_CLOSED);
+        }
         if (this->_event.type == SDL_KEYDOWN) {
             SDL_Keycode code = this->_event.key.keysym.sym;
             auto it = this->_eventMap.find(code);
