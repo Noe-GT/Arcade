@@ -14,6 +14,7 @@
 #include "games/IGame.hpp"
 #include "graphicals/IGraphical.hpp"
 #include "DLLoader.hpp"
+#include "core/LibLister.hpp"
 
 namespace arcade {
     class Core
@@ -27,7 +28,8 @@ namespace arcade {
             void run();
 
         private:
-            std::unique_ptr<DLLoader> _loader;
+            std::unique_ptr<DLLoader> _graphLoader;
+            std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;
             std::unique_ptr<IGame> _game;
             std::queue<Event> _eventQueue;

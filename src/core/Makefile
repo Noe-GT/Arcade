@@ -15,6 +15,7 @@ BIN_DIR	=	bin
 
 SRCS	=	Main.cpp	\
 			Core.cpp	\
+			LibLister.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 

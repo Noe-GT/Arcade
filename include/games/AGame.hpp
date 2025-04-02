@@ -17,11 +17,11 @@ namespace arcade
         public:
             AGame();
             ~AGame() = default;
-            virtual void compute() = 0;
+            virtual void compute(std::queue<arcade::Event> &eventQueue) = 0;
             Data &getData() final;
-        private:
+
+        protected:
             Data _data;
     };
-    
 };
 #endif /* !AGAME_HPP_ */

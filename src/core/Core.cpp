@@ -9,8 +9,12 @@
 
 arcade::Core::Core(const std::string &graphicalLib)
 {
-    this->_loader = std::make_unique<DLLoader>(graphicalLib);
-    this->_graphical.reset(this->_loader->getInstance<IGraphical>("arcadeEntryPoint"));
+    this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
+    this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
+    this->_gameLoader = std::make_unique<DLLoader>("lib/arcade_minesweeper.so");
+    this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
+
+    // this->_game->compute(this->_eventQueue);
 }
 
 std::unique_ptr<arcade::IGame> &arcade::Core::getGame()
@@ -30,8 +34,13 @@ std::queue<arcade::Event> &arcade::Core::getEventQueue()
 
 void arcade::Core::run()
 {
-    // while (1) {
-    //     this->_graphical->catchEvent(data);
-    //     this->_graphical->display(data);
-    // }
+    std::queue<arcade::Event> events = this->getEventQueue();
+
+    while (1) {
+        this->_graphical->display(this->_game->getData());
+        this->_game->compute(events);
+        this->_graphical->catchEvent(events);
+        if (!events.empty() && events.front().getType() == arcade::Event::Type::WINDOW_CLOSED)
+            return;
+    }
 }

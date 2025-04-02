@@ -8,17 +8,16 @@
 #include "global/Event.hpp"
 
 arcade::Event::Event(Type type, int x, int y) :
-_type(type),
-_mouseX(x),
-_mouseY(y)
+    _type(type),
+    _mouseX(x),
+    _mouseY(y)
 {
 }
 
 bool arcade::Event::isKeyboardEvent() const
 {
     if (this->_type == Type::MOUSE_LEFT_CLICK ||
-        this->_type == Type::MOUSE_RIGHT_CLICK ||
-        this->_type == Type::MOUSE_MOVE)
+        this->_type == Type::MOUSE_RIGHT_CLICK)
         return false;
     return true;
 }
@@ -26,8 +25,7 @@ bool arcade::Event::isKeyboardEvent() const
 bool arcade::Event::isMouseEvent() const
 {
     if (this->_type == Type::MOUSE_LEFT_CLICK ||
-        this->_type == Type::MOUSE_RIGHT_CLICK ||
-        this->_type == Type::MOUSE_MOVE)
+        this->_type == Type::MOUSE_RIGHT_CLICK)
         return true;
     return false;
 }

@@ -6,6 +6,29 @@
 */
 
 #include "global/Data.hpp"
+#include <iostream>
+
+arcade::Text::Text(std::string content, int x, int y, int size):
+    _content(content),
+    _pos(x, y),
+    _size(size)
+{
+}
+
+std::string arcade::Text::getContent() const
+{
+    return this->_content;
+}
+
+std::pair<int, int> arcade::Text::getPosition() const
+{
+    return this->_pos;
+}
+
+int arcade::Text::getSize() const
+{
+    return this->_size;
+}
 
 arcade::Data::Data()
 {
@@ -21,12 +44,19 @@ std::map<int, std::pair<std::string, char>> &arcade::Data::getMapReferences()
     return this->_mapReferences;
 }
 
-std::pair<std::string, char> &arcade::Data::getReference(int label)
+std::pair<std::string, char> arcade::Data::getReference(int label) const
 {
-    return this->_mapReferences[label];
+    return this->_mapReferences.at(label);
 }
 
-std::vector<std::string> &arcade::Data::getTexts()
+std::vector<arcade::Text> &arcade::Data::getTexts()
 {
     return this->_texts;
+}
+
+void arcade::Data::setGameMapCell(size_t x, size_t y, int value)
+{
+    if (y >= this->_gameMap.size() || x >= this->_gameMap[y].size())
+        throw std::out_of_range("Map coords out of range");
+    this->_gameMap[y][x] = value;
 }
