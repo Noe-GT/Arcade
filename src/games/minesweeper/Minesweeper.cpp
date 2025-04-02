@@ -277,13 +277,19 @@ std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMous
     int y;
 
     // check if the mouse click isn't outside the window range
-    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH && mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
+    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH &&
+        mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
         return std::nullopt;
     // check if the mouse click is somewhere on the grid
-    if (!(mousePos.first >= x1 && mousePos.first <= x2 && mousePos.second >= y1 && mousePos.second <= y2))
+    if (!(mousePos.first >= x1 && mousePos.first <= x2 &&
+        mousePos.second >= y1 && mousePos.second <= y2))
         return std::nullopt;
     x = (mousePos.first - x1) / CHUNK_SIZE;
     y = (mousePos.second - y1) / CHUNK_SIZE;
+    // check if the output tile coords is in range
+    if (x < 0 || x >= static_cast<int>(this->_metadata->matrixWidth) ||
+        y < 0 || y >= static_cast<int>(this->_metadata->matrixHeight))
+        return std::nullopt;
     return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }
 
