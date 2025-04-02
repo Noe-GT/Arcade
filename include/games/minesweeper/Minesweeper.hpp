@@ -56,6 +56,7 @@ namespace arcade
             std::unique_ptr<metadata::metadata_t> &getMetadata();
 
         private:
+            void setGame();
             Tile &getTile(size_t x, size_t y);
             void mapDisplay();
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
@@ -70,11 +71,12 @@ namespace arcade
             void firstMoveManager(size_t x, size_t y);
             bool isGameWon();
             void revealMines();
+            void inputManager(Event &evt);
+            const size_t _nbBombs;
             std::vector<std::vector<Tile>> _map;
             GameStatus _status;
             bool _firstMove;
             std::unique_ptr<metadata::metadata_t> _metadata;
-            const size_t _nbBombs;
             size_t _bombsLeft;
     };
 }

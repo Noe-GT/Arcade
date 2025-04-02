@@ -45,14 +45,10 @@ void arcade::Minesweeper::Tile::resetId(TileId newId)
 }
 
 arcade::Minesweeper::Minesweeper():
-    _status(PLAYING),
-    _firstMove(true),
-    _nbBombs(40),
-    _bombsLeft(this->_nbBombs)
+    _nbBombs(40)
 {
     this->setMetadata();
-    this->initData();
-    this->initMap();
+    this->setGame();
 }
 
 void arcade::Minesweeper::setMetadata()
@@ -63,6 +59,15 @@ void arcade::Minesweeper::setMetadata()
     this->_metadata->type = arcade::metadata::GAME;
     this->_metadata->matrixWidth = 20;
     this->_metadata->matrixHeight = 15;
+}
+
+void arcade::Minesweeper::setGame()
+{
+    this->_status = PLAYING;
+    this->_firstMove = true;
+    this->_bombsLeft = this->_nbBombs;
+    this->initData();
+    this->initMap();
 }
 
 void arcade::Minesweeper::initData()
@@ -258,26 +263,24 @@ void arcade::Minesweeper::revealMines()
             }
 }
 
+void arcade::Minesweeper::inputManager(Event &evt)
+{
+    if (evt.getType() == Event::Type::R) {
+        this->setGame();
+    } else if (this->_status == PLAYING && evt.isMouseEvent()) {
+        if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
+            this->mine(evt.getMousePosition());
+        else if (evt.getType() == Event::Type::MOUSE_RIGHT_CLICK)
+            this->flag(evt.getMousePosition());
+    }
+}
+
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (eventQueue.front().getType() == Event::Type::R) {
-            this->_status = PLAYING;
-            this->_firstMove = true;
-            this->_bombsLeft = this->_nbBombs;
-            this->initData();
-            this->initMap();
-        } else if (this->_status == PLAYING) {
-            Event evt = eventQueue.front();
-            if (evt.isMouseEvent()) {
-                if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
-                    this->mine(evt.getMousePosition());
-                else if (evt.getType() == Event::Type::MOUSE_RIGHT_CLICK)
-                    this->flag(evt.getMousePosition());
-                if (this->_status == PLAYING && this->isGameWon())
-                    this->_status = WIN;
-            }
-        }
+        this->inputManager(eventQueue.front());
+        if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon())
+            this->_status = WIN;
         eventQueue.pop();
     }
     this->_data.getTexts().clear();
