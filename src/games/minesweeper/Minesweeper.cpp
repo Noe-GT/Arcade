@@ -164,10 +164,10 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
             // case when the revealed tile is 0 (all the around tiles are revealed)
             if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::N0)
                 this->iterAround(tileCoords->first, tileCoords->second, revealTiles);
-            else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB)
+            else if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
                 this->_status = LOSE;
-            // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
-            else
+                this->revealMines();
+            } else // check if one of the around tile of the one revealed is 0 (if yes, all the around tiles are revealed)
                 this->iterAround(tileCoords->first, tileCoords->second,
                     std::function<void(size_t, size_t)>(
                         [this, &revealTiles](size_t x, size_t y) -> void
@@ -244,6 +244,16 @@ bool arcade::Minesweeper::isGameWon()
                 return false;
         }
     return true;
+}
+
+void arcade::Minesweeper::revealMines()
+{
+    for (size_t i = 0; i < this->_map.size(); i++)
+        for (size_t j = 0; j < this->_map[i].size(); j++)
+            if (this->getTile(j, i).getId() == Tile::BOMB && !this->getTile(j, i).isRevealed()) {
+                this->getTile(j, i).reveal();
+                this->refreshMapData(j, i);
+            }
 }
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
