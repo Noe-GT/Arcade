@@ -26,11 +26,11 @@ all:	$(LIB)
 
 $(LIB):	$(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS) -lSDL2
+	$(CXX) -shared -o $(LIB) $(OBJS) $(GLOBAL_OBJS) -lSDL2 -lSDL2_image -lSDL2_ttf
 
 $(BIN_DIR)/%.o:	%.cpp
 	@mkdir -p $(BIN_DIR)
-	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS) -lSDL2
+	$(CXX) -fPIC -c $< -o $@ $(CXXFLAGS) $(CPPFLAGS) -lSDL2 -lSDL2_image -lSDL2_ttf
 
 clean:
 	rm -rf $(BIN_DIR)
