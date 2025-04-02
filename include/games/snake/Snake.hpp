@@ -21,6 +21,7 @@
 #define MAPX 40
 #define MAPY 30
 #define BASE_SNAKE_LEN 4
+#define ASSETS_PATH "assets/games/snake/"
 
 namespace arcade
 {
@@ -63,8 +64,8 @@ namespace arcade
             class SnakeTile
             {
                 public:
-                    SnakeTile(int x, int y, Direction direction);
-                    SnakeTile(std::pair<int, int> pos, Direction direction);
+                    SnakeTile(int x, int y, AS::Direction direction);
+                    SnakeTile(std::pair<int, int> pos, AS::Direction direction);
                     ~SnakeTile() = default;
 
                     std::pair<int, int> _pos;
@@ -90,6 +91,7 @@ namespace arcade
         private:
             void reset();
             void init_mapReferences(arcade::Data &data);
+            void addReference(int label, std::string path, char symbol, Data &data);
             void setMetadata();
             void move();
             void handleTexts();
@@ -99,6 +101,7 @@ namespace arcade
             void eventSwitch(Event &event);
             void setMapTile(std::pair<int, int> pos, AS::Chunk label);
             void drawSnake();
+            void drawSnakeTile(int i);
             void eat();
             int getMapTile(std::pair<int, int> pos);
             std::pair<int, int> elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> pos);
