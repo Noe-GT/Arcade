@@ -45,20 +45,11 @@ void arcade::Minesweeper::Tile::resetId(TileId newId)
 }
 
 arcade::Minesweeper::Minesweeper():
+    _matrixWidth(20),
+    _matrixHeight(15),
     _nbBombs(40)
 {
-    this->setMetadata();
     this->setGame();
-}
-
-void arcade::Minesweeper::setMetadata()
-{
-    this->_metadata = std::make_unique<metadata::metadata_t>();
-    this->_metadata->libName = "arcade_minesweeper.so";
-    this->_metadata->name = "MineSweeper";
-    this->_metadata->type = arcade::metadata::GAME;
-    this->_metadata->matrixWidth = 20;
-    this->_metadata->matrixHeight = 15;
 }
 
 void arcade::Minesweeper::setGame()
@@ -81,9 +72,9 @@ void arcade::Minesweeper::initData()
     for (size_t i = 0; i < gameMap.size(); i++)
         gameMap[i].clear();
     gameMap.clear();
-    gameMap.resize(this->_metadata->matrixHeight);
-    for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
-        gameMap[i].resize(this->_metadata->matrixWidth, -1);
+    gameMap.resize(this->_matrixHeight);
+    for (size_t i = 0; i < this->_matrixHeight; i++)
+        gameMap[i].resize(this->_matrixWidth, -1);
 
     // set dict
     std::map<int, std::pair<std::string, char>> &mapReferences = this->_data.getMapReferences();
@@ -113,14 +104,14 @@ void arcade::Minesweeper::initMap()
     for (size_t i = 0; i < this->_map.size(); i++)
         this->_map[i].clear();
     this->_map.clear();
-    this->_map.resize(this->_metadata->matrixHeight);
+    this->_map.resize(this->_matrixHeight);
     // fill the map with 0
-    for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
-        this->_map[i].resize(this->_metadata->matrixWidth, Tile(Tile::N0));
+    for (size_t i = 0; i < this->_matrixHeight; i++)
+        this->_map[i].resize(this->_matrixWidth, Tile(Tile::N0));
     for (size_t i = 0; i < this->_nbBombs; i++) {
         do {
-            x = gen.get<size_t>(0, this->_metadata->matrixWidth - 1);
-            y = gen.get<size_t>(0, this->_metadata->matrixHeight - 1);
+            x = gen.get<size_t>(0, this->_matrixWidth - 1);
+            y = gen.get<size_t>(0, this->_matrixHeight - 1);
         } while (this->getTile(x, y).getId() == Tile::BOMB);
         this->getTile(x, y).resetId(Tile::BOMB);
         // increments the values around the tile (which is set as a bomb) ignoring the bombs
@@ -313,11 +304,6 @@ void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
     this->setTexts(elapsedTime);
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::Minesweeper::getMetadata()
-{
-    return this->_metadata;
-}
-
 arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
 {
     if (!this->areCoordsInRange(x, y))
@@ -337,8 +323,8 @@ void arcade::Minesweeper::mapDisplay()
 
 std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMouseClick(const std::pair<int, int> &mousePos)
 {
-    int x1 = (WINDOW_WIDTH - this->_metadata->matrixWidth * CHUNK_SIZE) / 2;
-    int y1 = (WINDOW_HEIGHT - this->_metadata->matrixHeight * CHUNK_SIZE) / 2;
+    int x1 = (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2;
+    int y1 = (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2;
     int x2 = WINDOW_WIDTH - x1;
     int y2 = WINDOW_HEIGHT - y1;
     int x;
@@ -353,18 +339,16 @@ std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMous
     x = (mousePos.first - x1) / CHUNK_SIZE;
     y = (mousePos.second - y1) / CHUNK_SIZE;
     // check if the output tile coords is in range
-    if (x < 0 || x >= static_cast<int>(this->_metadata->matrixWidth) || y < 0 || y >= static_cast<int>(this->_metadata->matrixHeight))
+    if (x < 0 || x >= static_cast<int>(this->_matrixWidth) || y < 0 || y >= static_cast<int>(this->_matrixHeight))
         return std::nullopt;
     return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }
 
 extern "C"
 {
-    arcade::metadata::metadata_t *getLibMetadata()
+    bool *isGame()
     {
-        arcade::Minesweeper tmp;
-
-        return new arcade::metadata::metadata_t(*tmp.getMetadata());
+        return new bool(true);
     }
 
     arcade::IGame *getLibEntryPoint()

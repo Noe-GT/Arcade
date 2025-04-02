@@ -87,15 +87,6 @@ arcade::SFML::SFML():
     _window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "SFML", sf::Style::Titlebar | sf::Style::Close)
 {
     this->_window.setFramerateLimit(60);
-    this->setMetadata();
-}
-
-void arcade::SFML::setMetadata()
-{
-    this->_metadata = std::make_unique<arcade::metadata::metadata_t>();
-    this->_metadata->libName = "arcade_sfml.so";
-    this->_metadata->name = "SFML";
-    this->_metadata->type = arcade::metadata::GRAPHICAL;
 }
 
 void arcade::SFML::display(Data &data)
@@ -167,18 +158,11 @@ void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
     }
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::SFML::getMetadata()
-{
-    return this->_metadata;
-}
-
 extern "C"
 {
-    arcade::metadata::metadata_t *getLibMetadata()
+    bool *isGame()
     {
-        arcade::SFML tmp;
-
-        return new arcade::metadata::metadata_t(*tmp.getMetadata());
+        return new bool(false);
     }
 
     arcade::IGraphical *getLibEntryPoint()

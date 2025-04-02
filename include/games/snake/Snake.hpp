@@ -85,12 +85,10 @@ namespace arcade
             Snake();
             ~Snake() = default;
             void compute(std::queue<arcade::Event> &eventQueue) final;
-            std::unique_ptr<metadata::metadata_t> &getMetadata();
 
         private:
             void reset();
             void init_mapReferences(arcade::Data &data);
-            void setMetadata();
             void move();
             void handleTexts();
             bool colision(std::pair<int, int> pos);
@@ -112,7 +110,6 @@ namespace arcade
             Direction _direction;
             std::deque<SnakeTile> _snakeTiles;
             arcade::Snake::Food _food;
-            std::unique_ptr<metadata::metadata_t> _metadata;
     };
 };
 

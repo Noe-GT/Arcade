@@ -28,10 +28,8 @@ namespace arcade {
             void display(Data &data) final;
             void catchEvent(std::queue<Event> &eventQueue) final;
             static const std::unordered_map<SDL_Keycode, Event::Type> _eventMap;
-            std::unique_ptr<metadata::metadata_t> &getMetadata();
 
         private:
-            void setMetadata();
             void setChunk(const std::string &filepath, const SDL_Rect &pos);
             void setExtras(const Text &extras);
             std::shared_ptr <SDL_Surface> _surface;
@@ -39,7 +37,6 @@ namespace arcade {
             std::shared_ptr<SDL_Renderer> _renderer;
             SDL_Event _event;
             bool _isRunning;
-            std::unique_ptr<metadata::metadata_t> _metadata;
     };
 }
 

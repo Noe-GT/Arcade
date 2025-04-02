@@ -49,7 +49,6 @@ _window(initscr()),
 _startx(0),
 _starty(0)
 {
-    this->setMetadata();
     noecho();
     nodelay(this->_window, TRUE);
     keypad(this->_window, TRUE);
@@ -137,19 +136,6 @@ void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
         }
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::NCurses::getMetadata()
-{
-    return this->_metadata;
-}
-
-void arcade::NCurses::setMetadata()
-{
-    this->_metadata = std::make_unique<metadata::metadata_t>();
-    this->_metadata->libName = "arcade_ncurses.so";
-    this->_metadata->name = "NCurses";
-    this->_metadata->type = arcade::metadata::GRAPHICAL;
-}
-
 void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     int event = wgetch(this->_window);
@@ -164,11 +150,9 @@ void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 
 extern "C"
 {
-    arcade::metadata::metadata_t *getLibMetadata()
+    bool *isGame()
     {
-        arcade::NCurses tmp;
-
-        return new arcade::metadata::metadata_t(*tmp.getMetadata());
+        return new bool(false);
     }
 
     arcade::IGraphical *getLibEntryPoint()

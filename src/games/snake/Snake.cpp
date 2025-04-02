@@ -11,7 +11,6 @@ arcade::Snake::Snake()
 {
     this->init_mapReferences(this->getData());
     this->reset();
-    this->setMetadata();
 }
 
 void arcade::Snake::reset()
@@ -300,28 +299,11 @@ _pos(x, y)
     data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
 }
 
-std::unique_ptr<arcade::metadata::metadata_t> &arcade::Snake::getMetadata()
-{
-    return this->_metadata;
-}
-
-void arcade::Snake::setMetadata()
-{
-    this->_metadata = std::make_unique<metadata::metadata_t>();
-    this->_metadata->libName = "arcade_snake.so";
-    this->_metadata->name = "Snake";
-    this->_metadata->type = arcade::metadata::GAME;
-    this->_metadata->matrixWidth = 30;
-    this->_metadata->matrixHeight = 30;
-}
-
 extern "C"
 {
-    arcade::metadata::metadata_t *getLibMetadata()
+    bool *isGame()
     {
-        arcade::Snake tmp;
-
-        return new arcade::metadata::metadata_t(*tmp.getMetadata());
+        return new bool(true);
     }
 
     arcade::IGame *getLibEntryPoint()

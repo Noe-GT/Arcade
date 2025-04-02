@@ -56,14 +56,12 @@ namespace arcade
             Minesweeper();
             ~Minesweeper() = default;
             void compute(std::queue<Event> &eventQueue) final;
-            std::unique_ptr<metadata::metadata_t> &getMetadata();
 
         private:
             void setGame();
             Tile &getTile(size_t x, size_t y);
             void mapDisplay();
             std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
-            void setMetadata();
             void initData();
             void initMap();
             void refreshMapData(size_t x, size_t y);
@@ -79,6 +77,8 @@ namespace arcade
             void incrTile(size_t x, size_t y);
             void revealTile(size_t x, size_t y);
             void revealTileIfZero(size_t x, size_t y);
+            const size_t _matrixWidth;
+            const size_t _matrixHeight;
             const size_t _nbBombs;
             size_t _bombsLeft;
             size_t _score;
@@ -86,7 +86,6 @@ namespace arcade
             GameStatus _status;
             bool _firstMove;
             std::vector<std::vector<Tile>> _map;
-            std::unique_ptr<metadata::metadata_t> _metadata;
     };
 }
 
