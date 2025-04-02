@@ -107,8 +107,6 @@ void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
         CHUNK_SIZE
         };
     SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
-    SDL_DestroyTexture(texture);
-    SDL_FreeSurface(surface);
 }
 
 void arcade::SDL2::setExtras(const Text &extras)
