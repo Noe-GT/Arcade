@@ -14,6 +14,9 @@
 #include <optional>
 #include "global/Utils.hpp"
 #include <functional>
+#include <chrono>
+
+#define TIME_LIMIT_SECONDS 180
 
 namespace arcade
 {
@@ -73,11 +76,12 @@ namespace arcade
             void revealMines();
             void inputManager(Event &evt);
             const size_t _nbBombs;
-            std::vector<std::vector<Tile>> _map;
+            size_t _bombsLeft;
+            std::chrono::_V2::system_clock::time_point _timer;
             GameStatus _status;
             bool _firstMove;
+            std::vector<std::vector<Tile>> _map;
             std::unique_ptr<metadata::metadata_t> _metadata;
-            size_t _bombsLeft;
     };
 }
 

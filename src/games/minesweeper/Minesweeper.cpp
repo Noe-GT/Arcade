@@ -63,9 +63,10 @@ void arcade::Minesweeper::setMetadata()
 
 void arcade::Minesweeper::setGame()
 {
+    this->_bombsLeft = this->_nbBombs;
+    this->_timer = std::chrono::high_resolution_clock::now();
     this->_status = PLAYING;
     this->_firstMove = true;
-    this->_bombsLeft = this->_nbBombs;
     this->initData();
     this->initMap();
 }
@@ -161,6 +162,10 @@ void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
                 [this, &revealTiles](size_t x, size_t y) -> void
                 {
                     if (!this->getTile(x, y).isRevealed()) {
+                        if (this->getTile(x, y).isFlaged()) {
+                            this->getTile(x, y).flag(false);
+                            this->_bombsLeft++;
+                        }
                         this->getTile(x, y).reveal();
                         this->refreshMapData(x, y);
                         if (this->getTile(x, y).getId() == Tile::N0)
@@ -277,14 +282,26 @@ void arcade::Minesweeper::inputManager(Event &evt)
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
+    int64_t elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
+        (std::chrono::high_resolution_clock::now() - this->_timer).count();
+
+    // manage time limit
+    if (elapsedTime >= TIME_LIMIT_SECONDS) {
+        this->_status = LOSE;
+        elapsedTime = TIME_LIMIT_SECONDS;
+    }
+    // manage inputs caught by the graphical lib
     while (!eventQueue.empty()) {
         this->inputManager(eventQueue.front());
         if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon())
             this->_status = WIN;
         eventQueue.pop();
     }
+    // set the game texts
     this->_data.getTexts().clear();
-    this->_data.getTexts().push_back(Text("BOMBS LEFT : " + std::to_string(this->_bombsLeft), 0, 0, 30));
+    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - elapsedTime), 0, 30, 30));
+    this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
+    this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(0), 0, 60, 30));
     if (this->_status == WIN)
         this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
     else if (this->_status == LOSE)
