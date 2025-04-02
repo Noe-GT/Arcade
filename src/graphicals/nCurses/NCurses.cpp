@@ -45,36 +45,79 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
 };
 
 arcade::NCurses::NCurses() :
-    _window(initscr())
+_window(initscr()),
+_startx(0),
+_starty(0)
 {
-    noecho();
-    keypad(this->_window, TRUE);
     this->setMetadata();
+    noecho();
+    nodelay(this->_window, TRUE);
+    keypad(this->_window, TRUE);
+    curs_set(0);
 }
-
 
 arcade::NCurses::~NCurses()
 {
     endwin();
 }
 
-void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs)
+void arcade::NCurses::drawGame(arcade::Data &data)
 {
-    if (mapRefs.find(label) == mapRefs.end())
-        printw("%d ", label);
-    else
-        printw("%c ", mapRefs[label].second);
+    int line = this->_starty + 1;
+
+    this->displayTexts(data.getTexts());
+    move(line, this->_startx);
+    drawLine(data.getGameMap()[0].size() + 2);
+    line++;
+    for (std::vector vect : data.getGameMap()) {
+        move(line, this->_startx);
+        printw("|");
+        for (int label : vect) {
+            this->display_char(label, data.getMapReferences());
+        }
+        printw("|");
+        line++;
+    }
+    move(line, this->_startx);
+    drawLine(data.getGameMap()[0].size() + 2);
 }
 
 void arcade::NCurses::display(arcade::Data &data)
 {
+    size_t termX;
+    size_t termY;
+
     clear();
-    for (std::vector vect : data.getGameMap()) {
-        for (int label : vect)
-            display_char(label, data.getMapReferences());
-        printw("\n");
-    }
+    getmaxyx(this->_window, termX, termY);
+    if (termX < (data.getGameMap().size()) + 2 || termY < data.getGameMap()[0].size() + 3) {
+        printw("Window too small!");
+    } else
+        this->drawGame(data);
     refresh();
+}
+
+void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts) const
+{
+    for (Text &text : texts)
+        printw("%s ", text.getContent().c_str());
+}
+
+void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs)
+{
+    if (mapRefs.find(label) == mapRefs.end()) {
+        printw("%d ", label);
+    } else {
+        printw("%c ", mapRefs[label].second);
+    }
+}
+
+void arcade::NCurses::drawLine(int length) const
+{
+    for (int i = 0; i < length; i++)
+        if (i == 0 || i == length - 1)
+            printw("+");
+        else
+            printw("==");
 }
 
 void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
@@ -113,8 +156,10 @@ void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
 
     if (event == KEY_MOUSE)
         this->manageMouseEvents(eventQueue);
-    else
-        eventQueue.push(arcade::Event(this->eventMap.at(event)));
+    else {
+        if (this->eventMap.find(event) != this->eventMap.end())
+            eventQueue.push(arcade::Event(this->eventMap.at(event)));
+    }
 }
 
 extern "C"

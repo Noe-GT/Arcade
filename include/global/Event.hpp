@@ -37,6 +37,6 @@ namespace arcade {
             int _mouseX;
             int _mouseY;
     };
-}
+};
 
 #endif /* !EVENT_HPP_ */

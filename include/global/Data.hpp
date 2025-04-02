@@ -13,6 +13,7 @@
 #include <map>
 #include <string>
 #include <stdexcept>
+#include "global/Exceptions.hpp"
 
 namespace arcade {
     class Text
@@ -47,5 +48,4 @@ namespace arcade {
             std::vector<arcade::Text> _texts;
     };
 };
-
 #endif /* !DATA_HPP_ */
