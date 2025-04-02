@@ -70,6 +70,10 @@ void arcade::Minesweeper::initData()
     // set matrix
     std::vector<std::vector<int>> &gameMap = this->_data.getGameMap();
 
+    // clear the map if it was already initialized
+    for (size_t i = 0; i < gameMap.size(); i++)
+        gameMap[i].clear();
+    gameMap.clear();
     gameMap.resize(this->_metadata->matrixHeight);
     for (size_t i = 0; i < this->_metadata->matrixHeight; i++)
         gameMap[i].resize(this->_metadata->matrixWidth, -1);
@@ -245,7 +249,13 @@ bool arcade::Minesweeper::isGameWon()
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->_status == PLAYING) {
+        if (eventQueue.front().getType() == Event::Type::R) {
+            this->_status = PLAYING;
+            this->_firstMove = true;
+            this->_bombsLeft = this->_nbBombs;
+            this->initData();
+            this->initMap();
+        } else if (this->_status == PLAYING) {
             Event evt = eventQueue.front();
             if (evt.isMouseEvent()) {
                 if (evt.getType() == Event::Type::MOUSE_LEFT_CLICK)
