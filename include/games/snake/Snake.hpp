@@ -21,6 +21,7 @@
 #define MAPX 40
 #define MAPY 30
 #define BASE_SNAKE_LEN 4
+#define BASE_SPEED 100 // time in miliseconds between movements (low is fast)
 #define ASSETS_PATH "assets/games/snake/"
 
 namespace arcade
@@ -101,7 +102,9 @@ namespace arcade
             void eventSwitch(Event &event);
             void setMapTile(std::pair<int, int> pos, AS::Chunk label);
             void drawSnake();
-            void drawSnakeTile(int i);
+            void drawSnakeHead(int i);
+            void drawSnakeTail(int i);
+            void drawSnakeBody(int i);
             void eat();
             int getMapTile(std::pair<int, int> pos);
             std::pair<int, int> elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> pos);

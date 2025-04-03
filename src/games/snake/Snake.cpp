@@ -26,7 +26,7 @@ void arcade::Snake::reset()
     this->_direction = DRIGHT;
     data.getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
     data.getTexts().clear();
-    data.getTexts().emplace_back(std::string("SNAKE"), 0, 0, 1);
+    data.getTexts().emplace_back(std::string("SNAKE"), 2, 2, 1);
     data.getTexts().emplace_back(std::string("Score :"), 0, 0, 1);
     data.getTexts().emplace_back(std::string("0"), 0, 0, 1);
     this->_snakeTiles = std::deque<SnakeTile>();
@@ -81,15 +81,15 @@ void arcade::Snake::handleTexts()
     std::vector<arcade::Text> &texts = this->getData().getTexts();
 
     texts.clear();
-    texts.emplace_back(std::string("SNAKE"), 0, 0, 1);
+    texts.emplace_back(std::string("SNAKE"), 10, 10, 20);
     if (this->_gameState == AS::GameState::OVER) {
-        texts.emplace_back("GAME OVER!", 0, 0, 1);
-        texts.emplace_back("(press any key to restart)", 0, 0, 1);
+        texts.emplace_back("GAME OVER!", 450, 350, 40);
+        texts.emplace_back("(press any key to restart)", 450, 400, 20);
     } else if (this->_gameState == AS::GameState::START) {
-        texts.emplace_back("(press any key to start)", 0, 0, 1);
+        texts.emplace_back("(press any key to start)", 450, 400, 20);
     } else {
-        texts.emplace_back(std::string("Score :"), 0, 0, 1);
-        texts.emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 1);
+        texts.emplace_back(std::string("Score :"), 10, 40, 20);
+        texts.emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 90, 40, 20);
     }
 }
 
@@ -185,12 +185,11 @@ void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
     }
 }
 
-void arcade::Snake::drawSnakeTile(int i)
+void arcade::Snake::drawSnakeHead(int i)
 {
     AS::Chunk chunk;
 
-    if (i == this->_snakeLen - 1) {
-        switch (this->_snakeTiles[i]._direction) {
+    switch (this->_snakeTiles[i]._direction) {
         case DUP:
             chunk = AS::Chunk::HEAD_UP;
             break;
@@ -204,8 +203,14 @@ void arcade::Snake::drawSnakeTile(int i)
             chunk = AS::Chunk::HEAD_LEFT;
             break;
         }
-    } else if (i == 0) {
-        switch (this->_snakeTiles[i]._direction) {
+    this->setMapTile(this->_snakeTiles[i]._pos, chunk);
+}
+
+void arcade::Snake::drawSnakeTail(int i)
+{
+    AS::Chunk chunk;
+
+    switch (this->_snakeTiles[i]._direction) {
         case DUP:
             chunk = AS::Chunk::TAIL_DOWN;
             break;
@@ -219,33 +224,44 @@ void arcade::Snake::drawSnakeTile(int i)
             chunk = AS::Chunk::TAIL_RIGHT;
             break;
         }
-    } else {
-        if ((this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DUP) ||
-            (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DDOWN))
-            chunk = AS::Chunk::BODY_VERTICAL;
-        else if ((this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DUP) ||
-            (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DLEFT))
-            chunk = AS::Chunk::BODY_TOPLEFT;
-        else if ((this->_snakeTiles[i]._direction == DLEFT && this->_snakeTiles[i + 1]._direction == DUP) ||
-            (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DRIGHT))
-            chunk = AS::Chunk::BODY_TOPRIGHT;
-        else if ((this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DDOWN) ||
-            (this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DLEFT))
-            chunk = AS::Chunk::BODY_BOTTOMLEFT;
-        else if ((this->_snakeTiles[i]._direction == DLEFT && this->_snakeTiles[i + 1]._direction == DDOWN) ||
-            (this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DUP) ||
-            (this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DRIGHT))
-            chunk = AS::Chunk::BODY_BOTTOMRIGHT;
-        else
-            chunk = AS::Chunk::BODY_HORIZONTAL;
-    }
+    this->setMapTile(this->_snakeTiles[i]._pos, chunk);
+}
+
+void arcade::Snake::drawSnakeBody(int i)
+{
+    AS::Chunk chunk;
+
+    if ((this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DUP) ||
+        (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DDOWN))
+        chunk = AS::Chunk::BODY_VERTICAL;
+    else if ((this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DUP) ||
+        (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DLEFT))
+        chunk = AS::Chunk::BODY_TOPLEFT;
+    else if ((this->_snakeTiles[i]._direction == DLEFT && this->_snakeTiles[i + 1]._direction == DUP) ||
+        (this->_snakeTiles[i]._direction == DDOWN && this->_snakeTiles[i + 1]._direction == DRIGHT))
+        chunk = AS::Chunk::BODY_TOPRIGHT;
+    else if ((this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DDOWN) ||
+        (this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DLEFT))
+        chunk = AS::Chunk::BODY_BOTTOMLEFT;
+    else if ((this->_snakeTiles[i]._direction == DLEFT && this->_snakeTiles[i + 1]._direction == DDOWN) ||
+        (this->_snakeTiles[i]._direction == DRIGHT && this->_snakeTiles[i + 1]._direction == DUP) ||
+        (this->_snakeTiles[i]._direction == DUP && this->_snakeTiles[i + 1]._direction == DRIGHT))
+        chunk = AS::Chunk::BODY_BOTTOMRIGHT;
+    else
+        chunk = AS::Chunk::BODY_HORIZONTAL;
     this->setMapTile(this->_snakeTiles[i]._pos, chunk);
 }
 
 void arcade::Snake::drawSnake()
 {
     for (int i = 0; i < this->_snakeLen; i++) {
-        this->drawSnakeTile(i);
+        if (i == this->_snakeLen - 1) {
+            this->drawSnakeHead(i);
+        } else if (i == 0) {
+            this->drawSnakeTail(i);
+        } else {
+           this->drawSnakeBody(i);
+        }
     }
 }
 
