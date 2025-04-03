@@ -47,13 +47,13 @@ const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventM
 arcade::SDL2::SDL2() {
     if (SDL_Init(SDL_INIT_VIDEO) < 0)
         throw LibraryLoadingException("Failed to init SDL2");
-    if (TTF_Init() < 0)
-        throw LibraryLoadingException("Failed to init SDL_TTF");
-    if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
-        throw LibraryLoadingException("Failed to init SDL_Image");
-    this->_window = std::shared_ptr<SDL_Window>(
-    SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-    1200, 900, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
+    // if (TTF_Init() < 0)
+    //     throw LibraryLoadingException("Failed to init SDL_TTF");
+    // if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
+    //     throw LibraryLoadingException("Failed to init SDL_Image");
+    // this->_window = std::shared_ptr<SDL_Window>(
+    // SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+    // 1200, 900, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
     if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
     this->_renderer = std::shared_ptr<SDL_Renderer>(
@@ -91,47 +91,47 @@ void arcade::SDL2::display(arcade::Data &data)
 
 void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
 {
-    SDL_Surface *surface = IMG_Load(filepath.c_str());
-    if (!surface)
-        throw LoadingException("Can't load file '" + filepath + "'");
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
-    if (!texture) {
-        SDL_FreeSurface(surface);
-        throw LoadingException("Can't create texture from '" + filepath + "'");
-    }
-    SDL_Rect destRect = {
-        pos.x,
-        pos.y,
-        CHUNK_SIZE,
-        CHUNK_SIZE
-        };
-    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    // SDL_Surface *surface = IMG_Load(filepath.c_str());
+    // if (!surface)
+    //     throw LoadingException("Can't load file '" + filepath + "'");
+    // SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    // if (!texture) {
+    //     SDL_FreeSurface(surface);
+    //     throw LoadingException("Can't create texture from '" + filepath + "'");
+    // }
+    // SDL_Rect destRect = {
+    //     pos.x,
+    //     pos.y,
+    //     CHUNK_SIZE,
+    //     CHUNK_SIZE
+    //     };
+    // SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
 }
 
 void arcade::SDL2::setExtras(const Text &extras)
 {
-    TTF_Font *font = TTF_OpenFont(FONT_PATH, extras.getSize());
-    if (!font)
-        throw LoadingException("Can't load font");
-    SDL_Color color = {255, 255, 255, 255};
-    SDL_Surface *surface = TTF_RenderText_Solid(font, extras.getContent().c_str(), color);
-    if (!surface) {
-        TTF_CloseFont(font);
-        throw LoadingException("Can't render text");
-    }
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
-    if (!texture) {
-        SDL_FreeSurface(surface);
-        TTF_CloseFont(font);
-        throw LoadingException("Can't create texture from text");
-    }
-    SDL_Rect destRect = {
-        static_cast<int>(extras.getPosition().first),
-        static_cast<int>(extras.getPosition().second),
-        surface->w,
-        surface->h
-    };
-    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    // TTF_Font *font = TTF_OpenFont(FONT_PATH, extras.getSize());
+    // if (!font)
+    //     throw LoadingException("Can't load font");
+    // SDL_Color color = {255, 255, 255, 255};
+    // SDL_Surface *surface = TTF_RenderText_Solid(font, extras.getContent().c_str(), color);
+    // if (!surface) {
+    //     TTF_CloseFont(font);
+    //     throw LoadingException("Can't render text");
+    // }
+    // SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    // if (!texture) {
+    //     SDL_FreeSurface(surface);
+    //     TTF_CloseFont(font);
+    //     throw LoadingException("Can't create texture from text");
+    // }
+    // SDL_Rect destRect = {
+    //     static_cast<int>(extras.getPosition().first),
+    //     static_cast<int>(extras.getPosition().second),
+    //     surface->w,
+    //     surface->h
+    // };
+    // SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
 }
 
 void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {

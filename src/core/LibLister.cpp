@@ -7,7 +7,7 @@
 
 #include "core/LibLister.hpp"
 
-LibLister::LibLister()
+arcade::LibLister::LibLister()
 {
     DIR *dir = opendir("lib");
     struct dirent *dirent;
@@ -37,7 +37,7 @@ LibLister::LibLister()
     }
 }
 
-void LibLister::display() const
+void arcade::LibLister::display() const
 {
     std::cout << "Graphical libraries :" << std::endl;
     for (size_t i = 0; i < this->_graphicalLibs.size(); i++)
@@ -48,4 +48,14 @@ void LibLister::display() const
     std::cout << "Game libraries :" << std::endl;
     for (size_t i = 0; i < this->_gameLibs.size(); i++)
         std::cout << this->_gameLibs[i] << std::endl;
+}
+
+std::vector<std::string> &arcade::LibLister::getGameLibs()
+{
+    return this->_gameLibs;
+}
+
+std::vector<std::string> &arcade::LibLister::getGraphicalLibs()
+{
+    return this->_graphicalLibs;
 }

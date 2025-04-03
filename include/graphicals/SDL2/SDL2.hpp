@@ -14,8 +14,8 @@
     #include "global/Exceptions.hpp"
     #include "global/Utils.hpp"
     #include <SDL2/SDL.h>
-    #include <SDL2/SDL_ttf.h>
-    #include <SDL2/SDL_image.h>
+    // #include <SDL2/SDL_ttf.h>
+    // #include <SDL2/SDL_image.h>
     #include <memory>
     #include <iostream>
     #include <map>

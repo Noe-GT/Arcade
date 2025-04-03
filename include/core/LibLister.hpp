@@ -17,15 +17,20 @@
 #include <iostream>
 #include "global/Metadata.hpp"
 
-class LibLister {
-    public:
-        LibLister();
-        ~LibLister() = default;
-        void display() const;
+#define AL arcade::LibLister
 
-    private:
-        std::vector<std::string> _gameLibs;
-        std::vector<std::string> _graphicalLibs;
+namespace arcade {
+    class LibLister {
+        public:
+            LibLister();
+            ~LibLister() = default;
+            void display() const;
+            std::vector<std::string> &getGameLibs();
+            std::vector<std::string> &getGraphicalLibs();
+
+        private:
+            std::vector<std::string> _gameLibs;
+            std::vector<std::string> _graphicalLibs;
+    };
 };
-
 #endif /* !LIBLISTER_HPP_ */
