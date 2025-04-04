@@ -11,13 +11,13 @@
 #include <iostream>
 #include <memory>
 #include "global/Exceptions.hpp"
-#include "games/IGame.hpp"
 #include "graphicals/IGraphical.hpp"
 #include "DLLoader.hpp"
 #include "core/LibLister.hpp"
 #include "global/Event.hpp"
+#include "games/menu/Menu.hpp"
 
-#define DEFAULT_GAME_LIB "arcade_menu.so"
+#define MENU_LIB "arcade_menu.so"
 
 namespace arcade {
     class Core
@@ -39,8 +39,9 @@ namespace arcade {
             void handleEvents();
             void handleLibSwitch();
             void libSwitchNext(arcade::Core::Libtype type);
+            void menuHandler();
 
-            LibLister _libLister;
+            arcade::LibLister _libLister;
             std::unique_ptr<DLLoader> _graphLoader;
             std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;

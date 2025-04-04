@@ -13,14 +13,17 @@ _libLister()
     this->_libLister.display();
     if (!this->_libLister.isGraphicalLib(graphicalLib))
         throw LibraryLoadingException("bad graph lib");
-    if (!this->_libLister.isGameLib(DEFAULT_GAME_LIB))
+    if (!this->_libLister.isGameLib(MENU_LIB))
         throw LibraryLoadingException("bad game lib");
+
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
     this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
-    this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + DEFAULT_GAME_LIB);
+    this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + MENU_LIB);
     this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
-    this->_loadedGame = this->_libLister.getIndexGame(DEFAULT_GAME_LIB);
+
+    this->_loadedGame = this->_libLister.getIndexGame(MENU_LIB);
     this->_loadeGraphical = this->_libLister.getIndexGraphical(graphicalLib);
+    this->menuHandler();
 }
 
 std::unique_ptr<arcade::IGame> &arcade::Core::getGame()
@@ -45,7 +48,7 @@ void arcade::Core::run()
     while (1) {
         this->_graphical->display(this->_game->getData());
         this->_game->compute(events);
-        this->handleLibSwitch();
+        // this->handleLibSwitch();
         this->_graphical->catchEvent(events);
         if (!events.empty() && events.front().getType() == arcade::Event::Type::WINDOW_CLOSED)
             return;
@@ -69,7 +72,7 @@ void arcade::Core::libSwitchNext(arcade::Core::Libtype type)
         if (this->_loadeGraphical >= this->_libLister.getGraphicalLibs().size())
             this->_loadeGraphical = 0;
         this->_graphLoader.reset(new DLLoader (this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[this->_loadeGraphical]));
-        this->_graphical.release();
+        this->_graphical.reset();
         this->_graphical = std::unique_ptr<IGraphical>(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
     }
 }
@@ -105,4 +108,16 @@ void arcade::Core::handleLibSwitch()
             this->_game->getData().getTexts().pop_back();
         }
     }
+}
+
+void arcade::Core::menuHandler()
+{
+    for (std::string libName : this->_libLister.getGameLibs()) {
+        if (libName != MENU_LIB)
+            this->_game->getData().getTexts().push_back(arcade::Text(libName, 0, 0, 0));
+    }
+    this->_game->getData().getTexts().push_back(arcade::Text(":", 0, 0, 0));
+    for (std::string libName : this->_libLister.getGraphicalLibs())
+        this->_game->getData().getTexts().push_back(arcade::Text(libName, 0, 0, 0));
+    this->_game->getData().getTexts().push_back(arcade::Text("$-libs", 0, 0, 0));
 }

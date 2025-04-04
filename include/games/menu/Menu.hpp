@@ -32,13 +32,17 @@ namespace arcade
 
         private:
             void handleTexts();
-            void handleEvents(std::queue<arcade::Event> &eventQueue);
+            bool handleEvents(std::queue<arcade::Event> &eventQueue);
             void init_mapReferences(arcade::Data &data);
             void addReference(int label, std::string path, char symbol, Data &data);
+            void setLibsNames();
+            bool eventLibSwitch(Event &event);
+            void eventSwitch(Event &event);
 
-            // arcade::LibLister _libLister;
             size_t _selectedGraphic;
             size_t _selectedGame;
+            std::vector<std::string> _gameLibs;
+            std::vector<std::string> _graphicLibs;
     };
 };
 
