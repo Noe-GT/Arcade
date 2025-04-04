@@ -57,6 +57,7 @@ void arcade::Minesweeper::setGame()
     this->_bombsLeft = this->_nbBombs;
     this->_score = 0;
     this->_timer = std::chrono::high_resolution_clock::now();
+    this->_elapsedTime = 0;
     this->_status = PLAYING;
     this->_firstMove = true;
     this->initData();
@@ -242,10 +243,10 @@ void arcade::Minesweeper::inputManager(Event &evt)
     }
 }
 
-void arcade::Minesweeper::setTexts(int64_t elapsedTime)
+void arcade::Minesweeper::setTexts()
 {
     this->_data.getTexts().clear();
-    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - elapsedTime), 0, 30, 30));
+    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - this->_elapsedTime), 0, 30, 30));
     this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
     this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(this->_score), 0, 60, 30));
     if (this->_status == WIN)
@@ -283,25 +284,25 @@ void arcade::Minesweeper::revealTileIfZero(size_t x, size_t y)
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
-    int64_t elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
-        (std::chrono::high_resolution_clock::now() - this->_timer).count();
-
+    if (this->_status == PLAYING)
+        this->_elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
+            (std::chrono::high_resolution_clock::now() - this->_timer).count();
     // manage time limit
-    if (elapsedTime >= TIME_LIMIT_SECONDS) {
+    if (this->_elapsedTime >= TIME_LIMIT_SECONDS) {
         this->_status = LOSE;
-        elapsedTime = TIME_LIMIT_SECONDS;
+        this->_elapsedTime = TIME_LIMIT_SECONDS;
     }
     // manage inputs caught by the graphical lib
     while (!eventQueue.empty()) {
         this->inputManager(eventQueue.front());
         if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon()) {
             this->_status = WIN;
-            this->_score += TIME_LIMIT_SECONDS - elapsedTime;
+            this->_score += TIME_LIMIT_SECONDS - this->_elapsedTime;
         }
         eventQueue.pop();
     }
     // set the game texts
-    this->setTexts(elapsedTime);
+    this->setTexts();
 }
 
 arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)

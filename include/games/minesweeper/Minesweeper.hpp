@@ -73,7 +73,7 @@ namespace arcade
             bool isGameWon();
             void revealMines();
             void inputManager(Event &evt);
-            void setTexts(int64_t elapsedTime);
+            void setTexts();
             void incrTile(size_t x, size_t y);
             void revealTile(size_t x, size_t y);
             void revealTileIfZero(size_t x, size_t y);
@@ -83,6 +83,7 @@ namespace arcade
             size_t _bombsLeft;
             size_t _score;
             std::chrono::_V2::system_clock::time_point _timer;
+            int64_t _elapsedTime;
             GameStatus _status;
             bool _firstMove;
             std::vector<std::vector<Tile>> _map;
