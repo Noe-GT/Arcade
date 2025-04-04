@@ -48,7 +48,7 @@ void arcade::Core::run()
     while (1) {
         this->_graphical->display(this->_game->getData());
         this->_game->compute(events);
-        // this->handleLibSwitch();
+        this->handleLibSwitch();
         this->_graphical->catchEvent(events);
         if (!events.empty() && events.front().getType() == arcade::Event::Type::WINDOW_CLOSED)
             return;
@@ -71,9 +71,14 @@ void arcade::Core::libSwitchNext(arcade::Core::Libtype type)
         this->_loadeGraphical++;
         if (this->_loadeGraphical >= this->_libLister.getGraphicalLibs().size())
             this->_loadeGraphical = 0;
-        this->_graphLoader.reset(new DLLoader (this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[this->_loadeGraphical]));
-        this->_graphical.reset();
-        this->_graphical = std::unique_ptr<IGraphical>(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
+        // std::cout << "lib: " << this->_libLister.getGraphicalLibs()[this->_loadeGraphical] << std::endl;
+        // this->_graphical.reset();
+        // this->_graphLoader.reset();
+        // std::cout << "reset" << std::endl;
+        // this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[this->_loadeGraphical]);
+        // std::cout << "loaded nxt" << std::endl;
+        // // this->_graphical.reset();
+        // this->_graphical = std::unique_ptr<IGraphical>(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
     }
 }
 
@@ -89,10 +94,12 @@ void arcade::Core::handleLibSwitch()
         value = temp.substr(delPos + 1, temp.length());
 
         if (key == "$-swgrc") {
+            std::cout << "switch graphical" << std::endl;
             if (value == "$next")
                 this->libSwitchNext(arcade::Core::Libtype::GRAPHIC);
             else {
                 this->_graphLoader.reset(new DLLoader (this->_libLister.getLibDirectory() + value));
+                std::cout << "loaded" << std::endl;
                 this->_graphical.reset();
                 this->_graphical = std::unique_ptr<IGraphical>(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
             }

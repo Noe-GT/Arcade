@@ -27,8 +27,10 @@ namespace arcade {
             ~DLLoader()
             {
                 std::cout << "close lib" << std::endl;
-                if (this->_lib)
+                if (this->_lib) {
+                    std::cout << "dlclose" << std::endl;
                     dlclose(this->_lib);
+                }
             };
 
             template<typename T>

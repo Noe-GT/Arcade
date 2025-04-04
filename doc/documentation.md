@@ -40,3 +40,8 @@ Here are some examples:
 - "$-swgme:$arcade_snake.so"
 - "$-swgrc:$next"
 - "$-swgrc:$arcade_sfml.so"
+
+## Menu
+Library names are passed to menu from core through the arcade::Data._texts vector of the menu under the following format:
+["game1.so", "game2.so", ":", "graphical1.so", "graphical2.so", "$-libs"]
+the vector is emptied by the menu after recuperating the libraries.
