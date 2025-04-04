@@ -10,7 +10,7 @@
 
     #define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
 
-    #include "../IGraphical.hpp"
+    #include "graphicals/AGraphical.hpp"
     #include "global/Exceptions.hpp"
     #include "global/Utils.hpp"
     #include <SDL2/SDL.h>
@@ -21,7 +21,7 @@
     #include <map>
 
 namespace arcade {
-    class SDL2 : public IGraphical {
+    class SDL2 : public AGraphical {
         public:
             SDL2();
             ~SDL2();

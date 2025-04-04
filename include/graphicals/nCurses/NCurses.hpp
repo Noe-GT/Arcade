@@ -8,11 +8,11 @@
 #ifndef NCURSES_HPP_
 #define NCURSES_HPP_
 
-#include "graphicals/IGraphical.hpp"
+#include "graphicals/AGraphical.hpp"
 #include <ncurses.h>
 
 namespace arcade {
-    class NCurses : public IGraphical {
+    class NCurses : public AGraphical {
         public:
             NCurses();
             ~NCurses();

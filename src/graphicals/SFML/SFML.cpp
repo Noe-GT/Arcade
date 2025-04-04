@@ -91,12 +91,15 @@ arcade::SFML::SFML():
 
 void arcade::SFML::display(Data &data)
 {
-    sf::Vector2f pos(
+    sf::Vector2f pos;
+    std::string filepath;
+
+    this->_matrixWidth = data.getGameMap()[0].size();
+    this->_matrixHeight = data.getGameMap().size();
+    pos = sf::Vector2f(
         (WINDOW_WIDTH - data.getGameMap()[0].size() * CHUNK_SIZE) / 2,
         (WINDOW_HEIGHT - data.getGameMap().size() * CHUNK_SIZE) / 2
     );
-    std::string filepath;
-
     this->_window.clear(sf::Color::Black);
     for (size_t i = 0; i < data.getGameMap().size(); i++) {
         for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
@@ -138,19 +141,44 @@ void arcade::SFML::setExtras(const Text &extras)
     this->_window.draw(text);
 }
 
+std::pair<int, int> arcade::SFML::getTilePosFromMouseClick(const int mouseX, const int mouseY)
+{
+    int x1 = (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2;
+    int y1 = (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2;
+    int x2 = WINDOW_WIDTH - x1;
+    int y2 = WINDOW_HEIGHT - y1;
+    int tileX;
+    int tileY;
+
+    // check if the mouse click isn't outside the window range
+    if (!(mouseX >= 0 && mouseX <= WINDOW_WIDTH && mouseY >= 0 && mouseY <= WINDOW_HEIGHT))
+        return std::pair<int, int>(-1, -1);
+    // check if the mouse click is somewhere on the grid
+    if (!(mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2))
+        return std::pair<int, int>(-1, -1);
+    tileX = (mouseX - x1) / CHUNK_SIZE;
+    tileY = (mouseY - y1) / CHUNK_SIZE;
+    // check if the output tile coords is in range
+    if (tileX < 0 || tileX >= static_cast<int>(this->_matrixWidth) || tileY < 0 || tileY >= static_cast<int>(this->_matrixHeight))
+        return std::pair<int, int>(-1, -1);
+    return std::pair<int, int>(tileX, tileY);
+}
+
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     sf::Event event;
+    std::pair<int, int> tilePos;
 
     while (this->_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             this->_window.close();
             eventQueue.push(arcade::Event(arcade::Event::Type::WINDOW_CLOSED));
         } else if (event.type == sf::Event::MouseButtonPressed) {
+            tilePos = this->getTilePosFromMouseClick(event.mouseButton.x, event.mouseButton.y);
             if (event.mouseButton.button == sf::Mouse::Left)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, event.mouseButton.x, event.mouseButton.y));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, tilePos.first, tilePos.second));
             else if (event.mouseButton.button == sf::Mouse::Right)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, event.mouseButton.x, event.mouseButton.y));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, tilePos.first, tilePos.second));
         } else if (event.type == sf::Event::KeyPressed) {
             if (this->_eventMap.find(event.key.code) != this->_eventMap.end())
                 eventQueue.push(arcade::Event(this->_eventMap.at(event.key.code)));

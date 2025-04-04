@@ -61,7 +61,6 @@ namespace arcade
             void setGame();
             Tile &getTile(size_t x, size_t y);
             void mapDisplay();
-            std::optional<std::pair<size_t, size_t>> getTilePosFromMouseClick(const std::pair<int, int> &mousePos);
             void initData();
             void initMap();
             void refreshMapData(size_t x, size_t y);

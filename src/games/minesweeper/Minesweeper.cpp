@@ -132,44 +132,52 @@ void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
 
 void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
 {
-    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+    int x = mousePos.first;
+    int y = mousePos.second;
 
-    if (tileCoords != std::nullopt) {
-        if (this->_firstMove)
-            this->firstMoveManager(tileCoords->first, tileCoords->second);
-        if (!this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
-            !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-            // when the revealed tile is a bomb, it is still revealed but the game is set as lost
-            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
-                this->getTile(tileCoords->first, tileCoords->second).reveal();
-                this->refreshMapData(tileCoords->first, tileCoords->second);
-                this->_data.setGameMapCell(tileCoords->first, tileCoords->second, 11);
-                this->_status = LOSE;
-                this->revealMines();
-            } else {
-                this->revealTile(tileCoords->first, tileCoords->second);
-                // if the revealed tile is not a 0, the around tiles are checked to verify if there is no 0 around
-                if (this->getTile(tileCoords->first, tileCoords->second).getId() != Tile::N0)
-                    this->iterAround(tileCoords->first, tileCoords->second, &Minesweeper::revealTileIfZero);
-            }
+    if (x < 0 || y < 0)
+        return;
+    if (!this->areCoordsInRange(static_cast<size_t>(x), static_cast<size_t>(y)))
+        throw std::out_of_range("Tile clicked coords out of range");
+    if (this->_firstMove)
+        this->firstMoveManager(x, y);
+    if (!this->getTile(x, y).isFlaged() &&
+        !this->getTile(x, y).isRevealed()) {
+        // when the revealed tile is a bomb, it is still revealed but the game is set as lost
+        if (this->getTile(x, y).getId() == Tile::BOMB) {
+            this->getTile(x, y).reveal();
+            this->refreshMapData(x, y);
+            this->_data.setGameMapCell(x, y, 11);
+            this->_status = LOSE;
+            this->revealMines();
+        } else {
+            this->revealTile(x, y);
+            // if the revealed tile is not a 0, the around tiles are checked to verify if there is no 0 around
+            if (this->getTile(x, y).getId() != Tile::N0)
+                this->iterAround(x, y, &Minesweeper::revealTileIfZero);
         }
     }
 }
 
 void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 {
-    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+    int x = mousePos.first;
+    int y = mousePos.second;
 
-    if (tileCoords != std::nullopt && !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-        if (this->getTile(tileCoords->first, tileCoords->second).isFlaged()) {
-            this->getTile(tileCoords->first, tileCoords->second).flag(false);
+    if (x < 0 || y < 0)
+        return;
+    if (!this->areCoordsInRange(static_cast<size_t>(x), static_cast<size_t>(y)))
+        throw std::out_of_range("Tile clicked coords out of range");
+    if (!this->getTile(x, y).isRevealed()) {
+        if (this->getTile(x, y).isFlaged()) {
+            this->getTile(x, y).flag(false);
             this->_bombsLeft++;
         } else {
-            this->getTile(tileCoords->first, tileCoords->second).flag(true);
+            this->getTile(x, y).flag(true);
             if (this->_bombsLeft > 0)
                 this->_bombsLeft--;
         }
-        this->refreshMapData(tileCoords->first, tileCoords->second);
+        this->refreshMapData(x, y);
     }
 }
 
@@ -321,29 +329,6 @@ void arcade::Minesweeper::mapDisplay()
         }
         std::cout << std::endl;
     }
-}
-
-std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMouseClick(const std::pair<int, int> &mousePos)
-{
-    int x1 = (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2;
-    int y1 = (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2;
-    int x2 = WINDOW_WIDTH - x1;
-    int y2 = WINDOW_HEIGHT - y1;
-    int x;
-    int y;
-
-    // check if the mouse click isn't outside the window range
-    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH && mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
-        return std::nullopt;
-    // check if the mouse click is somewhere on the grid
-    if (!(mousePos.first >= x1 && mousePos.first <= x2 && mousePos.second >= y1 && mousePos.second <= y2))
-        return std::nullopt;
-    x = (mousePos.first - x1) / CHUNK_SIZE;
-    y = (mousePos.second - y1) / CHUNK_SIZE;
-    // check if the output tile coords is in range
-    if (x < 0 || x >= static_cast<int>(this->_matrixWidth) || y < 0 || y >= static_cast<int>(this->_matrixHeight))
-        return std::nullopt;
-    return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }
 
 extern "C"
