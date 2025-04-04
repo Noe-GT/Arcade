@@ -57,7 +57,7 @@ arcade::SDL2::SDL2() {
     if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
     this->_renderer = std::shared_ptr<SDL_Renderer>(
-    SDL_CreateRenderer(this->_window.get(), -1, SDL_RENDERER_ACCELERATED),
+    SDL_CreateRenderer(this->_window.get(), -1, 0),
     SDL_DestroyRenderer);
     if (!this->_renderer)
         throw LibraryLoadingException("Failed to create renderer SDL2");
@@ -131,6 +131,8 @@ void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
         CHUNK_SIZE
         };
     SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    SDL_FreeSurface(surface);
+    SDL_DestroyTexture(texture);
 }
 
 void arcade::SDL2::setExtras(const Text &extras)
@@ -157,6 +159,9 @@ void arcade::SDL2::setExtras(const Text &extras)
         surface->h
     };
     SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    TTF_CloseFont(font);
+    SDL_FreeSurface(surface);
+    SDL_DestroyTexture(texture);
 }
 
 void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
@@ -185,6 +190,8 @@ arcade::SDL2::~SDL2() {
     if (this->_window)
         SDL_DestroyWindow(this->_window.get());
     SDL_Quit();
+    TTF_Quit();
+    IMG_Quit();
 }
 
 extern "C"
