@@ -36,3 +36,8 @@ TypeException::TypeException(const std::string &exception) noexcept:
     Exception(exception)
 {
 }
+
+ScoreboardException::ScoreboardException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}

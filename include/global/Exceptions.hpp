@@ -50,4 +50,11 @@ class TypeException: public Exception
         ~TypeException() noexcept = default;
 };
 
+class ScoreboardException: public Exception
+{
+    public:
+        ScoreboardException(const std::string &exception) noexcept;
+        ~ScoreboardException() noexcept = default;
+};
+
 #endif /* !EXCEPTIONS_HPP_ */
