@@ -38,7 +38,7 @@ namespace arcade {
         private:
             void handleEvents();
             void handleLibSwitch();
-            void libSwitchNext(arcade::Core::Libtype type);
+            void libSwitch(arcade::Core::Libtype type);
             void menuHandler();
 
             arcade::LibLister _libLister;
@@ -48,7 +48,7 @@ namespace arcade {
             std::unique_ptr<IGame> _game;
             std::queue<Event> _eventQueue;
             size_t _loadedGame;
-            size_t _loadeGraphical;
+            size_t _loadedGraphical;
     };
 }
 #endif /* !CORE_HPP_ */
