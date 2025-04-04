@@ -32,6 +32,7 @@ namespace arcade {
         private:
             void setChunk(const std::string &filepath, const SDL_Rect &pos);
             void setExtras(const Text &extras);
+            std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
             std::shared_ptr <SDL_Surface> _surface;
             std::shared_ptr <SDL_Window> _window;
             std::shared_ptr<SDL_Renderer> _renderer;

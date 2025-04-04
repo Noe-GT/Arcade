@@ -167,18 +167,18 @@ std::pair<int, int> arcade::SFML::getTilePosFromMouseClick(const int mouseX, con
 void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 {
     sf::Event event;
-    std::pair<int, int> tilePos;
+    std::pair<int, int> chunkPos;
 
     while (this->_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             this->_window.close();
             eventQueue.push(arcade::Event(arcade::Event::Type::WINDOW_CLOSED));
         } else if (event.type == sf::Event::MouseButtonPressed) {
-            tilePos = this->getTilePosFromMouseClick(event.mouseButton.x, event.mouseButton.y);
+            chunkPos = this->getTilePosFromMouseClick(event.mouseButton.x, event.mouseButton.y);
             if (event.mouseButton.button == sf::Mouse::Left)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, tilePos.first, tilePos.second));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, chunkPos.first, chunkPos.second));
             else if (event.mouseButton.button == sf::Mouse::Right)
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, tilePos.first, tilePos.second));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, chunkPos.first, chunkPos.second));
         } else if (event.type == sf::Event::KeyPressed) {
             if (this->_eventMap.find(event.key.code) != this->_eventMap.end())
                 eventQueue.push(arcade::Event(this->_eventMap.at(event.key.code)));
