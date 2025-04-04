@@ -250,9 +250,10 @@ void arcade::Minesweeper::setTexts()
     this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
     this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(this->_score), 0, 60, 30));
     if (this->_status == WIN)
-        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
+        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT - 60, 30));
     else if (this->_status == LOSE)
-        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT / 2, 200));
+        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 60, 30));
+    this->_data.getTexts().push_back(Text("Press 'R' to restart", 0, WINDOW_HEIGHT - 30, 30));
 }
 
 void arcade::Minesweeper::incrTile(size_t x, size_t y)
