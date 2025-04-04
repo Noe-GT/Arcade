@@ -36,7 +36,7 @@ namespace arcade
             void init_mapReferences(arcade::Data &data);
             void addReference(int label, std::string path, char symbol, Data &data);
 
-            arcade::LibLister _libLister;
+            // arcade::LibLister _libLister;
             size_t _selectedGraphic;
             size_t _selectedGame;
     };

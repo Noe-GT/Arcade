@@ -8,7 +8,7 @@
 #include "games/menu/Menu.hpp"
 
 arcade::Menu::Menu() :
-_libLister(),
+// _libLister(),
 _selectedGraphic(0),
 _selectedGame(0)
 {

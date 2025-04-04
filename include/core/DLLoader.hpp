@@ -10,6 +10,7 @@
 
 #include <dlfcn.h>
 #include <string>
+#include <iostream>
 #include <functional>
 #include "global/Exceptions.hpp"
 
@@ -25,6 +26,7 @@ namespace arcade {
 
             ~DLLoader()
             {
+                std::cout << "close lib" << std::endl;
                 if (this->_lib)
                     dlclose(this->_lib);
             };

@@ -15,11 +15,19 @@
 #include "graphicals/IGraphical.hpp"
 #include "DLLoader.hpp"
 #include "core/LibLister.hpp"
+#include "global/Event.hpp"
+
+#define DEFAULT_GAME_LIB "arcade_menu.so"
 
 namespace arcade {
     class Core
     {
         public:
+            enum Libtype {
+                GRAPHIC,
+                GAME
+            };
+
             Core(const std::string &graphicalLib);
             ~Core() = default;
             std::unique_ptr<IGame> &getGame();
@@ -28,11 +36,18 @@ namespace arcade {
             void run();
 
         private:
+            void handleEvents();
+            void handleLibSwitch();
+            void libSwitchNext(arcade::Core::Libtype type);
+
+            LibLister _libLister;
             std::unique_ptr<DLLoader> _graphLoader;
             std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;
             std::unique_ptr<IGame> _game;
             std::queue<Event> _eventQueue;
+            size_t _loadedGame;
+            size_t _loadeGraphical;
     };
 }
 #endif /* !CORE_HPP_ */

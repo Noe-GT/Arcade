@@ -7,9 +7,10 @@
 
 #include "core/LibLister.hpp"
 
-arcade::LibLister::LibLister()
+arcade::LibLister::LibLister() :
+_libDirectory(LIB_DIRECTORY)
 {
-    DIR *dir = opendir("lib");
+    DIR *dir = opendir(LIB_DIRECTORY);
     struct dirent *dirent;
     std::vector<std::string> libs;
     std::string tmp;
@@ -26,7 +27,7 @@ arcade::LibLister::LibLister()
     }
     closedir(dir);
     for (size_t i = 0; i < libs.size(); i++) {
-        arcade::DLLoader loader(libs[i]);
+        arcade::DLLoader loader(this->_libDirectory + libs[i]);
         libGame.reset(loader.getInstance<bool>("isGame"));
         if (libGame && !*libGame)
             this->_graphicalLibs.push_back(libs[i]);
@@ -58,4 +59,53 @@ std::vector<std::string> &arcade::LibLister::getGameLibs()
 std::vector<std::string> &arcade::LibLister::getGraphicalLibs()
 {
     return this->_graphicalLibs;
+}
+
+std::string arcade::LibLister::getLibDirectory() const
+{
+    return this->_libDirectory;
+}
+
+bool arcade::LibLister::isGameLib(const std::string &path) const
+{
+    for (std::string libName : this->_gameLibs)
+        if (libName == path || this->_libDirectory + libName == path)
+            return true;
+    return false;
+}
+
+bool arcade::LibLister::isGraphicalLib(const std::string &path) const
+{
+    for (std::string libName : this->_graphicalLibs) {
+        if (libName == path || this->_libDirectory + libName == path) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int arcade::LibLister::getIndexGame(const std::string &path) const
+{
+    int index = 0;
+
+    for (std::string libName : this->_gameLibs) {
+        if (libName == path || this->_libDirectory + libName == path) {
+            return index;
+        }
+        index++;
+    }
+    return -1;
+}
+
+int arcade::LibLister::getIndexGraphical(const std::string &path) const
+{
+    int index = 0;
+
+    for (std::string libName : this->_graphicalLibs) {
+        if (libName == path || this->_libDirectory + libName == path) {
+            return index;
+        }
+        index++;
+    }
+    return -1;
 }
