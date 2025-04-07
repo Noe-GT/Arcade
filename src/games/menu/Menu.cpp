@@ -7,19 +7,12 @@
 
 #include "games/menu/Menu.hpp"
 
-arcade::Menu::Menu() :
-_selectedGraphic(0),
-_selectedGame(0),
-_gameLibs(),
-_graphicLibs()
+arcade::Menu::Menu():
+    _selectedGraphic(0),
+    _selectedGame(0),
+    _gameLibs(),
+    _graphicLibs()
 {
-    this->getData().getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
-    this->init_mapReferences(this->getData());
-}
-
-void arcade::Menu::init_mapReferences(arcade::Data &data)
-{
-    this->addReference(AM::Chunk::EMPTY, "empty.png", '-', data);
 }
 
 void arcade::Menu::addReference(int label, std::string path, char symbol, Data &data)

@@ -99,20 +99,25 @@ void arcade::SFML::display(Data &data)
     sf::Vector2f pos;
     std::string filepath;
 
-    this->_matrixWidth = data.getGameMap()[0].size();
-    this->_matrixHeight = data.getGameMap().size();
+    if (data.getGameMap().empty()) {
+        this->_matrixWidth = 0;
+        this->_matrixHeight = 0;
+    } else {
+        this->_matrixWidth = data.getGameMap()[0].size();
+        this->_matrixHeight = data.getGameMap().size();
+    }
     pos = sf::Vector2f(
-        (WINDOW_WIDTH - data.getGameMap()[0].size() * CHUNK_SIZE) / 2,
-        (WINDOW_HEIGHT - data.getGameMap().size() * CHUNK_SIZE) / 2
+        (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2,
+        (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2
     );
     this->_window.clear(sf::Color::Black);
-    for (size_t i = 0; i < data.getGameMap().size(); i++) {
-        for (size_t j = 0; j < data.getGameMap()[i].size(); j++) {
+    for (size_t i = 0; i < this->_matrixHeight; i++) {
+        for (size_t j = 0; j < this->_matrixWidth; j++) {
             filepath = data.getReference(data.getGameMap()[i][j]).first;
             this->setChunk(filepath, pos);
             pos.x += CHUNK_SIZE;
         }
-        pos.x -= CHUNK_SIZE * data.getGameMap()[i].size();
+        pos.x -= CHUNK_SIZE * this->_matrixWidth;
         pos.y += CHUNK_SIZE;
     }
     for (size_t i = 0; i < data.getTexts().size(); i++)

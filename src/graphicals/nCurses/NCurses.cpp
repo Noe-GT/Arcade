@@ -81,7 +81,7 @@ void arcade::NCurses::drawGame(arcade::Data &data)
     this->_textsN = 0;
     this->displayTexts(data.getTexts(), line);
     move(line, this->_startx);
-    drawLine(data.getGameMap()[0].size() + 2);
+    drawLine(this->_matrixWidth + 2);
     line++;
     for (std::vector vect : data.getGameMap()) {
         move(line, this->_startx);
@@ -93,7 +93,7 @@ void arcade::NCurses::drawGame(arcade::Data &data)
         line++;
     }
     move(line, this->_startx);
-    drawLine(data.getGameMap()[0].size() + 2);
+    drawLine(this->_matrixWidth + 2);
 }
 
 void arcade::NCurses::display(arcade::Data &data)
@@ -101,9 +101,16 @@ void arcade::NCurses::display(arcade::Data &data)
     size_t termX;
     size_t termY;
 
+    if (data.getGameMap().empty()) {
+        this->_matrixWidth = 0;
+        this->_matrixHeight = 0;
+    } else {
+        this->_matrixWidth = data.getGameMap()[0].size();
+        this->_matrixHeight = data.getGameMap().size();
+    }
     clear();
     getmaxyx(this->_window, termX, termY);
-    if (termX < (data.getGameMap().size()) + 2 || termY < data.getGameMap()[0].size() + this->_textsN) {
+    if (termX < this->_matrixHeight + 2 || termY < this->_matrixWidth + this->_textsN) {
         printw("Window too small!");
     } else
         this->drawGame(data);
