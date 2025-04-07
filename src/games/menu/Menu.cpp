@@ -133,7 +133,7 @@ bool arcade::Menu::eventLibSwitch(Event &event)
 void arcade::Menu::runGame()
 {
     this->getData().getTexts().emplace_back("$-swgme:" + this->_gameLibs[this->_selectedGame], -400, -400, 0);
-    // this->getData().getTexts().emplace_back("$-swgrc:" + this->_graphicLibs[this->_selectedGraphic], -400, -400, 0);
+    this->getData().getTexts().emplace_back("$-swgrc:" + this->_graphicLibs[this->_selectedGraphic], -400, -400, 0);
 }
 
 extern "C"

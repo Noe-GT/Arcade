@@ -38,7 +38,7 @@ namespace arcade {
         private:
             void handleEvents();
             void handleLibSwitch();
-            void libSwitch(arcade::Core::Libtype type);
+            void libSwitch(arcade::Core::Libtype type, size_t toLoad);
             void menuHandler();
 
             arcade::LibLister _libLister;

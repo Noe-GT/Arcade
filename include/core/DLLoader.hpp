@@ -26,7 +26,6 @@ namespace arcade {
 
             ~DLLoader()
             {
-                std::cout << "close lib" << std::endl;
                 if (this->_lib) {
                     dlclose(this->_lib);
                 }

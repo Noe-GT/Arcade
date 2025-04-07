@@ -65,18 +65,20 @@ void arcade::Core::handleEvents()
     }
 }
 
-void arcade::Core::libSwitch(arcade::Core::Libtype type)
+void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
 {
-    if (type == arcade::Core::Libtype::GRAPHIC) {
-        std::cout << "loading: " <<  this->_libLister.getGraphicalLibs()[this->_loadedGraphical] << std::endl;
+    if (type == arcade::Core::Libtype::GRAPHIC && this->_loadedGraphical != toLoad) {
+        // std::cout << "loading: " <<  this->_libLister.getGraphicalLibs()[toLoad] << std::endl;
         this->_graphical.reset();
-        this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[this->_loadedGraphical]);
+        this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[toLoad]);
         this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
-    } else if (type == arcade::Core::Libtype::GAME) {
-        std::cout << "loading: " <<  this->_libLister.getGameLibs()[this->_loadedGame] << std::endl;
+        this->_loadedGraphical = toLoad;
+    } else if (type == arcade::Core::Libtype::GAME && this->_loadedGame != toLoad) {
+        // std::cout << "loading: " <<  this->_libLister.getGameLibs()[toLoad] << std::endl;
         this->_game.reset();
-        this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[this->_loadedGame]);
+        this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[toLoad]);
         this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
+        this->_loadedGame = toLoad;
     }
 }
 
@@ -86,6 +88,7 @@ void arcade::Core::handleLibSwitch()
     size_t delPos = temp.find(":");
     std::string key;
     std::string value;
+    size_t libToLoad;
 
     if (delPos != std::string::npos) {
         key = temp.substr(0, delPos);
@@ -94,26 +97,28 @@ void arcade::Core::handleLibSwitch()
         std::cout << std::endl;
 
         if (key == "$-swgrc") {
-            std::cout << "switch graphical: " << value << std::endl;
+            // std::cout << "switch graphical: " << value << std::endl;
             if (value == "$next") {
-                this->_loadedGraphical++;
-                if (this->_loadedGraphical >= this->_libLister.getGraphicalLibs().size())
-                    this->_loadedGraphical = 0;
-            }
-            else
-                this->_loadedGraphical = this->_libLister.getIndexGraphical(value);
-            this->libSwitch(arcade::Core::Libtype::GRAPHIC);
+                if (this->_loadedGraphical + 1 >= this->_libLister.getGraphicalLibs().size())
+                    libToLoad = 0;
+                else
+                    libToLoad = this->_loadedGraphical + 1;
+            } else
+                libToLoad = this->_libLister.getIndexGraphical(value);
+            this->libSwitch(arcade::Core::Libtype::GRAPHIC, libToLoad);
             this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
+
         } else if (key == "$-swgme") {
-            std::cout << "switch game: " << value << std::endl;
+            // std::cout << "switch game: " << value << std::endl;
             if (value == "$next") {
-                this->_loadedGame++;
-                if (this->_loadedGame >= this->_libLister.getGameLibs().size())
-                    this->_loadedGame = 0;
+                if (this->_loadedGame + 1 >= this->_libLister.getGameLibs().size())
+                    libToLoad = 0;
+                else
+                    libToLoad = this->_loadedGame + 1;
             } else
-                this->_loadedGame = this->_libLister.getIndexGame(value);
-            this->libSwitch(arcade::Core::Libtype::GAME);
+                libToLoad = this->_libLister.getIndexGame(value);
+            this->libSwitch(arcade::Core::Libtype::GAME, libToLoad);
             this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
         }

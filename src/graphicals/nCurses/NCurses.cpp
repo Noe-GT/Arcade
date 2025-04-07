@@ -34,6 +34,7 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {'x', arcade::Event::Type::X},
     {'y', arcade::Event::Type::Y},
     {'z', arcade::Event::Type::Z},
+    {KEY_UP, arcade::Event::Type::UP},
     {KEY_DOWN, arcade::Event::Type::DOWN},
     {KEY_LEFT, arcade::Event::Type::LEFT},
     {KEY_RIGHT, arcade::Event::Type::RIGHT},

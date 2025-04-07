@@ -89,6 +89,11 @@ arcade::SFML::SFML():
     this->_window.setFramerateLimit(60);
 }
 
+arcade::SFML::~SFML()
+{
+    // this->_window.close();
+}
+
 void arcade::SFML::display(Data &data)
 {
     sf::Vector2f pos;
