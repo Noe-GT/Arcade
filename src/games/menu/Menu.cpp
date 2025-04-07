@@ -37,13 +37,11 @@ void arcade::Menu::setLibsNames()
     txt.pop_back();
     while (txt.back().getContent() != ":") {
         this->_graphicLibs.push_back(txt.back().getContent());
-        std::cout << "graph: " << this->_graphicLibs.back() << std::endl;
         txt.pop_back();
     }
     txt.pop_back();
     while (!txt.empty()) {
         this->_gameLibs.push_back(txt.back().getContent());
-        std::cout << "game: " << this->_gameLibs.back() << std::endl;
         txt.pop_back();
     }
 }

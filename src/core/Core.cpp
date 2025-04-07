@@ -10,11 +10,10 @@
 arcade::Core::Core(const std::string &graphicalLib) :
 _libLister()
 {
-    this->_libLister.display();
     if (!this->_libLister.isGraphicalLib(graphicalLib))
-        throw LibraryLoadingException("bad graph lib");
+        throw LibraryLoadingException("invalid graphical library:" + graphicalLib);
     if (!this->_libLister.isGameLib(MENU_LIB))
-        throw LibraryLoadingException("bad game lib");
+        throw LibraryLoadingException("invalid game library:" + std::string(MENU_LIB));
 
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
     this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
