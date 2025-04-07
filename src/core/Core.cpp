@@ -7,13 +7,13 @@
 
 #include "core/Core.hpp"
 
-arcade::Core::Core(const std::string &graphicalLib) :
-_libLister()
+arcade::Core::Core(const std::string &graphicalLib):
+    _libLister()
 {
     if (!this->_libLister.isGraphicalLib(graphicalLib))
-        throw LibraryLoadingException("invalid graphical library:" + graphicalLib);
+        throw LibraryLoadingException("Invalid graphical library: " + graphicalLib);
     if (!this->_libLister.isGameLib(MENU_LIB))
-        throw LibraryLoadingException("invalid game library:" + std::string(MENU_LIB));
+        throw LibraryLoadingException("Invalid game library: " + std::string(MENU_LIB));
 
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
     this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
@@ -83,18 +83,18 @@ void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
 
 void arcade::Core::handleLibSwitch()
 {
-    std::string temp = this->_game->getData().getTexts().back().getContent();
-    size_t delPos = temp.find(":");
+    std::string temp;
+    size_t delPos;
     std::string key;
     std::string value;
     size_t libToLoad;
 
+    if (!this->_game->getData().getTexts().empty())
+        temp = this->_game->getData().getTexts().back().getContent();
+    delPos = temp.find(":");
     if (delPos != std::string::npos) {
         key = temp.substr(0, delPos);
         value = temp.substr(delPos + 1, temp.length());
-
-        std::cout << std::endl;
-
         if (key == "$-swgrc") {
             // std::cout << "switch graphical: " << value << std::endl;
             if (value == "$next") {
@@ -105,7 +105,8 @@ void arcade::Core::handleLibSwitch()
             } else
                 libToLoad = this->_libLister.getIndexGraphical(value);
             this->libSwitch(arcade::Core::Libtype::GRAPHIC, libToLoad);
-            this->_game->getData().getTexts().pop_back();
+            if (!this->_game->getData().getTexts().empty())
+                this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
 
         } else if (key == "$-swgme") {
@@ -118,7 +119,8 @@ void arcade::Core::handleLibSwitch()
             } else
                 libToLoad = this->_libLister.getIndexGame(value);
             this->libSwitch(arcade::Core::Libtype::GAME, libToLoad);
-            this->_game->getData().getTexts().pop_back();
+            if (!this->_game->getData().getTexts().empty())
+                this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
         }
     }

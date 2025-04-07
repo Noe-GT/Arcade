@@ -21,7 +21,7 @@ namespace arcade {
             static const std::unordered_map<sf::Keyboard::Key, Event::Type> _eventMap;
 
             SFML();
-            ~SFML();
+            ~SFML() = default;
             void display(Data &data) final;
             void catchEvent(std::queue<Event> &eventQueue) final;
 
