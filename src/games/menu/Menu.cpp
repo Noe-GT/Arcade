@@ -32,10 +32,8 @@ void arcade::Menu::setLibsNames()
     std::vector<Text> &txt = this->getData().getTexts();
 
     if (txt.empty()) {
-        std::cout << "empty" << std::endl;
         return;
     }
-    std::cout << "not empty" << std::endl;
     txt.pop_back();
     while (txt.back().getContent() != ":") {
         this->_graphicLibs.push_back(txt.back().getContent());
@@ -111,6 +109,9 @@ void arcade::Menu::eventSwitch(Event &event)
             else
                 this->_selectedGraphic--;
             break;
+        case arcade::Event::Type::ENTER:
+            this->runGame();
+            break;
         default:
             break;
     }
@@ -122,7 +123,17 @@ bool arcade::Menu::eventLibSwitch(Event &event)
         this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
         return true;
     }
+    if (event.getType() == arcade::Event::Type::M) {
+        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
+        return true;
+    }
     return false;
+}
+
+void arcade::Menu::runGame()
+{
+    this->getData().getTexts().emplace_back("$-swgme:" + this->_gameLibs[this->_selectedGame], -400, -400, 0);
+    // this->getData().getTexts().emplace_back("$-swgrc:" + this->_graphicLibs[this->_selectedGraphic], -400, -400, 0);
 }
 
 extern "C"

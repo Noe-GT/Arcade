@@ -176,6 +176,10 @@ bool arcade::Snake::eventLibSwitch(Event &event)
         this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
         return true;
     }
+    if (event.getType() == arcade::Event::Type::M) {
+        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
+        return true;
+    }
     return false;
 }
 

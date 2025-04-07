@@ -68,10 +68,12 @@ void arcade::Core::handleEvents()
 void arcade::Core::libSwitch(arcade::Core::Libtype type)
 {
     if (type == arcade::Core::Libtype::GRAPHIC) {
+        std::cout << "loading: " <<  this->_libLister.getGraphicalLibs()[this->_loadedGraphical] << std::endl;
         this->_graphical.reset();
         this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[this->_loadedGraphical]);
         this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
-    } else if (type == arcade::Core::Libtype::GRAPHIC) {
+    } else if (type == arcade::Core::Libtype::GAME) {
+        std::cout << "loading: " <<  this->_libLister.getGameLibs()[this->_loadedGame] << std::endl;
         this->_game.reset();
         this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[this->_loadedGame]);
         this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
@@ -89,8 +91,10 @@ void arcade::Core::handleLibSwitch()
         key = temp.substr(0, delPos);
         value = temp.substr(delPos + 1, temp.length());
 
+        std::cout << std::endl;
+
         if (key == "$-swgrc") {
-            std::cout << "switch graphical" << std::endl;
+            std::cout << "switch graphical: " << value << std::endl;
             if (value == "$next") {
                 this->_loadedGraphical++;
                 if (this->_loadedGraphical >= this->_libLister.getGraphicalLibs().size())
@@ -100,7 +104,9 @@ void arcade::Core::handleLibSwitch()
                 this->_loadedGraphical = this->_libLister.getIndexGraphical(value);
             this->libSwitch(arcade::Core::Libtype::GRAPHIC);
             this->_game->getData().getTexts().pop_back();
+            this->handleLibSwitch();
         } else if (key == "$-swgme") {
+            std::cout << "switch game: " << value << std::endl;
             if (value == "$next") {
                 this->_loadedGame++;
                 if (this->_loadedGame >= this->_libLister.getGameLibs().size())
@@ -109,6 +115,7 @@ void arcade::Core::handleLibSwitch()
                 this->_loadedGame = this->_libLister.getIndexGame(value);
             this->libSwitch(arcade::Core::Libtype::GAME);
             this->_game->getData().getTexts().pop_back();
+            this->handleLibSwitch();
         }
     }
 }

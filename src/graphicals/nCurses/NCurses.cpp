@@ -34,14 +34,25 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {'x', arcade::Event::Type::X},
     {'y', arcade::Event::Type::Y},
     {'z', arcade::Event::Type::Z},
-    {KEY_UP, arcade::Event::Type::UP},
     {KEY_DOWN, arcade::Event::Type::DOWN},
     {KEY_LEFT, arcade::Event::Type::LEFT},
     {KEY_RIGHT, arcade::Event::Type::RIGHT},
-    {KEY_DL, arcade::Event::Type::DEL},
-    {666666666, arcade::Event::Type::ESCAPE},
-    {KEY_ENTER, arcade::Event::Type::ENTER},
-    {KEY_F0, arcade::Event::Type::SPACE}
+    {KEY_PPAGE, arcade::Event::Type::PAGE_UP},
+    {KEY_NPAGE, arcade::Event::Type::PAGE_DOWN},
+    {KEY_DC, arcade::Event::Type::DEL},
+    {KEY_F(1), arcade::Event::Type::F1},
+    {KEY_F(2), arcade::Event::Type::F2},
+    {KEY_F(3), arcade::Event::Type::F3},
+    {KEY_F(4), arcade::Event::Type::F4},
+    {KEY_F(5), arcade::Event::Type::F5},
+    {KEY_F(6), arcade::Event::Type::F6},
+    {KEY_F(7), arcade::Event::Type::F7},
+    {KEY_F(8), arcade::Event::Type::F8},
+    {KEY_F(9), arcade::Event::Type::F9},
+    {KEY_F(10), arcade::Event::Type::F10},
+    {KEY_F(11), arcade::Event::Type::F11},
+    {KEY_F(12), arcade::Event::Type::F12},
+    {KEY_ENTER, arcade::Event::Type::ENTER}
 };
 
 arcade::NCurses::NCurses() :

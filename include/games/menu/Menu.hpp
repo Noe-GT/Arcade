@@ -38,6 +38,7 @@ namespace arcade
             void setLibsNames();
             bool eventLibSwitch(Event &event);
             void eventSwitch(Event &event);
+            void runGame();
 
             size_t _selectedGraphic;
             size_t _selectedGame;
