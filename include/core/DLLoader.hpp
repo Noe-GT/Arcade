@@ -10,6 +10,7 @@
 
 #include <dlfcn.h>
 #include <string>
+#include <iostream>
 #include <functional>
 #include "global/Exceptions.hpp"
 
@@ -25,8 +26,9 @@ namespace arcade {
 
             ~DLLoader()
             {
-                if (this->_lib)
+                if (this->_lib) {
                     dlclose(this->_lib);
+                }
             };
 
             template<typename T>

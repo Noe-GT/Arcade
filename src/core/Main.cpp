@@ -9,11 +9,8 @@
 
 int main(int ac, char **av)
 {
-    try {
-        if (ac != 2)
-            throw ParametersException("Binary must be launched with one parameter");
-    } catch (const ParametersException &e) {
-        std::cerr << e.what() << std::endl;
+    if (ac != 2) {
+        std::cerr << "Binary must be launched with one parameter" << std::endl;
         return 84;
     }
     try {
@@ -23,6 +20,5 @@ int main(int ac, char **av)
         std::cerr << e.what() << std::endl;
         return 84;
     }
-    std::cout << "OK" << std::endl;
     return 0;
 }

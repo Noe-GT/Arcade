@@ -38,16 +38,29 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {KEY_DOWN, arcade::Event::Type::DOWN},
     {KEY_LEFT, arcade::Event::Type::LEFT},
     {KEY_RIGHT, arcade::Event::Type::RIGHT},
-    {KEY_DL, arcade::Event::Type::DEL},
-    {666666666, arcade::Event::Type::ESCAPE},
-    {KEY_ENTER, arcade::Event::Type::ENTER},
-    {KEY_F0, arcade::Event::Type::SPACE}
+    {KEY_PPAGE, arcade::Event::Type::PAGE_UP},
+    {KEY_NPAGE, arcade::Event::Type::PAGE_DOWN},
+    {KEY_DC, arcade::Event::Type::DEL},
+    {KEY_F(1), arcade::Event::Type::F1},
+    {KEY_F(2), arcade::Event::Type::F2},
+    {KEY_F(3), arcade::Event::Type::F3},
+    {KEY_F(4), arcade::Event::Type::F4},
+    {KEY_F(5), arcade::Event::Type::F5},
+    {KEY_F(6), arcade::Event::Type::F6},
+    {KEY_F(7), arcade::Event::Type::F7},
+    {KEY_F(8), arcade::Event::Type::F8},
+    {KEY_F(9), arcade::Event::Type::F9},
+    {KEY_F(10), arcade::Event::Type::F10},
+    {KEY_F(11), arcade::Event::Type::F11},
+    {KEY_F(12), arcade::Event::Type::F12},
+    {KEY_ENTER, arcade::Event::Type::ENTER}
 };
 
 arcade::NCurses::NCurses() :
 _window(initscr()),
 _startx(0),
-_starty(0)
+_starty(0),
+_textsN(0)
 {
     noecho();
     nodelay(this->_window, TRUE);
@@ -57,14 +70,16 @@ _starty(0)
 
 arcade::NCurses::~NCurses()
 {
+    std::cout << "Ncurses destroy" << std::endl;
     endwin();
 }
 
 void arcade::NCurses::drawGame(arcade::Data &data)
 {
-    int line = this->_starty + 1;
+    int line = this->_starty;
 
-    this->displayTexts(data.getTexts());
+    this->_textsN = 0;
+    this->displayTexts(data.getTexts(), line);
     move(line, this->_startx);
     drawLine(data.getGameMap()[0].size() + 2);
     line++;
@@ -88,20 +103,25 @@ void arcade::NCurses::display(arcade::Data &data)
 
     clear();
     getmaxyx(this->_window, termX, termY);
-    if (termX < (data.getGameMap().size()) + 2 || termY < data.getGameMap()[0].size() + 3) {
+    if (termX < (data.getGameMap().size()) + 2 || termY < data.getGameMap()[0].size() + this->_textsN) {
         printw("Window too small!");
     } else
         this->drawGame(data);
     refresh();
 }
 
-void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts) const
+void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts, int &line)
 {
-    for (Text &text : texts)
-        printw("%s ", text.getContent().c_str());
+    for (Text &text : texts) {
+        printw("%s\n", text.getContent().c_str());
+        move(line, this->_startx);
+        this->_textsN++;
+        line++;
+    }
+
 }
 
-void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs)
+void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs) const
 {
     if (mapRefs.find(label) == mapRefs.end()) {
         printw("%d ", label);

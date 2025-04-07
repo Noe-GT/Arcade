@@ -22,13 +22,6 @@ class Exception : public std::exception
         std::string _exception;
 };
 
-class ParametersException: public Exception
-{
-    public:
-        ParametersException(const std::string &exception) noexcept;
-        ~ParametersException() noexcept = default;
-};
-
 class LibraryLoadingException: public Exception
 {
     public:
@@ -55,6 +48,13 @@ class TypeException: public Exception
     public:
         TypeException(const std::string &exception) noexcept;
         ~TypeException() noexcept = default;
+};
+
+class ScoreboardException: public Exception
+{
+    public:
+        ScoreboardException(const std::string &exception) noexcept;
+        ~ScoreboardException() noexcept = default;
 };
 
 #endif /* !EXCEPTIONS_HPP_ */

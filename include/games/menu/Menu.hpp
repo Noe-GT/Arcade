@@ -1,0 +1,50 @@
+/*
+** EPITECH PROJECT, 2025
+** Arcade
+** File description:
+** Menu
+*/
+
+#ifndef MENU_HPP_
+#define MENU_HPP_
+
+#include "games/AGame.hpp"
+#include "core/LibLister.hpp"
+
+#define AM arcade::Menu
+#define MAPX 40
+#define MAPY 30
+#define ASSETS_PATH "assets/games/menu/"
+
+namespace arcade
+{
+    class Menu : public arcade::AGame
+    {
+        public:
+            enum Chunk {
+                EMPTY,
+                EDGE
+            };
+
+            Menu();
+            ~Menu() = default;
+            void compute(std::queue<arcade::Event> &eventQueue) final;
+
+        private:
+            void handleTexts();
+            bool handleEvents(std::queue<arcade::Event> &eventQueue);
+            void init_mapReferences(arcade::Data &data);
+            void addReference(int label, std::string path, char symbol, Data &data);
+            void setLibsNames();
+            bool eventLibSwitch(Event &event);
+            void eventSwitch(Event &event);
+            void runGame();
+
+            size_t _selectedGraphic;
+            size_t _selectedGame;
+            std::vector<std::string> _gameLibs;
+            std::vector<std::string> _graphicLibs;
+    };
+};
+
+#endif /* !MENU_HPP_ */
