@@ -66,6 +66,8 @@ arcade::SDL2::SDL2() {
 
 void arcade::SDL2::display(arcade::Data &data)
 {
+    this->_matrixWidth = data.getGameMap()[0].size();
+    this->_matrixHeight = data.getGameMap().size();
     SDL_Rect pos = {
         static_cast<int>((WINDOW_WIDTH - data.getGameMap()[0].size() * CHUNK_SIZE) / 2),
         static_cast<int>((WINDOW_HEIGHT - data.getGameMap().size() * CHUNK_SIZE) / 2),
@@ -87,6 +89,29 @@ void arcade::SDL2::display(arcade::Data &data)
     for (size_t i = 0; i < data.getTexts().size(); i++)
         this->setExtras(data.getTexts()[i]);
     SDL_RenderPresent(this->_renderer.get());
+}
+
+std::pair<int, int> arcade::SDL2::getTilePosFromMouseClick(const int mouseX, const int mouseY)
+{
+    int x1 = (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2;
+    int y1 = (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2;
+    int x2 = WINDOW_WIDTH - x1;
+    int y2 = WINDOW_HEIGHT - y1;
+    int tileX;
+    int tileY;
+
+    // check if the mouse click isn't outside the window range
+    if (!(mouseX >= 0 && mouseX <= WINDOW_WIDTH && mouseY >= 0 && mouseY <= WINDOW_HEIGHT))
+        return std::pair<int, int>(-1, -1);
+    // check if the mouse click is somewhere on the grid
+    if (!(mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2))
+        return std::pair<int, int>(-1, -1);
+    tileX = (mouseX - x1) / CHUNK_SIZE;
+    tileY = (mouseY - y1) / CHUNK_SIZE;
+    // check if the output tile coords is in range
+    if (tileX < 0 || tileX >= static_cast<int>(this->_matrixWidth) || tileY < 0 || tileY >= static_cast<int>(this->_matrixHeight))
+        return std::pair<int, int>(-1, -1);
+    return std::pair<int, int>(tileX, tileY);
 }
 
 void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
@@ -147,10 +172,11 @@ void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
             }
         }
         if (this->_event.type == SDL_MOUSEBUTTONDOWN) {
+            std::pair<int, int> chunkPos = this->getTilePosFromMouseClick(this->_event.button.x, this->_event.button.y);
             if (this->_event.button.button == SDL_BUTTON_LEFT)
-                eventQueue.push(Event(Event::Type::MOUSE_LEFT_CLICK, this->_event.button.x, this->_event.button.y));
+                eventQueue.push(Event(Event::Type::MOUSE_LEFT_CLICK, chunkPos.first, chunkPos.second));
             if (this->_event.button.button == SDL_BUTTON_RIGHT)
-                eventQueue.push(Event(Event::Type::MOUSE_RIGHT_CLICK, this->_event.button.x, this->_event.button.y));
+                eventQueue.push(Event(Event::Type::MOUSE_RIGHT_CLICK, chunkPos.first, chunkPos.second));
         }
     }
 }

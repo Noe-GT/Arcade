@@ -17,11 +17,6 @@ const char *Exception::what() const noexcept
     return this->_exception.c_str();
 }
 
-ParametersException::ParametersException(const std::string &exception) noexcept:
-    Exception(exception)
-{
-}
-
 LibraryLoadingException::LibraryLoadingException(const std::string &exception) noexcept:
     Exception(exception)
 {
@@ -38,6 +33,11 @@ LoadingException::LoadingException(const std::string &exception) noexcept:
 }
 
 TypeException::TypeException(const std::string &exception) noexcept:
+    Exception(exception)
+{
+}
+
+ScoreboardException::ScoreboardException(const std::string &exception) noexcept:
     Exception(exception)
 {
 }

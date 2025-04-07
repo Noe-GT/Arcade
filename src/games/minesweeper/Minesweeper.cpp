@@ -57,6 +57,7 @@ void arcade::Minesweeper::setGame()
     this->_bombsLeft = this->_nbBombs;
     this->_score = 0;
     this->_timer = std::chrono::high_resolution_clock::now();
+    this->_elapsedTime = 0;
     this->_status = PLAYING;
     this->_firstMove = true;
     this->initData();
@@ -131,44 +132,52 @@ void arcade::Minesweeper::refreshMapData(size_t x, size_t y)
 
 void arcade::Minesweeper::mine(std::pair<int, int> mousePos)
 {
-    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+    int x = mousePos.first;
+    int y = mousePos.second;
 
-    if (tileCoords != std::nullopt) {
-        if (this->_firstMove)
-            this->firstMoveManager(tileCoords->first, tileCoords->second);
-        if (!this->getTile(tileCoords->first, tileCoords->second).isFlaged() &&
-            !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-            // when the revealed tile is a bomb, it is still revealed but the game is set as lost
-            if (this->getTile(tileCoords->first, tileCoords->second).getId() == Tile::BOMB) {
-                this->getTile(tileCoords->first, tileCoords->second).reveal();
-                this->refreshMapData(tileCoords->first, tileCoords->second);
-                this->_data.setGameMapCell(tileCoords->first, tileCoords->second, 11);
-                this->_status = LOSE;
-                this->revealMines();
-            } else {
-                this->revealTile(tileCoords->first, tileCoords->second);
-                // if the revealed tile is not a 0, the around tiles are checked to verify if there is no 0 around
-                if (this->getTile(tileCoords->first, tileCoords->second).getId() != Tile::N0)
-                    this->iterAround(tileCoords->first, tileCoords->second, &Minesweeper::revealTileIfZero);
-            }
+    if (x < 0 || y < 0)
+        return;
+    if (!this->areCoordsInRange(static_cast<size_t>(x), static_cast<size_t>(y)))
+        throw std::out_of_range("Tile clicked coords out of range");
+    if (this->_firstMove)
+        this->firstMoveManager(x, y);
+    if (!this->getTile(x, y).isFlaged() &&
+        !this->getTile(x, y).isRevealed()) {
+        // when the revealed tile is a bomb, it is still revealed but the game is set as lost
+        if (this->getTile(x, y).getId() == Tile::BOMB) {
+            this->getTile(x, y).reveal();
+            this->refreshMapData(x, y);
+            this->_data.setGameMapCell(x, y, 11);
+            this->_status = LOSE;
+            this->revealMines();
+        } else {
+            this->revealTile(x, y);
+            // if the revealed tile is not a 0, the around tiles are checked to verify if there is no 0 around
+            if (this->getTile(x, y).getId() != Tile::N0)
+                this->iterAround(x, y, &Minesweeper::revealTileIfZero);
         }
     }
 }
 
 void arcade::Minesweeper::flag(std::pair<int, int> mousePos)
 {
-    std::optional<std::pair<size_t, size_t>> tileCoords = this->getTilePosFromMouseClick(mousePos);
+    int x = mousePos.first;
+    int y = mousePos.second;
 
-    if (tileCoords != std::nullopt && !this->getTile(tileCoords->first, tileCoords->second).isRevealed()) {
-        if (this->getTile(tileCoords->first, tileCoords->second).isFlaged()) {
-            this->getTile(tileCoords->first, tileCoords->second).flag(false);
+    if (x < 0 || y < 0)
+        return;
+    if (!this->areCoordsInRange(static_cast<size_t>(x), static_cast<size_t>(y)))
+        throw std::out_of_range("Tile clicked coords out of range");
+    if (!this->getTile(x, y).isRevealed()) {
+        if (this->getTile(x, y).isFlaged()) {
+            this->getTile(x, y).flag(false);
             this->_bombsLeft++;
         } else {
-            this->getTile(tileCoords->first, tileCoords->second).flag(true);
+            this->getTile(x, y).flag(true);
             if (this->_bombsLeft > 0)
                 this->_bombsLeft--;
         }
-        this->refreshMapData(tileCoords->first, tileCoords->second);
+        this->refreshMapData(x, y);
     }
 }
 
@@ -242,16 +251,17 @@ void arcade::Minesweeper::inputManager(Event &evt)
     }
 }
 
-void arcade::Minesweeper::setTexts(int64_t elapsedTime)
+void arcade::Minesweeper::setTexts()
 {
     this->_data.getTexts().clear();
-    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - elapsedTime), 0, 30, 30));
+    this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - this->_elapsedTime), 0, 30, 30));
     this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
     this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(this->_score), 0, 60, 30));
     if (this->_status == WIN)
-        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT / 2, 200));
+        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT - 60, 30));
     else if (this->_status == LOSE)
-        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT / 2, 200));
+        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 60, 30));
+    this->_data.getTexts().push_back(Text("Press 'R' to restart", 0, WINDOW_HEIGHT - 30, 30));
 }
 
 void arcade::Minesweeper::incrTile(size_t x, size_t y)
@@ -283,25 +293,25 @@ void arcade::Minesweeper::revealTileIfZero(size_t x, size_t y)
 
 void arcade::Minesweeper::compute(std::queue<Event> &eventQueue)
 {
-    int64_t elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
-        (std::chrono::high_resolution_clock::now() - this->_timer).count();
-
+    if (this->_status == PLAYING)
+        this->_elapsedTime = std::chrono::duration_cast<std::chrono::seconds>
+            (std::chrono::high_resolution_clock::now() - this->_timer).count();
     // manage time limit
-    if (elapsedTime >= TIME_LIMIT_SECONDS) {
+    if (this->_elapsedTime >= TIME_LIMIT_SECONDS) {
         this->_status = LOSE;
-        elapsedTime = TIME_LIMIT_SECONDS;
+        this->_elapsedTime = TIME_LIMIT_SECONDS;
     }
     // manage inputs caught by the graphical lib
     while (!eventQueue.empty()) {
         this->inputManager(eventQueue.front());
         if (this->_status == PLAYING && eventQueue.front().isMouseEvent() && this->isGameWon()) {
             this->_status = WIN;
-            this->_score += TIME_LIMIT_SECONDS - elapsedTime;
+            this->_score += TIME_LIMIT_SECONDS - this->_elapsedTime;
         }
         eventQueue.pop();
     }
     // set the game texts
-    this->setTexts(elapsedTime);
+    this->setTexts();
 }
 
 arcade::Minesweeper::Tile &arcade::Minesweeper::getTile(size_t x, size_t y)
@@ -319,29 +329,6 @@ void arcade::Minesweeper::mapDisplay()
         }
         std::cout << std::endl;
     }
-}
-
-std::optional<std::pair<size_t, size_t>> arcade::Minesweeper::getTilePosFromMouseClick(const std::pair<int, int> &mousePos)
-{
-    int x1 = (WINDOW_WIDTH - this->_matrixWidth * CHUNK_SIZE) / 2;
-    int y1 = (WINDOW_HEIGHT - this->_matrixHeight * CHUNK_SIZE) / 2;
-    int x2 = WINDOW_WIDTH - x1;
-    int y2 = WINDOW_HEIGHT - y1;
-    int x;
-    int y;
-
-    // check if the mouse click isn't outside the window range
-    if (!(mousePos.first >= 0 && mousePos.first <= WINDOW_WIDTH && mousePos.second >= 0 && mousePos.second <= WINDOW_HEIGHT))
-        return std::nullopt;
-    // check if the mouse click is somewhere on the grid
-    if (!(mousePos.first >= x1 && mousePos.first <= x2 && mousePos.second >= y1 && mousePos.second <= y2))
-        return std::nullopt;
-    x = (mousePos.first - x1) / CHUNK_SIZE;
-    y = (mousePos.second - y1) / CHUNK_SIZE;
-    // check if the output tile coords is in range
-    if (x < 0 || x >= static_cast<int>(this->_matrixWidth) || y < 0 || y >= static_cast<int>(this->_matrixHeight))
-        return std::nullopt;
-    return std::pair<size_t, size_t>(static_cast<size_t>(x), static_cast<size_t>(y));
 }
 
 extern "C"

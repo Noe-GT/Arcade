@@ -35,6 +35,7 @@ games:
 	$(foreach file, $(GAMES), make -C $(file);)
 
 graphicals:
+	make -C $(GRAPHICAL_DIRS)
 	$(foreach file, $(GRAPHICALS), make -C $(file);)
 
 clean:
@@ -42,6 +43,7 @@ clean:
 	make clean -C $(GLOBAL_DIR)
 	make clean -C $(CORE_DIR)
 	make clean -C $(GAMES_DIRS)
+	make clean -C $(GRAPHICAL_DIRS)
 	$(foreach file, $(GAMES), make clean -C $(file);)
 	$(foreach file, $(GRAPHICALS), make clean -C $(file);)
 

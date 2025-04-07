@@ -10,13 +10,13 @@
 
 #define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
 
-#include "graphicals/IGraphical.hpp"
+#include "graphicals/AGraphical.hpp"
 #include <SFML/Graphics.hpp>
 #include "global/Exceptions.hpp"
 #include "global/Utils.hpp"
 
 namespace arcade {
-    class SFML : public IGraphical {
+    class SFML : public AGraphical {
         public:
             static const std::unordered_map<sf::Keyboard::Key, Event::Type> _eventMap;
 
@@ -28,6 +28,7 @@ namespace arcade {
         private:
             void setChunk(const std::string &filepath, const sf::Vector2f &chunkPos);
             void setExtras(const Text &extras);
+            std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
             sf::RenderWindow _window;
     };
 }

@@ -18,7 +18,8 @@ SRCS	=	SDL2.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
-GLOBAL_OBJS	=	../../global/bin/*.o
+GLOBAL_OBJS	=	../../global/bin/*.o	\
+				../bin/*.o	\
 
 LIB	=	$(LIB_DIR)/arcade_sdl2.so
 
