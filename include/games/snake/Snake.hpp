@@ -9,6 +9,7 @@
 #define SNAKE_HPP_
 
 #include "games/AGame.hpp"
+#include "global/RandGen.hpp"
 
 #include <chrono>
 #include <random>

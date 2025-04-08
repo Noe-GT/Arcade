@@ -23,7 +23,7 @@ class RandGen
         ~RandGen() = default;
 
         template<typename T>
-        T get(const T &a, const T &b)
+        T get(const T &min, const T &max)
         {
             if (!std::is_arithmetic_v<T>)
                 throw TypeException("Template must be an arithmetic type");
