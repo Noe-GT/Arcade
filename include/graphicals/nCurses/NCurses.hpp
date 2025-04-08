@@ -26,6 +26,7 @@ namespace arcade {
             void drawMap(arcade::Data &data);
             void display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs) const;
             void displayTexts(std::vector<arcade::Text> &texts);
+            std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
 
             WINDOW *_window;
             std::pair<size_t, size_t> _startPos;

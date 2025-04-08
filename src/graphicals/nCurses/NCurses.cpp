@@ -155,20 +155,27 @@ void arcade::NCurses::drawLine(int length) const
 void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
 {
     MEVENT mEvent;
+    std::pair<int, int> pos;
 
     if (getmouse(&mEvent) == OK)
         {
+            pos = this->getTilePosFromMouseClick(mEvent.x, mEvent.y);
             if(mEvent.bstate & BUTTON1_CLICKED)
-            {
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK,
-                    (mEvent.x - this->_mapPos.first) / 2, mEvent.y - this->_mapPos.second ));
-            }
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK, pos.first, pos.second));
             else if(mEvent.bstate & BUTTON3_CLICKED)
-            {
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK,
-                    (mEvent.x - this->_mapPos.first) / 2, mEvent.y - this->_mapPos.second ));
-            }
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK, pos.first, pos.second));
         }
+}
+
+std::pair<int, int> arcade::NCurses::getTilePosFromMouseClick(const int mouseX, const int mouseY)
+{
+    int tileX = (mouseX - this->_mapPos.first) / 2;
+    int tileY = mouseY - this->_mapPos.second;
+
+    // check if the output tile coords is in range
+    if (tileX < 0 || tileX >= static_cast<int>(this->_matrixWidth) || tileY < 0 || tileY >= static_cast<int>(this->_matrixHeight))
+        return std::pair<int, int>(-1, -1);
+    return std::pair<int, int>(tileX, tileY);
 }
 
 void arcade::NCurses::catchEvent(std::queue<arcade::Event> &eventQueue)
