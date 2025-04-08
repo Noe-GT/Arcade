@@ -374,14 +374,11 @@ _pos(-1, -1)
 arcade::Snake::Food::Food(Data &data) :
 _pos(-1, -1)
 {
-    while (this->_pos.first == -1 || data.getGameMap()[this->_pos.second][this->_pos.first] != AS::Chunk::EMPTY) {
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_int_distribution<> disx(0, MAPX - 1);
-        std::uniform_int_distribution<> disy(0, MAPY - 1);
+    RandGen rg;
 
-        this->_pos.first = disx(gen);
-        this->_pos.second = disy(gen);
+    while (this->_pos.first == -1 || data.getGameMap()[this->_pos.second][this->_pos.first] != AS::Chunk::EMPTY) {
+        this->_pos.first = rg.get<size_t>(0, MAPX - 1);
+        this->_pos.second = rg.get<size_t>(0, MAPY - 1);
     }
     data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
 }
