@@ -9,6 +9,7 @@
 #define AGAME_HPP_
 
 #include "games/IGame.hpp"
+#include "global/ScoreManager.hpp"
 
 namespace arcade
 {
@@ -19,8 +20,15 @@ namespace arcade
             ~AGame() = default;
             virtual void compute(std::queue<arcade::Event> &eventQueue) = 0;
             Data &getData() final;
+            bool setHighScore(const std::string &gameName, long score);
 
         protected:
+            enum HighScoreState
+            {
+                FALSE,
+                TRUE,
+                UNDEFINED
+            };
             Data _data;
     };
 };

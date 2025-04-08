@@ -60,6 +60,7 @@ void arcade::Minesweeper::setGame()
     this->_elapsedTime = 0;
     this->_status = PLAYING;
     this->_firstMove = true;
+    this->_highScore = UNDEFINED;
     this->initData();
     this->initMap();
 }
@@ -257,10 +258,17 @@ void arcade::Minesweeper::setTexts()
     this->_data.getTexts().push_back(Text("TIME : " + std::to_string(TIME_LIMIT_SECONDS - this->_elapsedTime), 0, 30, 30));
     this->_data.getTexts().push_back(Text("BOMBS : " + std::to_string(this->_bombsLeft), 0, 0, 30));
     this->_data.getTexts().push_back(Text("SCORE : " + std::to_string(this->_score), 0, 60, 30));
-    if (this->_status == WIN)
-        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT - 60, 30));
-    else if (this->_status == LOSE)
-        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 60, 30));
+    if (this->_status == WIN) {
+        this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT - 120, 30));
+        if (this->_highScore == UNDEFINED) {
+            if (this->setHighScore("minesweeper", this->_score))
+                this->_highScore = TRUE;
+            else
+                this->_highScore = FALSE;
+        } else if (this->_highScore == TRUE)
+            this->_data.getTexts().push_back(Text("New high score", 0, WINDOW_HEIGHT - 90, 30));
+    } else if (this->_status == LOSE)
+        this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 120, 30));
     this->_data.getTexts().push_back(Text("Press 'R' to restart", 0, WINDOW_HEIGHT - 30, 30));
 }
 

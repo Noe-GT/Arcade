@@ -86,6 +86,7 @@ namespace arcade
             GameStatus _status;
             bool _firstMove;
             std::vector<std::vector<Tile>> _map;
+            HighScoreState _highScore;
     };
 }
 

@@ -15,3 +15,19 @@ arcade::Data &arcade::AGame::getData()
 {
     return this->_data;
 }
+
+bool arcade::AGame::setHighScore(const std::string &gameName, long score)
+{
+    ScoreManager sm;
+
+    try {
+        if (sm.get(gameName) < score) {
+            sm.set(gameName, score);
+            return true;
+        }
+        return false;
+    } catch(const std::out_of_range &e) {
+        sm.set(gameName, score);
+        return true;
+    }
+}

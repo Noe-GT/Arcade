@@ -16,6 +16,7 @@ BIN_DIR	=	bin
 SRCS	=	Exceptions.cpp	\
 			Data.cpp	\
 			Event.cpp	\
+			ScoreManager.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 

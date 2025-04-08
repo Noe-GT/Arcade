@@ -5,7 +5,7 @@
 ** ScoreManager
 */
 
-#include "core/ScoreManager.hpp"
+#include "global/ScoreManager.hpp"
 
 ScoreManager::ScoreManager()
 {

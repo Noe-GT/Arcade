@@ -16,7 +16,6 @@ BIN_DIR	=	bin
 SRCS	=	Main.cpp	\
 			Core.cpp	\
 			LibLister.cpp	\
-			ScoreManager.cpp	\
 
 OBJS	=	$(SRCS:%.cpp=$(BIN_DIR)/%.o)
 
