@@ -53,47 +53,28 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {KEY_F(10), arcade::Event::Type::F10},
     {KEY_F(11), arcade::Event::Type::F11},
     {KEY_F(12), arcade::Event::Type::F12},
-    {KEY_ENTER, arcade::Event::Type::ENTER}
+    {10, arcade::Event::Type::ENTER},
+    {27, arcade::Event::Type::ESCAPE}
 };
 
 arcade::NCurses::NCurses() :
 _window(initscr()),
-_startx(0),
-_starty(0),
+_startPos(0, 0),
+_mapPos(0, 0),
 _textsN(0)
 {
+    cbreak();
     noecho();
+    curs_set(0);
     nodelay(this->_window, TRUE);
     keypad(this->_window, TRUE);
-    curs_set(0);
+    mousemask(BUTTON1_CLICKED | BUTTON3_CLICKED, NULL);
 }
 
 arcade::NCurses::~NCurses()
 {
     std::cout << "Ncurses destroy" << std::endl;
     endwin();
-}
-
-void arcade::NCurses::drawGame(arcade::Data &data)
-{
-    int line = this->_starty;
-
-    this->_textsN = 0;
-    this->displayTexts(data.getTexts(), line);
-    move(line, this->_startx);
-    drawLine(this->_matrixWidth + 2);
-    line++;
-    for (std::vector vect : data.getGameMap()) {
-        move(line, this->_startx);
-        printw("|");
-        for (int label : vect) {
-            this->display_char(label, data.getMapReferences());
-        }
-        printw("|");
-        line++;
-    }
-    move(line, this->_startx);
-    drawLine(this->_matrixWidth + 2);
 }
 
 void arcade::NCurses::display(arcade::Data &data)
@@ -110,22 +91,47 @@ void arcade::NCurses::display(arcade::Data &data)
     }
     clear();
     getmaxyx(this->_window, termX, termY);
-    if (termX < this->_matrixHeight + 2 || termY < this->_matrixWidth + this->_textsN) {
+    if (data.getGameMap().size() > 0 &&
+        (termX < this->_matrixHeight + 2 || termY < this->_matrixWidth + this->_textsN)) {
         printw("Window too small!");
-    } else
-        this->drawGame(data);
+    } else {
+        this->displayTexts(data.getTexts());
+        if (data.getGameMap().size() != 0)
+            this->drawMap(data);
+    }
     refresh();
 }
 
-void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts, int &line)
+void arcade::NCurses::drawMap(arcade::Data &data)
 {
-    for (Text &text : texts) {
-        printw("%s\n", text.getContent().c_str());
-        move(line, this->_startx);
-        this->_textsN++;
+    int line = this->_startPos.second + this->_textsN;
+
+    move(line, this->_startPos.first);
+    drawLine(data.getGameMap()[0].size() + 2);
+    line++;
+    this->_mapPos.first = this->_startPos.first + 1;
+    this->_mapPos.second = line;
+    for (std::vector vect : data.getGameMap()) {
+        move(line, this->_startPos.first);
+        printw("|");
+        for (int label : vect) {
+            this->display_char(label, data.getMapReferences());
+        }
+        printw("|");
         line++;
     }
+    move(line, this->_startPos.first);
+    drawLine(data.getGameMap()[0].size() + 2);
+}
 
+void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts)
+{
+    this->_textsN = 0;
+    for (Text &text : texts) {
+        printw("%s\n", text.getContent().c_str());
+        move(this->_startPos.second + this->_textsN, this->_startPos.first);
+        this->_textsN++;
+    }
 }
 
 void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs) const
@@ -152,13 +158,15 @@ void arcade::NCurses::manageMouseEvents(std::queue<arcade::Event> &eventQueue)
 
     if (getmouse(&mEvent) == OK)
         {
-            if(mEvent.bstate & BUTTON1_PRESSED)
+            if(mEvent.bstate & BUTTON1_CLICKED)
             {
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_RIGHT_CLICK,
+                    (mEvent.x - this->_mapPos.first) / 2, mEvent.y - this->_mapPos.second ));
             }
-            else if(mEvent.bstate & BUTTON2_PRESSED)
+            else if(mEvent.bstate & BUTTON3_CLICKED)
             {
-                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK));
+                eventQueue.push(arcade::Event(arcade::Event::Type::MOUSE_LEFT_CLICK,
+                    (mEvent.x - this->_mapPos.first) / 2, mEvent.y - this->_mapPos.second ));
             }
         }
 }

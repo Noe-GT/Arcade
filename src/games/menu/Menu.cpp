@@ -13,6 +13,12 @@ arcade::Menu::Menu():
     _gameLibs(),
     _graphicLibs()
 {
+    this->init_mapReferences(this->getData());
+}
+
+void arcade::Menu::init_mapReferences(arcade::Data &data)
+{
+    this->addReference(AM::Chunk::EMPTY, "empty.png", '-', data);
 }
 
 void arcade::Menu::addReference(int label, std::string path, char symbol, Data &data)

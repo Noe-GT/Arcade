@@ -42,26 +42,30 @@ std::queue<arcade::Event> &arcade::Core::getEventQueue()
 
 void arcade::Core::run()
 {
-    std::queue<arcade::Event> events = this->getEventQueue();
+    std::queue<arcade::Event> &events = this->getEventQueue();
+    size_t len = 0;
 
     while (1) {
         this->_graphical->display(this->_game->getData());
         this->_game->compute(events);
         this->handleLibSwitch();
         this->_graphical->catchEvent(events);
-        if (!events.empty() && events.front().getType() == arcade::Event::Type::WINDOW_CLOSED)
-            return;
+
+        len = events.size();
+        for (size_t i = 0; i < len; i++) {
+            if (events.front().getType() == arcade::Event::Type::WINDOW_CLOSED ||
+                events.front().getType() == arcade::Event::Type::ESCAPE)
+                return;
+            this->_eventQueue.push(this->_eventQueue.front());
+            this->_eventQueue.pop();
+        }
+        // this->handleEvents(events);
     }
 }
 
-void arcade::Core::handleEvents()
+void arcade::Core::handleEvents(std::queue<arcade::Event> &events)
 {
-    size_t len = this->_eventQueue.size();
-
-    for (size_t i = 0; i < len; i++) {
-        this->_eventQueue.push(this->_eventQueue.front());
-        this->_eventQueue.pop();
-    }
+    (void)events;
 }
 
 void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
@@ -95,6 +99,7 @@ void arcade::Core::handleLibSwitch()
     if (delPos != std::string::npos) {
         key = temp.substr(0, delPos);
         value = temp.substr(delPos + 1, temp.length());
+
         if (key == "$-swgrc") {
             // std::cout << "switch graphical: " << value << std::endl;
             if (value == "$next") {

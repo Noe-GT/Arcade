@@ -36,7 +36,7 @@ namespace arcade {
             void run();
 
         private:
-            void handleEvents();
+            void handleEvents(std::queue<arcade::Event> &events);
             void handleLibSwitch();
             void libSwitch(arcade::Core::Libtype type, size_t toLoad);
             void menuHandler();
