@@ -45,10 +45,10 @@ void arcade::Snake::init_mapReferences(arcade::Data &data)
     this->addReference(AS::Chunk::HEAD_DOWN, "head_down.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_RIGHT, "head_right.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_LEFT, "head_left.png", 'o', data);
-    this->addReference(AS::Chunk::TAIL_UP, "tail_up.png", '#', data);
-    this->addReference(AS::Chunk::TAIL_DOWN, "tail_down.png", '#', data);
-    this->addReference(AS::Chunk::TAIL_RIGHT, "tail_right.png", '#', data);
-    this->addReference(AS::Chunk::TAIL_LEFT, "tail_left.png", '#', data);
+    this->addReference(AS::Chunk::TAIL_UP, "tail_up.png", '^', data);
+    this->addReference(AS::Chunk::TAIL_DOWN, "tail_down.png", 'v', data);
+    this->addReference(AS::Chunk::TAIL_RIGHT, "tail_right.png", '>', data);
+    this->addReference(AS::Chunk::TAIL_LEFT, "tail_left.png", '<', data);
     this->addReference(AS::Chunk::BODY_HORIZONTAL, "body_horizontal.png", '#', data);
     this->addReference(AS::Chunk::BODY_VERTICAL, "body_vertical.png", '#', data);
     this->addReference(AS::Chunk::BODY_TOPLEFT, "body_topleft.png", '#', data);
@@ -88,8 +88,7 @@ void arcade::Snake::handleTexts()
     } else if (this->_gameState == AS::GameState::START) {
         texts.emplace_back("(press any key to start)", 450, 400, 20);
     } else {
-        texts.emplace_back(std::string("Score :"), 10, 40, 20);
-        texts.emplace_back(std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 90, 40, 20);
+        texts.emplace_back(std::string("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN)), 10, 40, 20);
     }
 }
 

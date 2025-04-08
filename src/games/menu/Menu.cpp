@@ -13,7 +13,6 @@ _selectedGame(0),
 _gameLibs(),
 _graphicLibs()
 {
-    this->getData().getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
     this->init_mapReferences(this->getData());
 }
 
@@ -110,6 +109,14 @@ void arcade::Menu::eventSwitch(Event &event)
         case arcade::Event::Type::ENTER:
             this->runGame();
             break;
+        // case arcade::Event::Type::MOUSE_LEFT_CLICK:
+        //     this->getData().getGameMap()[0][0] = event.getMousePosition().first;
+        //     this->getData().getGameMap()[0][1] = event.getMousePosition().second;
+        //     break;
+        //     case arcade::Event::Type::MOUSE_RIGHT_CLICK:
+        //     this->getData().getGameMap()[0][] = event.getMousePosition().first;
+        //     this->getData().getGameMap()[0][1] = event.getMousePosition().second;
+        //     break;
         default:
             break;
     }

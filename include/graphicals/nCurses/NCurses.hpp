@@ -23,13 +23,13 @@ namespace arcade {
         private:
             void manageMouseEvents(std::queue<Event> &eventQueue);
             void drawLine(int length) const;
-            void drawGame(arcade::Data &data);
+            void drawMap(arcade::Data &data);
             void display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs) const;
-            void displayTexts(std::vector<arcade::Text> &texts, int &line);
+            void displayTexts(std::vector<arcade::Text> &texts);
 
             WINDOW *_window;
-            int _startx;
-            int _starty;
+            std::pair<size_t, size_t> _startPos;
+            std::pair<size_t, size_t> _mapPos;
             int _textsN;
     };
 }
