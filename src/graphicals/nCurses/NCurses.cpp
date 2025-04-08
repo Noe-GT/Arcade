@@ -115,7 +115,7 @@ void arcade::NCurses::drawMap(arcade::Data &data)
         move(line, this->_startPos.first);
         printw("|");
         for (int label : vect) {
-            this->display_char(label, data.getMapReferences());
+            this->displayChar(label, data.getMapReferences());
         }
         printw("|");
         line++;
@@ -134,7 +134,7 @@ void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts)
     }
 }
 
-void arcade::NCurses::display_char(int label, std::map<int, std::pair<std::string, char>> mapRefs) const
+void arcade::NCurses::displayChar(int label, std::map<int, std::pair<std::string, char>> mapRefs) const
 {
     if (mapRefs.find(label) == mapRefs.end()) {
         printw("%d ", label);
