@@ -22,7 +22,7 @@
 #define MAPX 40
 #define MAPY 30
 #define BASE_SNAKE_LEN 4
-#define BASE_SPEED 100 // time in miliseconds between movements (low is fast)
+#define BASE_SPEED 200 // time in miliseconds between movements (low is fast)
 #define ASSETS_PATH "assets/games/snake/"
 
 namespace arcade

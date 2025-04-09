@@ -58,13 +58,13 @@ void arcade::Menu::handleTexts()
     if (!texts.empty() && texts.back().getContent() == "$-libs")
         this->setLibsNames();
     texts.clear();
-    texts.emplace_back(std::string("ARCADE"), 450, 250, 50);
-    texts.emplace_back(std::string("Game:"), 400, 400, 20);
+    texts.emplace_back(std::string("ARCADE"), 480, 250, 50);
+    texts.emplace_back(std::string("Game:"), 325, 400, 20);
     if (!this->_gameLibs.empty())
-        texts.emplace_back(this->_gameLibs[this->_selectedGame], 400, 450, 20);
-    texts.emplace_back(std::string("Graphic lib:"), 700, 400, 20);
+        texts.emplace_back(this->_gameLibs[this->_selectedGame], 325, 450, 20);
+    texts.emplace_back(std::string("Graphic lib:"), 725, 400, 20);
     if (!this->_graphicLibs.empty())
-        texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 700, 450, 20);
+        texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 725, 450, 20);
 }
 
 void arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)

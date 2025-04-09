@@ -67,7 +67,7 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING &&
-        std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= 300) {
+        std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= BASE_SPEED) {
         this->move();
         this->_timeRef = this->_currentTime;
         this->drawSnake();
