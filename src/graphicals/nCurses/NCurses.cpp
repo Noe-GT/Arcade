@@ -129,8 +129,8 @@ void arcade::NCurses::displayTexts(std::vector<arcade::Text> &texts)
 {
     this->_textsN = 0;
     for (Text &text : texts) {
-        printw("%s\n", text.getContent().c_str());
         move(this->_startPos.second + this->_textsN, this->_startPos.first);
+        printw("%s", text.getContent().c_str());
         this->_textsN++;
     }
 }

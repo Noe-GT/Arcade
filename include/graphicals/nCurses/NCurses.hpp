@@ -31,7 +31,7 @@ namespace arcade {
             WINDOW *_window;
             std::pair<size_t, size_t> _startPos;
             std::pair<size_t, size_t> _mapPos;
-            int _textsN;
+            size_t _textsN;
     };
 }
 
