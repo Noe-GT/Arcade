@@ -55,27 +55,24 @@ void arcade::Menu::handleTexts()
 {
     std::vector<arcade::Text> &texts = this->getData().getTexts();
 
-    if (texts.back().getContent() == "$-libs")
+    if (!texts.empty() && texts.back().getContent() == "$-libs")
         this->setLibsNames();
     texts.clear();
-    texts.emplace_back(std::string("ARCADE"), 450, 250, 50);
-    texts.emplace_back(std::string("Game:"), 400, 400, 20);
-    texts.emplace_back(this->_gameLibs[this->_selectedGame], 400, 450, 20);
-    texts.emplace_back(std::string("Graphic lib:"), 700, 400, 20);
-    texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 700, 450, 20);
+    texts.emplace_back(std::string("ARCADE"), 480, 250, 50);
+    texts.emplace_back(std::string("Game:"), 325, 400, 20);
+    if (!this->_gameLibs.empty())
+        texts.emplace_back(this->_gameLibs[this->_selectedGame], 325, 450, 20);
+    texts.emplace_back(std::string("Graphic lib:"), 725, 400, 20);
+    if (!this->_graphicLibs.empty())
+        texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 725, 450, 20);
 }
 
-bool arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)
+void arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->eventLibSwitch(eventQueue.front())) {
-            eventQueue.pop();
-            return true;
-        }
         this->eventSwitch(eventQueue.front());
         eventQueue.pop();
     }
-    return false;
 }
 
 void arcade::Menu::eventSwitch(Event &event)
@@ -112,19 +109,6 @@ void arcade::Menu::eventSwitch(Event &event)
         default:
             break;
     }
-}
-
-bool arcade::Menu::eventLibSwitch(Event &event)
-{
-    if (event.getType() == arcade::Event::Type::L) {
-        this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
-        return true;
-    }
-    if (event.getType() == arcade::Event::Type::M) {
-        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
-        return true;
-    }
-    return false;
 }
 
 void arcade::Menu::runGame()

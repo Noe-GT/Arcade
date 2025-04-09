@@ -26,11 +26,12 @@ namespace arcade {
             void drawMap(arcade::Data &data);
             void displayChar(int label, std::map<int, std::pair<std::string, char>> mapRefs) const;
             void displayTexts(std::vector<arcade::Text> &texts);
+            std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
 
             WINDOW *_window;
             std::pair<size_t, size_t> _startPos;
             std::pair<size_t, size_t> _mapPos;
-            int _textsN;
+            size_t _textsN;
     };
 }
 

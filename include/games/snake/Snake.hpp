@@ -9,6 +9,7 @@
 #define SNAKE_HPP_
 
 #include "games/AGame.hpp"
+#include "global/RandGen.hpp"
 
 #include <chrono>
 #include <random>
@@ -21,7 +22,7 @@
 #define MAPX 40
 #define MAPY 30
 #define BASE_SNAKE_LEN 4
-#define BASE_SPEED 100 // time in miliseconds between movements (low is fast)
+#define BASE_SPEED 200 // time in miliseconds between movements (low is fast)
 #define ASSETS_PATH "assets/games/snake/"
 
 namespace arcade
@@ -96,9 +97,8 @@ namespace arcade
             void handleTexts();
             bool colision(std::pair<int, int> pos);
             void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
-            bool handleEvents(std::queue<arcade::Event> &eventQueue);
+            void handleEvents(std::queue<arcade::Event> &eventQueue);
             void eventMoveSwitch(Event &event);
-            bool eventLibSwitch(Event &event);
             void setMapTile(std::pair<int, int> pos, AS::Chunk label);
             void drawSnake();
             void drawSnakeHead(int i);

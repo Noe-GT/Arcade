@@ -65,11 +65,10 @@ void arcade::Snake::addReference(int label, std::string path, char symbol, Data 
 
 void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
 {
-    if (this->handleEvents(eventQueue))
-        return;
+    this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING &&
-        std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= 300) {
+        std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= BASE_SPEED) {
         this->move();
         this->_timeRef = this->_currentTime;
         this->drawSnake();
@@ -177,26 +176,9 @@ void arcade::Snake::eventMoveSwitch(Event &event)
     }
 }
 
-bool arcade::Snake::eventLibSwitch(Event &event)
-{
-    if (event.getType() == arcade::Event::Type::L) {
-        this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
-        return true;
-    }
-    if (event.getType() == arcade::Event::Type::M) {
-        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
-        return true;
-    }
-    return false;
-}
-
-bool arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
+void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->eventLibSwitch(eventQueue.front())) {
-            eventQueue.pop();
-            return true;
-        }
         if (this->_gameState == AS::GameState::START) {
             if (eventQueue.front().getType() != arcade::Event::Type::ESCAPE)
                 this->_gameState = AS::GameState::RUNNING;
@@ -207,7 +189,6 @@ bool arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
             this->eventMoveSwitch(eventQueue.front());
         eventQueue.pop();
     }
-    return false;
 }
 
 void arcade::Snake::drawSnakeHead(int i)
@@ -382,14 +363,11 @@ _pos(-1, -1)
 arcade::Snake::Food::Food(Data &data) :
 _pos(-1, -1)
 {
-    while (this->_pos.first == -1 || data.getGameMap()[this->_pos.second][this->_pos.first] != AS::Chunk::EMPTY) {
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_int_distribution<> disx(0, MAPX - 1);
-        std::uniform_int_distribution<> disy(0, MAPY - 1);
+    RandGen rg;
 
-        this->_pos.first = disx(gen);
-        this->_pos.second = disy(gen);
+    while (this->_pos.first == -1 || data.getGameMap()[this->_pos.second][this->_pos.first] != AS::Chunk::EMPTY) {
+        this->_pos.first = rg.get<size_t>(0, MAPX - 1);
+        this->_pos.second = rg.get<size_t>(0, MAPY - 1);
     }
     data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
 }
