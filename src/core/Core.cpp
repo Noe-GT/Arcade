@@ -65,6 +65,8 @@ bool arcade::Core::handleEvents()
         } else if (this->_eventQueue.front().getType() == arcade::Event::Type::M &&
             this->_loadedGame != this->_menuLib) {
             this->libSwitch(LGAME, libGetNext(LGAME));
+        } else if (this->_eventQueue.front().getType() == arcade::Event::Type::TAB) {
+            this->libSwitch(LGAME, this->_menuLib);
         } else
             this->_eventQueue.push(this->_eventQueue.front());
         this->_eventQueue.pop();
@@ -86,6 +88,8 @@ void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
         this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[toLoad]);
         this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
         this->_loadedGame = toLoad;
+        if (this->_loadedGame == this->_menuLib)
+            this->menuHandler();
     }
 }
 
@@ -107,12 +111,9 @@ void arcade::Core::handleLibSwitch()
 
         if (key == "$-swgrc") {
             // std::cout << "switch graphical: " << value << std::endl;
-            if (value == "$next") {
-                if (this->_loadedGraphical + 1 >= this->_libLister.getGraphicalLibs().size())
-                    libToLoad = 0;
-                else
-                    libToLoad = this->_loadedGraphical + 1;
-            } else
+            if (value == "$next")
+                libToLoad = this->libGetNext(LGAME);
+            else
                 libToLoad = this->_libLister.getIndexGraphical(value);
             this->libSwitch(LGRAPH, libToLoad);
             if (!this->_game->getData().getTexts().empty())
@@ -121,12 +122,9 @@ void arcade::Core::handleLibSwitch()
 
         } else if (key == "$-swgme") {
             // std::cout << "switch game: " << value << std::endl;
-            if (value == "$next") {
-                if (this->_loadedGame + 1 >= this->_libLister.getGameLibs().size())
-                    libToLoad = 0;
-                else
-                    libToLoad = this->_loadedGame + 1;
-            } else
+            if (value == "$next")
+                libToLoad = this->libGetNext(LGAME);
+            else
                 libToLoad = this->_libLister.getIndexGame(value);
             this->libSwitch(LGAME, libToLoad);
             if (!this->_game->getData().getTexts().empty())
