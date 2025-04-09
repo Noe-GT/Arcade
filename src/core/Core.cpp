@@ -130,7 +130,7 @@ void arcade::Core::handleCommands()
             if (command == "$-swgrc")
                 this->handleLibSwitch(LGRAPH, value);
             else if (command == "$-swgme")
-            this->handleLibSwitch(LGAME, value);
+                this->handleLibSwitch(LGAME, value);
             else if (command == "$-gusrn")
                 if (value != "")
                     this->_userName = value;
