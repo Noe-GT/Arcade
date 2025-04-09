@@ -4,7 +4,149 @@
 
 ## Architecture:
 
-![architecture UML](assets/architecture.png)
+```mermaid
+classDiagram
+    IGame : +virtual void compute(queue<Event> &eventQueue)
+    IGame : +virtual Data &getData()
+    Core : 
+    IGraphical : virtual void display(Data &data)
+    IGraphical : virtual void catchEvent(queue<Event> &eventQueue)
+    IGame <|-- AGame
+    AGame <|-- Snake
+    AGame <|-- Minesweeper
+    AGame <|-- Menu
+    Core <|-- Core_hpp
+    Core <|-- DLLoader
+    Core <|-- LibLister
+    class LibLister {
+        +void display() const
+        +vector<string> &getGameLibs()
+        +vector<string> &getGraphicalLibs()
+        +string getLibDirectory() const
+        +bool isGameLib(const string &path) const
+        +bool isGraphicalLib(const string &path) const
+        +int getIndexGame(const string &path) const
+        +int getIndexGraphical(const string &path) const
+        +const string _libDirectory
+        +vector<string> _gameLibs
+        +vector<string> _graphicalLibs
+    }
+    class DLLoader {
+        +T *getInstance(const std::string &instanceName) const
+        +void *_lib
+     }
+    class Core_hpp {
+        +enum Libtype
+        +unique_ptr<IGame> &getGame()
+        +unique_ptr<IGraphical> &getGraphical()
+        +queue<Event> &getEventQueue()
+        +void run()
+        +bool handleEvents()
+        +void handleLibSwitch()
+        +void libSwitch(Libtype type, size_t toLoad)
+        +size_t libGetNext(Libtype type)
+        +void menuHandler()
+        +arcade::LibLister _libLister
+        +size_t _menuLib
+        +unique_ptr<DLLoader> _graphLoader
+        +unique_ptr<DLLoader> _gameLoader
+        +unique_ptr<IGraphical> _graphical
+        +unique_ptr<IGame> _game
+        +queue<Event> _eventQueue
+        +size_t _loadedGame
+        +size_t _loadedGraphical
+    }
+    class AGame{
+      +enum HighScoreState
+      +HighScoreState _highScore
+      +Data _data
+      +virtual void compute(queue<Event> &eventQueue)
+      +Data getData() final
+      +bool setHighScore(const std::string &gameName, long score)
+    }
+    class Snake {
+        +enum GameState
+        +enum Direction
+        +enum Chunk
+        +SnakeTile
+        +Food
+        +void compute(queue<Event> &eventQueue)
+        +void reset()
+        +void init_mapReferences(Data &data)
+        +void addReference(int label, string path, char symbol, Data &data)
+        +void move()
+        +void handleTexts()
+        +bool colision(pair<int, int> pos)
+        +void directionSwitch(pair<int, int> &pos, Direction direct)
+        +void handleEvents(queue<arcade::Event> &eventQueue)
+        +void eventMoveSwitch(Event &event)
+        +void setMapTile(pair<int, int> pos, Chunk label)
+        +void drawSnake()
+        +void drawSnakeHead(int i)
+        +void drawSnakeTail(int i)
+        +void drawSnakeBody(int i)
+        +void eat()
+        +int getMapTile(pair<int, int> pos)
+        +pair<int, int> elongateSnakeX(Direction direct, pair<int, int> pos)
+        +pair<int, int> elongateSnakeY(Direction direct, pair<int, int> pos)
+        +GameState _gameState
+        +time_point _startTime
+        +time_point _timeRef
+        +time_point _currentTime
+        +int _snakeLen
+        +Direction _direction
+        +deque<SnakeTile> _snakeTiles
+        +Food _food
+    }
+    class Minesweeper { 
+        +Tile
+        +enum GameStatus
+        +void compute(queue<Event> &eventQueue) final
+        +void setGame()
+        +Tile &getTile(size_t x, size_t y)
+        +void mapDisplay()
+        +void initData()
+        +void initMap()
+        +void refreshMapData(size_t x, size_t y)
+        +void mine(pair<int, int> mousePos)
+        +void flag(pair<int, int> mousePos)
+        +bool areCoordsInRange(size_t x, size_t y)
+        +void iterAround(size_t x, size_t y, void (*callback)(size_t, size_t))
+        +void firstMoveManager(size_t x, size_t y)
+        +bool isGameWon()
+        +void revealMines()
+        +void inputManager(Event &evt)
+        +void setTexts()
+        +void incrTile(size_t x, size_t y)
+        +void revealTile(size_t x, size_t y)
+        +void revealTileIfZero(size_t x, size_t y)
+        +const size_t _matrixWidth
+        +const size_t _matrixHeight
+        +const size_t _nbBombs
+        +size_t _bombsLeft
+        +size_t _score
+        +time_point _timer
+        +int64_t _elapsedTime
+        +GameStatus _status
+        +bool _firstMove
+        +:vector<vector<Tile>> _map
+    }
+    class Menu {
+        +enum Chunk
+        +void compute(queue<arcade::Event> &eventQueue) final
+        +void handleTexts()
+        +void handleEvents(queue<Event> &eventQueue)
+        +void init_mapReferences(Data &data)
+        +void addReference(int label, string path, char symbol, Data &data)
+        +void setLibsNames()
+        +void eventSwitch(Event &event)
+        +void runGame()
+        +size_t _selectedGraphic
+        +size_t _selectedGame
+        +vector<string> _gameLibs
+        +vector<string> _graphicLibs
+    }
+```
 
 ## Add a new game or a graphic library
 
