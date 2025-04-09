@@ -7,7 +7,8 @@
 
 #include "games/AGame.hpp"
 
-arcade::AGame::AGame()
+arcade::AGame::AGame():
+    _highScore(UNDEFINED)
 {
 }
 

@@ -23,6 +23,7 @@ void arcade::Snake::reset()
     this->_currentTime = this->_startTime;
     this->_snakeLen = BASE_SNAKE_LEN;
     this->_direction = DRIGHT;
+    this->_highScore = UNDEFINED;
     data.getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
     data.getTexts().clear();
     data.getTexts().emplace_back(std::string("SNAKE"), 2, 2, 1);
@@ -83,6 +84,13 @@ void arcade::Snake::handleTexts()
     texts.clear();
     texts.emplace_back(std::string("SNAKE"), 10, 10, 20);
     if (this->_gameState == AS::GameState::OVER) {
+        if (this->_highScore == UNDEFINED) {
+            if (this->setHighScore("snake", this->_snakeLen - BASE_SNAKE_LEN))
+                this->_highScore = TRUE;
+            else
+                this->_highScore = FALSE;
+        } else if (this->_highScore == TRUE)
+            this->_data.getTexts().push_back(Text("New high score", 10, 30, 30));
         texts.emplace_back("GAME OVER!", 450, 350, 40);
         texts.emplace_back("(press any key to restart)", 450, 400, 20);
     } else if (this->_gameState == AS::GameState::START) {

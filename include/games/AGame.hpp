@@ -29,6 +29,7 @@ namespace arcade
                 TRUE,
                 UNDEFINED
             };
+            HighScoreState _highScore;
             Data _data;
     };
 };
