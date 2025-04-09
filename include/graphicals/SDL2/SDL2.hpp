@@ -31,8 +31,8 @@ namespace arcade {
             void setChunk(const std::string &filepath, const SDL_Rect &pos);
             void setExtras(const Text &extras);
             std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
-            std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> _window;
-            std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> _renderer;
+            SDL_Window *_window;
+            SDL_Renderer *_renderer;
             SDL_Event _event;
             bool _isRunning;
     };
