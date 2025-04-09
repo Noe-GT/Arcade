@@ -44,24 +44,29 @@ const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventM
     {SDLK_SPACE, Event::Type::SPACE}
 };
 
-arcade::SDL2::SDL2() {
-    if (SDL_Init(SDL_INIT_VIDEO) < 0)
+arcade::SDL2::SDL2()
+{
+    if (SDL_Init(SDL_INIT_EVERYTHING) < 0)
         throw LibraryLoadingException("Failed to init SDL2");
     if (TTF_Init() < 0)
         throw LibraryLoadingException("Failed to init SDL_TTF");
     if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
         throw LibraryLoadingException("Failed to init SDL_Image");
-    this->_window = std::shared_ptr<SDL_Window>(
-    SDL_CreateWindow("SDL2", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-    1200, 900, SDL_WINDOW_SHOWN), SDL_DestroyWindow);
+    this->_window = SDL_CreateWindow("SDL2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
-    this->_renderer = std::shared_ptr<SDL_Renderer>(
-    SDL_CreateRenderer(this->_window.get(), -1, 0),
-    SDL_DestroyRenderer);
+    this->_renderer = SDL_CreateRenderer(this->_window, -1, SDL_RENDERER_ACCELERATED);
     if (!this->_renderer)
         throw LibraryLoadingException("Failed to create renderer SDL2");
     this->_isRunning = true;
+}
+
+arcade::SDL2::~SDL2() {
+    SDL_DestroyRenderer(this->_renderer);
+    SDL_DestroyWindow(this->_window);
+    IMG_Quit();
+    TTF_Quit();
+    SDL_Quit();
 }
 
 void arcade::SDL2::display(arcade::Data &data)
@@ -80,8 +85,8 @@ void arcade::SDL2::display(arcade::Data &data)
         0
     };
     std::string filepath;
-    SDL_SetRenderDrawColor(this->_renderer.get(), 0, 0, 0, 255);
-    SDL_RenderClear(this->_renderer.get());
+    SDL_SetRenderDrawColor(this->_renderer, 0, 0, 0, 255);
+    SDL_RenderClear(this->_renderer);
     for (size_t i = 0; i < this->_matrixHeight; i++) {
         for (size_t j = 0; j < this->_matrixWidth; j++) {
             filepath = data.getReference(data.getGameMap()[i][j]).first;
@@ -93,7 +98,7 @@ void arcade::SDL2::display(arcade::Data &data)
     }
     for (size_t i = 0; i < data.getTexts().size(); i++)
         this->setExtras(data.getTexts()[i]);
-    SDL_RenderPresent(this->_renderer.get());
+    SDL_RenderPresent(this->_renderer);
 }
 
 std::pair<int, int> arcade::SDL2::getTilePosFromMouseClick(const int mouseX, const int mouseY)
@@ -124,7 +129,7 @@ void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
     SDL_Surface *surface = IMG_Load(filepath.c_str());
     if (!surface)
         throw LoadingException("Can't load file '" + filepath + "'");
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer, surface);
     if (!texture) {
         SDL_FreeSurface(surface);
         throw LoadingException("Can't create texture from '" + filepath + "'");
@@ -135,7 +140,7 @@ void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
         CHUNK_SIZE,
         CHUNK_SIZE
         };
-    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    SDL_RenderCopy(this->_renderer, texture, NULL, &destRect);
     SDL_FreeSurface(surface);
     SDL_DestroyTexture(texture);
 }
@@ -151,10 +156,10 @@ void arcade::SDL2::setExtras(const Text &extras)
         TTF_CloseFont(font);
         return;
     }
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer, surface);
     if (!texture) {
-        SDL_FreeSurface(surface);
         TTF_CloseFont(font);
+        SDL_FreeSurface(surface);
         throw LoadingException("Can't create texture from text");
     }
     SDL_Rect destRect = {
@@ -163,7 +168,7 @@ void arcade::SDL2::setExtras(const Text &extras)
         surface->w,
         surface->h
     };
-    SDL_RenderCopy(this->_renderer.get(), texture, NULL, &destRect);
+    SDL_RenderCopy(this->_renderer, texture, NULL, &destRect);
     TTF_CloseFont(font);
     SDL_FreeSurface(surface);
     SDL_DestroyTexture(texture);
@@ -189,14 +194,6 @@ void arcade::SDL2::catchEvent(std::queue<arcade::Event> &eventQueue) {
                 eventQueue.push(Event(Event::Type::MOUSE_RIGHT_CLICK, chunkPos.first, chunkPos.second));
         }
     }
-}
-
-arcade::SDL2::~SDL2() {
-    if (this->_window)
-        SDL_DestroyWindow(this->_window.get());
-    SDL_Quit();
-    TTF_Quit();
-    IMG_Quit();
 }
 
 extern "C"
