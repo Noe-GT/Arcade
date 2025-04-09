@@ -8,8 +8,6 @@
 #ifndef SDL2_HPP_
     #define SDL2_HPP_
 
-    #define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
-
     #include "graphicals/AGraphical.hpp"
     #include "global/Exceptions.hpp"
     #include "global/Utils.hpp"
@@ -33,9 +31,8 @@ namespace arcade {
             void setChunk(const std::string &filepath, const SDL_Rect &pos);
             void setExtras(const Text &extras);
             std::pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY);
-            std::shared_ptr <SDL_Surface> _surface;
-            std::shared_ptr <SDL_Window> _window;
-            std::shared_ptr<SDL_Renderer> _renderer;
+            std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> _window;
+            std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> _renderer;
             SDL_Event _event;
             bool _isRunning;
     };

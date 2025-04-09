@@ -8,8 +8,6 @@
 #ifndef SFML_HPP_
 #define SFML_HPP_
 
-#define FONT_PATH "assets/fonts/feelin_teachy/Feelin_Teachy_TTF.ttf"
-
 #include "graphicals/AGraphical.hpp"
 #include <SFML/Graphics.hpp>
 #include "global/Exceptions.hpp"
