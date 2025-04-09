@@ -65,17 +65,12 @@ void arcade::Menu::handleTexts()
     texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 700, 450, 20);
 }
 
-bool arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)
+void arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->eventLibSwitch(eventQueue.front())) {
-            eventQueue.pop();
-            return true;
-        }
         this->eventSwitch(eventQueue.front());
         eventQueue.pop();
     }
-    return false;
 }
 
 void arcade::Menu::eventSwitch(Event &event)
@@ -112,19 +107,6 @@ void arcade::Menu::eventSwitch(Event &event)
         default:
             break;
     }
-}
-
-bool arcade::Menu::eventLibSwitch(Event &event)
-{
-    if (event.getType() == arcade::Event::Type::L) {
-        this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
-        return true;
-    }
-    if (event.getType() == arcade::Event::Type::M) {
-        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
-        return true;
-    }
-    return false;
 }
 
 void arcade::Menu::runGame()

@@ -97,9 +97,8 @@ namespace arcade
             void handleTexts();
             bool colision(std::pair<int, int> pos);
             void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
-            bool handleEvents(std::queue<arcade::Event> &eventQueue);
+            void handleEvents(std::queue<arcade::Event> &eventQueue);
             void eventMoveSwitch(Event &event);
-            bool eventLibSwitch(Event &event);
             void setMapTile(std::pair<int, int> pos, AS::Chunk label);
             void drawSnake();
             void drawSnakeHead(int i);

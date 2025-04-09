@@ -18,6 +18,8 @@
 #include "games/menu/Menu.hpp"
 
 #define MENU_LIB "arcade_menu.so"
+#define LGRAPH arcade::Core::Libtype::GRAPHIC
+#define LGAME arcade::Core::Libtype::GAME
 
 namespace arcade {
     class Core
@@ -36,12 +38,14 @@ namespace arcade {
             void run();
 
         private:
-            void handleEvents(std::queue<arcade::Event> &events);
+            bool handleEvents();
             void handleLibSwitch();
             void libSwitch(arcade::Core::Libtype type, size_t toLoad);
+            size_t libGetNext(arcade::Core::Libtype type);
             void menuHandler();
 
             arcade::LibLister _libLister;
+            size_t _menuLib;
             std::unique_ptr<DLLoader> _graphLoader;
             std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;

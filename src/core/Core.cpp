@@ -8,7 +8,8 @@
 #include "core/Core.hpp"
 
 arcade::Core::Core(const std::string &graphicalLib):
-    _libLister()
+    _libLister(),
+    _menuLib(this->_libLister.getIndexGame(MENU_LIB))
 {
     if (!this->_libLister.isGraphicalLib(graphicalLib))
         throw LibraryLoadingException("Invalid graphical library: " + graphicalLib);
@@ -20,7 +21,7 @@ arcade::Core::Core(const std::string &graphicalLib):
     this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + MENU_LIB);
     this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
 
-    this->_loadedGame = this->_libLister.getIndexGame(MENU_LIB);
+    this->_loadedGame = this->_menuLib;
     this->_loadedGraphical = this->_libLister.getIndexGraphical(graphicalLib);
     this->menuHandler();
 }
@@ -42,41 +43,44 @@ std::queue<arcade::Event> &arcade::Core::getEventQueue()
 
 void arcade::Core::run()
 {
-    std::queue<arcade::Event> &events = this->getEventQueue();
-    size_t len = 0;
-
     while (1) {
         this->_graphical->display(this->_game->getData());
-        this->_game->compute(events);
+        this->_game->compute(this->_eventQueue);
         this->handleLibSwitch();
-        this->_graphical->catchEvent(events);
-
-        len = events.size();
-        for (size_t i = 0; i < len; i++) {
-            if (events.front().getType() == arcade::Event::Type::WINDOW_CLOSED ||
-                events.front().getType() == arcade::Event::Type::ESCAPE)
-                return;
-            this->_eventQueue.push(this->_eventQueue.front());
-            this->_eventQueue.pop();
-        }
-        // this->handleEvents(events);
+        this->_graphical->catchEvent(this->_eventQueue);
+        if (!this->handleEvents())
+            return;
     }
 }
 
-void arcade::Core::handleEvents(std::queue<arcade::Event> &events)
+bool arcade::Core::handleEvents()
 {
-    (void)events;
+    size_t qSize = this->_eventQueue.size();
+    for (size_t i = 0; i < qSize ; i++) {
+        if (this->_eventQueue.front().getType() == arcade::Event::Type::WINDOW_CLOSED ||
+            this->_eventQueue.front().getType() == arcade::Event::Type::ESCAPE)
+            return false;
+        if (this->_eventQueue.front().getType() == arcade::Event::Type::L) {
+            this->libSwitch(LGRAPH, libGetNext(LGRAPH));
+        } else if (this->_eventQueue.front().getType() == arcade::Event::Type::M &&
+            this->_loadedGame != this->_menuLib) {
+            this->libSwitch(LGAME, libGetNext(LGAME));
+        } else
+            this->_eventQueue.push(this->_eventQueue.front());
+        this->_eventQueue.pop();
+    }
+    return true;
 }
 
 void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
 {
-    if (type == arcade::Core::Libtype::GRAPHIC && this->_loadedGraphical != toLoad) {
+    if (type == LGRAPH && this->_loadedGraphical != toLoad) {
         // std::cout << "loading: " <<  this->_libLister.getGraphicalLibs()[toLoad] << std::endl;
         this->_graphical.reset();
         this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[toLoad]);
         this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
         this->_loadedGraphical = toLoad;
-    } else if (type == arcade::Core::Libtype::GAME && this->_loadedGame != toLoad) {
+    } else if (type == LGAME && this->_loadedGame != toLoad) {
         // std::cout << "loading: " <<  this->_libLister.getGameLibs()[toLoad] << std::endl;
         this->_game.reset();
         this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[toLoad]);
@@ -93,8 +97,9 @@ void arcade::Core::handleLibSwitch()
     std::string value;
     size_t libToLoad;
 
-    if (!this->_game->getData().getTexts().empty())
-        temp = this->_game->getData().getTexts().back().getContent();
+    if (this->_game->getData().getTexts().empty())
+        return;
+    temp = this->_game->getData().getTexts().back().getContent();
     delPos = temp.find(":");
     if (delPos != std::string::npos) {
         key = temp.substr(0, delPos);
@@ -109,7 +114,7 @@ void arcade::Core::handleLibSwitch()
                     libToLoad = this->_loadedGraphical + 1;
             } else
                 libToLoad = this->_libLister.getIndexGraphical(value);
-            this->libSwitch(arcade::Core::Libtype::GRAPHIC, libToLoad);
+            this->libSwitch(LGRAPH, libToLoad);
             if (!this->_game->getData().getTexts().empty())
                 this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
@@ -123,12 +128,34 @@ void arcade::Core::handleLibSwitch()
                     libToLoad = this->_loadedGame + 1;
             } else
                 libToLoad = this->_libLister.getIndexGame(value);
-            this->libSwitch(arcade::Core::Libtype::GAME, libToLoad);
+            this->libSwitch(LGAME, libToLoad);
             if (!this->_game->getData().getTexts().empty())
                 this->_game->getData().getTexts().pop_back();
             this->handleLibSwitch();
         }
     }
+}
+
+size_t arcade::Core::libGetNext(arcade::Core::Libtype type)
+{
+    size_t nextLib = 0;
+
+    if (type == LGRAPH) {
+        if (this->_loadedGraphical + 1 >= this->_libLister.getGraphicalLibs().size())
+            nextLib = 0;
+        else
+            nextLib = this->_loadedGraphical + 1;
+    } else if (type == LGAME) {
+        if (this->_loadedGame + 1 >= this->_libLister.getGameLibs().size())
+            nextLib = 0;
+        else
+            nextLib = this->_loadedGame + 1;
+        if (nextLib == static_cast<size_t>(this->_menuLib)) {
+            this->_loadedGame = nextLib;
+            return this->libGetNext(LGAME);
+        }
+    }
+    return nextLib;
 }
 
 void arcade::Core::menuHandler()

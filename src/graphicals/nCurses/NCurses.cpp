@@ -54,7 +54,8 @@ const std::unordered_map<int, arcade::Event::Type> arcade::NCurses::eventMap = {
     {KEY_F(11), arcade::Event::Type::F11},
     {KEY_F(12), arcade::Event::Type::F12},
     {10, arcade::Event::Type::ENTER},
-    {27, arcade::Event::Type::ESCAPE}
+    {27, arcade::Event::Type::ESCAPE},
+    {'\t', arcade::Event::Type::TAB}
 };
 
 arcade::NCurses::NCurses() :

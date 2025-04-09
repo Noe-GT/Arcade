@@ -64,8 +64,7 @@ void arcade::Snake::addReference(int label, std::string path, char symbol, Data 
 
 void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
 {
-    if (this->handleEvents(eventQueue))
-        return;
+    this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING &&
         std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= 300) {
@@ -169,26 +168,9 @@ void arcade::Snake::eventMoveSwitch(Event &event)
     }
 }
 
-bool arcade::Snake::eventLibSwitch(Event &event)
-{
-    if (event.getType() == arcade::Event::Type::L) {
-        this->getData().getTexts().emplace_back("$-swgrc:$next", 0, 0, 0);
-        return true;
-    }
-    if (event.getType() == arcade::Event::Type::M) {
-        this->getData().getTexts().emplace_back("$-swgme:$next", 0, 0, 0);
-        return true;
-    }
-    return false;
-}
-
-bool arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
+void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
 {
     while (!eventQueue.empty()) {
-        if (this->eventLibSwitch(eventQueue.front())) {
-            eventQueue.pop();
-            return true;
-        }
         if (this->_gameState == AS::GameState::START) {
             if (eventQueue.front().getType() != arcade::Event::Type::ESCAPE)
                 this->_gameState = AS::GameState::RUNNING;
@@ -199,7 +181,6 @@ bool arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
             this->eventMoveSwitch(eventQueue.front());
         eventQueue.pop();
     }
-    return false;
 }
 
 void arcade::Snake::drawSnakeHead(int i)
