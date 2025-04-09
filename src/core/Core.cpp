@@ -9,7 +9,8 @@
 
 arcade::Core::Core(const std::string &graphicalLib):
     _libLister(),
-    _menuLib(this->_libLister.getIndexGame(MENU_LIB))
+    _menuLib(this->_libLister.getIndexGame(MENU_LIB)),
+    _userName("user")
 {
     if (!this->_libLister.isGraphicalLib(graphicalLib))
         throw LibraryLoadingException("Invalid graphical library: " + graphicalLib);
@@ -46,7 +47,7 @@ void arcade::Core::run()
     while (1) {
         this->_graphical->display(this->_game->getData());
         this->_game->compute(this->_eventQueue);
-        this->handleLibSwitch();
+        this->handleCommands();
         this->_graphical->catchEvent(this->_eventQueue);
         if (!this->handleEvents())
             return;
@@ -60,9 +61,9 @@ bool arcade::Core::handleEvents()
         if (this->_eventQueue.front().getType() == arcade::Event::Type::WINDOW_CLOSED ||
             this->_eventQueue.front().getType() == arcade::Event::Type::ESCAPE)
             return false;
-        if (this->_eventQueue.front().getType() == arcade::Event::Type::L) {
+        if (this->_eventQueue.front().getType() == arcade::Event::Type::F1) {
             this->libSwitch(LGRAPH, libGetNext(LGRAPH));
-        } else if (this->_eventQueue.front().getType() == arcade::Event::Type::M &&
+        } else if (this->_eventQueue.front().getType() == arcade::Event::Type::F2 &&
             this->_loadedGame != this->_menuLib) {
             this->libSwitch(LGAME, libGetNext(LGAME));
         } else if (this->_eventQueue.front().getType() == arcade::Event::Type::TAB) {
@@ -77,13 +78,11 @@ bool arcade::Core::handleEvents()
 void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
 {
     if (type == LGRAPH && this->_loadedGraphical != toLoad) {
-        // std::cout << "loading: " <<  this->_libLister.getGraphicalLibs()[toLoad] << std::endl;
         this->_graphical.reset();
         this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[toLoad]);
         this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
         this->_loadedGraphical = toLoad;
     } else if (type == LGAME && this->_loadedGame != toLoad) {
-        // std::cout << "loading: " <<  this->_libLister.getGameLibs()[toLoad] << std::endl;
         this->_game.reset();
         this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[toLoad]);
         this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
@@ -93,44 +92,53 @@ void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
     }
 }
 
-void arcade::Core::handleLibSwitch()
+void arcade::Core::handleLibSwitch(arcade::Core::Libtype libType, std::string &value)
+{
+    size_t libToLoad;
+
+    if (libType == LGRAPH) {
+        if (value == "$next")
+            libToLoad = this->libGetNext(LGAME);
+        else
+            libToLoad = this->_libLister.getIndexGraphical(value);
+        this->libSwitch(LGRAPH, libToLoad);
+    } else if (libType == LGAME) {
+        if (value == "$next")
+            libToLoad = this->libGetNext(LGAME);
+        else
+            libToLoad = this->_libLister.getIndexGame(value);
+        this->libSwitch(LGAME, libToLoad);
+    }
+}
+
+void arcade::Core::handleCommands()
 {
     std::string temp;
     size_t delPos;
-    std::string key;
+    std::string command;
     std::string value;
-    size_t libToLoad;
 
     if (this->_game->getData().getTexts().empty())
         return;
     temp = this->_game->getData().getTexts().back().getContent();
-    delPos = temp.find(":");
-    if (delPos != std::string::npos) {
-        key = temp.substr(0, delPos);
-        value = temp.substr(delPos + 1, temp.length());
-
-        if (key == "$-swgrc") {
-            // std::cout << "switch graphical: " << value << std::endl;
-            if (value == "$next")
-                libToLoad = this->libGetNext(LGAME);
-            else
-                libToLoad = this->_libLister.getIndexGraphical(value);
-            this->libSwitch(LGRAPH, libToLoad);
-            if (!this->_game->getData().getTexts().empty())
-                this->_game->getData().getTexts().pop_back();
-            this->handleLibSwitch();
-
-        } else if (key == "$-swgme") {
-            // std::cout << "switch game: " << value << std::endl;
-            if (value == "$next")
-                libToLoad = this->libGetNext(LGAME);
-            else
-                libToLoad = this->_libLister.getIndexGame(value);
-            this->libSwitch(LGAME, libToLoad);
-            if (!this->_game->getData().getTexts().empty())
-                this->_game->getData().getTexts().pop_back();
-            this->handleLibSwitch();
+    while (temp.size() > 2 && temp[0] == '$' && temp[1] == '-')
+    {
+        delPos = temp.find(":");
+        if (delPos != std::string::npos) {
+            command = temp.substr(0, delPos);
+            value = temp.substr(delPos + 1, temp.length());
+            if (command == "$-swgrc")
+                this->handleLibSwitch(LGRAPH, value);
+            else if (command == "$-swgme")
+            this->handleLibSwitch(LGAME, value);
+            else if (command == "$-gusrn")
+                if (value != "")
+                    this->_userName = value;
         }
+        this->_game->getData().getTexts().pop_back();
+        if (this->_game->getData().getTexts().empty())
+            return;
+        temp = this->_game->getData().getTexts().back().getContent();
     }
 }
 

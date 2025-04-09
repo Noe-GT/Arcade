@@ -39,13 +39,15 @@ namespace arcade {
 
         private:
             bool handleEvents();
-            void handleLibSwitch();
+            void handleCommands();
+            void handleLibSwitch(arcade::Core::Libtype lib, std::string &value);
             void libSwitch(arcade::Core::Libtype type, size_t toLoad);
             size_t libGetNext(arcade::Core::Libtype type);
             void menuHandler();
 
             arcade::LibLister _libLister;
             size_t _menuLib;
+            std::string _userName;
             std::unique_ptr<DLLoader> _graphLoader;
             std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;

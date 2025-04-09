@@ -30,6 +30,8 @@ namespace arcade
             ~Menu() = default;
             void compute(std::queue<arcade::Event> &eventQueue) final;
 
+            static const std::unordered_map<arcade::Event::Type, char> _eventCharMap;
+
         private:
             void handleTexts();
             void handleEvents(std::queue<arcade::Event> &eventQueue);
@@ -38,9 +40,11 @@ namespace arcade
             void setLibsNames();
             void eventSwitch(Event &event);
             void runGame();
+            void handleUserName(arcade::Event &eventQueue);
 
             size_t _selectedGraphic;
             size_t _selectedGame;
+            std::string _userName;
             std::vector<std::string> _gameLibs;
             std::vector<std::string> _graphicLibs;
     };

@@ -149,7 +149,7 @@ void arcade::SDL2::setExtras(const Text &extras)
     SDL_Surface *surface = TTF_RenderText_Solid(font, extras.getContent().c_str(), color);
     if (!surface) {
         TTF_CloseFont(font);
-        throw LoadingException("Can't render text");
+        return;
     }
     SDL_Texture *texture = SDL_CreateTextureFromSurface(this->_renderer.get(), surface);
     if (!texture) {
