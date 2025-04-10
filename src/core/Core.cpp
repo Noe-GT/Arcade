@@ -135,9 +135,9 @@ void arcade::Core::handleCommands()
                 if (value != "")
                     this->_userName = value;
         }
-        this->_game->getData().getTexts().pop_back();
         if (this->_game->getData().getTexts().empty())
             return;
+        this->_game->getData().getTexts().pop_back();
         temp = this->_game->getData().getTexts().back().getContent();
     }
 }
