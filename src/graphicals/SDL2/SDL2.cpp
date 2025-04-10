@@ -8,6 +8,26 @@
 #include "graphicals/SDL2/SDL2.hpp"
 
 const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventMap = {
+    {SDLK_KP_0, Event::Type::NUMPAD0},
+    {SDLK_KP_1, Event::Type::NUMPAD1},
+    {SDLK_KP_2, Event::Type::NUMPAD2},
+    {SDLK_KP_3, Event::Type::NUMPAD3},
+    {SDLK_KP_4, Event::Type::NUMPAD4},
+    {SDLK_KP_5, Event::Type::NUMPAD5},
+    {SDLK_KP_6, Event::Type::NUMPAD6},
+    {SDLK_KP_7, Event::Type::NUMPAD7},
+    {SDLK_KP_8, Event::Type::NUMPAD8},
+    {SDLK_KP_9, Event::Type::NUMPAD9},
+    {SDLK_0, Event::Type::NUM0},
+    {SDLK_1, Event::Type::NUM1},
+    {SDLK_2, Event::Type::NUM2},
+    {SDLK_3, Event::Type::NUM3},
+    {SDLK_4, Event::Type::NUM4},
+    {SDLK_5, Event::Type::NUM5},
+    {SDLK_6, Event::Type::NUM6},
+    {SDLK_7, Event::Type::NUM7},
+    {SDLK_8, Event::Type::NUM8},
+    {SDLK_9, Event::Type::NUM9},
     {SDLK_a, Event::Type::A},
     {SDLK_b, Event::Type::B},
     {SDLK_c, Event::Type::C},
@@ -38,10 +58,28 @@ const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventM
     {SDLK_DOWN, Event::Type::DOWN},
     {SDLK_LEFT, Event::Type::LEFT},
     {SDLK_RIGHT, Event::Type::RIGHT},
-    {SDLK_DELETE, Event::Type::DEL},
+    {SDLK_PAGEUP, Event::Type::PAGE_UP},
+    {SDLK_PAGEDOWN, Event::Type::PAGE_DOWN},
     {SDLK_ESCAPE, Event::Type::ESCAPE},
     {SDLK_RETURN, Event::Type::ENTER},
-    {SDLK_SPACE, Event::Type::SPACE}
+    {SDLK_SPACE, Event::Type::SPACE},
+    {SDLK_DELETE, Event::Type::DEL},
+    {SDLK_TAB, Event::Type::TAB},
+    {SDLK_F1, Event::Type::F1},
+    {SDLK_F2, Event::Type::F2},
+    {SDLK_F3, Event::Type::F3},
+    {SDLK_F4, Event::Type::F4},
+    {SDLK_F5, Event::Type::F5},
+    {SDLK_F6, Event::Type::F6},
+    {SDLK_F7, Event::Type::F7},
+    {SDLK_F8, Event::Type::F8},
+    {SDLK_F9, Event::Type::F9},
+    {SDLK_F10, Event::Type::F10},
+    {SDLK_F11, Event::Type::F11},
+    {SDLK_F12, Event::Type::F12},
+    {SDLK_F13, Event::Type::F13},
+    {SDLK_F14, Event::Type::F14},
+    {SDLK_F15, Event::Type::F15}
 };
 
 arcade::SDL2::SDL2()
@@ -50,8 +88,6 @@ arcade::SDL2::SDL2()
         throw LibraryLoadingException("Failed to init SDL2");
     if (TTF_Init() < 0)
         throw LibraryLoadingException("Failed to init SDL_TTF");
-    if (!(IMG_Init(IMG_INIT_PNG) & IMG_INIT_PNG))
-        throw LibraryLoadingException("Failed to init SDL_Image");
     this->_window = SDL_CreateWindow("SDL2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     if (!this->_window)
         throw LibraryLoadingException("Failed to create window SDL2");
@@ -64,7 +100,6 @@ arcade::SDL2::SDL2()
 arcade::SDL2::~SDL2() {
     SDL_DestroyRenderer(this->_renderer);
     SDL_DestroyWindow(this->_window);
-    IMG_Quit();
     TTF_Quit();
     SDL_Quit();
 }
@@ -139,7 +174,7 @@ void arcade::SDL2::setChunk(const std::string &filepath, const SDL_Rect &pos)
         pos.y,
         CHUNK_SIZE,
         CHUNK_SIZE
-        };
+    };
     SDL_RenderCopy(this->_renderer, texture, NULL, &destRect);
     SDL_FreeSurface(surface);
     SDL_DestroyTexture(texture);
