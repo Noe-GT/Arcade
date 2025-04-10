@@ -117,6 +117,8 @@ void arcade::Core::handleCommands()
     size_t delPos;
     std::string command;
     std::string value;
+    std::string gameName;
+    long score;
 
     if (this->_game->getData().getTexts().empty())
         return;
@@ -127,13 +129,18 @@ void arcade::Core::handleCommands()
         if (delPos != std::string::npos) {
             command = temp.substr(0, delPos);
             value = temp.substr(delPos + 1, temp.length());
-            if (command == "$-swgrc")
+            if (command == "$-swgrc") {
                 this->handleLibSwitch(LGRAPH, value);
-            else if (command == "$-swgme")
+            } else if (command == "$-swgme") {
                 this->handleLibSwitch(LGAME, value);
-            else if (command == "$-gusrn")
+            } else if (command == "$-gusrn") {
                 if (value != "")
                     this->_userName = value;
+            } else if (command == "$-score") {
+                gameName = value.substr(0, value.find(';'));
+                score = std::stol(value.substr(value.find(';') + 1));
+                this->setHighScore(gameName, this->_userName, score);
+            }
         }
         this->_game->getData().getTexts().pop_back();
         if (this->_game->getData().getTexts().empty())
@@ -174,4 +181,16 @@ void arcade::Core::menuHandler()
     for (std::string libName : this->_libLister.getGraphicalLibs())
         this->_game->getData().getTexts().push_back(arcade::Text(libName, 0, 0, 0));
     this->_game->getData().getTexts().push_back(arcade::Text("$-libs", 0, 0, 0));
+}
+
+bool arcade::Core::setHighScore(const std::string &gameName, const std::string &username, long score)
+{
+    ScoreManager sm;
+    std::optional<std::pair<std::string, long>> bestScore;
+
+    sm.setNewScore(gameName, username, score);
+    bestScore = sm.getBestScore(gameName);
+    if (bestScore == std::nullopt)
+        return false;
+    return bestScore->first == username && bestScore->second == score;
 }

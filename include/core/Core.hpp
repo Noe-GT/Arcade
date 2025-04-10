@@ -38,6 +38,7 @@ namespace arcade {
             void run();
 
         private:
+            bool setHighScore(const std::string &gameName, const std::string &username, long score);
             bool handleEvents();
             void handleCommands();
             void handleLibSwitch(arcade::Core::Libtype lib, std::string &value);
