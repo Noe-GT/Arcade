@@ -44,6 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: epitechcontent/epitest-docker
+    needs: check_program_compilation
     steps:
       - name: Repository checkout
         uses: actions/checkout@v4
