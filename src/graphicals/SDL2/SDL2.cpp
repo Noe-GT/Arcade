@@ -41,7 +41,19 @@ const std::unordered_map<SDL_Keycode, arcade::Event::Type> arcade::SDL2::_eventM
     {SDLK_DELETE, Event::Type::DEL},
     {SDLK_ESCAPE, Event::Type::ESCAPE},
     {SDLK_RETURN, Event::Type::ENTER},
-    {SDLK_SPACE, Event::Type::SPACE}
+    {SDLK_SPACE, Event::Type::SPACE},
+    {SDLK_F1, Event::Type::F1},
+    {SDLK_F2, Event::Type::F2},
+    {SDLK_F3, Event::Type::F3},
+    {SDLK_F4, Event::Type::F4},
+    {SDLK_F5, Event::Type::F5},
+    {SDLK_F6, Event::Type::F6},
+    {SDLK_F7, Event::Type::F7},
+    {SDLK_F8, Event::Type::F8},
+    {SDLK_F9, Event::Type::F9},
+    {SDLK_F10, Event::Type::F10},
+    {SDLK_F11, Event::Type::F11},
+    {SDLK_F12, Event::Type::F12},
 };
 
 arcade::SDL2::SDL2()
