@@ -138,6 +138,8 @@ void arcade::Core::handleCommands()
         if (this->_game->getData().getTexts().empty())
             return;
         this->_game->getData().getTexts().pop_back();
+        if (this->_game->getData().getTexts().empty())
+            return;
         temp = this->_game->getData().getTexts().back().getContent();
     }
 }
