@@ -54,8 +54,6 @@ jobs:
       - name: Make
         run: make
         timeout-minutes: 2
-      - name: Make clean
-        run: make clean
       - name: Search libs
         shell: bash
         run: |
