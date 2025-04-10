@@ -27,8 +27,8 @@ class ScoreManager
     public:
         ScoreManager();
         ~ScoreManager() = default;
-        std::optional<std::pair<std::string, long>> getBestScore(const std::string &gameName) const;
-        std::optional<std::vector<std::pair<std::string, long>>> getScoresFromGame(const std::string &gameName) const;
+        std::optional<const std::pair<std::string, long>> getBestScore(const std::string &gameName) const;
+        std::optional<const std::vector<std::pair<std::string, long>>> getScoresFromGame(const std::string &gameName) const;
         void setNewScore(const std::string &gameName, const std::string &username, long score);
         void display() const;
 

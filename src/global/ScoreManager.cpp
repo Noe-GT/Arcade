@@ -24,11 +24,9 @@ void ScoreManager::display() const
 
 bool ScoreManager::isExistingUser(const std::string &gameName, const std::string &username) const
 {
-    std::vector<std::pair<std::string, long>> list;
-
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
         return false;
-    list = this->_scoreboard.at(gameName);
+    const std::vector<std::pair<std::string, long>> &list = this->_scoreboard.at(gameName);
     for (size_t i = 0; i < list.size(); i++)
         if (list[i].first == username)
             return true;
@@ -92,19 +90,17 @@ void ScoreManager::sortScoreboard()
     }
 }
 
-std::optional<std::pair<std::string, long>> ScoreManager::getBestScore(const std::string &gameName) const
+std::optional<const std::pair<std::string, long>> ScoreManager::getBestScore(const std::string &gameName) const
 {
-    std::vector<std::pair<std::string, long>> list;
-
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
         return std::nullopt;
-    list = this->_scoreboard.at(gameName);
-    if (list.size() == 0)
+    const std::vector<std::pair<std::string, long>> &list = this->_scoreboard.at(gameName);
+    if (list.empty())
         return std::nullopt;
     return list[0];
 }
 
-std::optional<std::vector<std::pair<std::string, long>>> ScoreManager::getScoresFromGame(const std::string &gameName) const
+std::optional<const std::vector<std::pair<std::string, long>>> ScoreManager::getScoresFromGame(const std::string &gameName) const
 {
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
         return std::nullopt;
@@ -113,22 +109,28 @@ std::optional<std::vector<std::pair<std::string, long>>> ScoreManager::getScores
 
 void ScoreManager::setNewScore(const std::string &gameName, const std::string &username, long score)
 {
-    std::vector<std::pair<std::string, long>> list;
     size_t i = 0;
 
+    // immediatly add new score if game doesnt exist
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end()) {
         this->_scoreboard[gameName].emplace_back(username, score);
         return this->resetScoreboardFile();
     }
-    list = this->_scoreboard.at(gameName);
+    std::vector<std::pair<std::string, long>> &list = this->_scoreboard.at(gameName);
     for (; i < list.size(); i++) {
+        // if the player has already a better score, nothing is changed
         if (list[i].first == username && list[i].second >= score) {
             break;
-        } else if (list[i].second < score) {
+        } else if (list[i].second < score) { // if the new score beats the current one, it is inserted before
             list.insert(list.begin() + i, std::pair(username, score));
             break;
         }
     }
+    // if the score hasnt been inserted or found, it is added to the end
+    if (i == list.size()) {
+        list.push_back(std::pair(username, score));
+    }
+    // the list of score for a game is explored and all scores previously done by the user are deleted
     for (size_t j = 0; j < list.size(); j++) {
         if (j == i) {
             continue;
@@ -136,21 +138,22 @@ void ScoreManager::setNewScore(const std::string &gameName, const std::string &u
             list.erase(list.begin() + j);
         }
     }
+    // the list is resized to only contain MAX_STORABLE_SCORES scores
     while (list.size() > MAX_STORABLE_SCORES) {
         list.pop_back();
     }
+    // the new file is written
     this->resetScoreboardFile();
 }
 
 void ScoreManager::resetScoreboardFile()
 {
-    std::vector<std::pair<std::string, long>> list;
     std::fstream file(".arcade_tmp", std::fstream::out);
 
     if (!file.is_open() || file.bad() || file.fail())
         throw ScoreboardException("Can't open file");
     for (std::pair<const std::string, std::vector<std::pair<std::string, long>>> it : this->_scoreboard) {
-        list = it.second;
+        const std::vector<std::pair<std::string, long>> &list = it.second;
         for (size_t i = 0; i < list.size(); i++) {
             file << it.first << " " << list[i].first << " " << list[i].second << std::endl;
         }
