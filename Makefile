@@ -28,13 +28,16 @@ global:
 	make -C $(GLOBAL_DIR)
 
 core:
+	make global
 	make -C $(CORE_DIR)
 
 games:
+	make global
 	make -C $(GAMES_DIRS)
 	$(foreach file, $(GAMES), make -C $(file);)
 
 graphicals:
+	make global
 	make -C $(GRAPHICAL_DIRS)
 	$(foreach file, $(GRAPHICALS), make -C $(file);)
 
