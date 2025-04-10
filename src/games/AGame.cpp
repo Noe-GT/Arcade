@@ -17,18 +17,14 @@ arcade::Data &arcade::AGame::getData()
     return this->_data;
 }
 
-bool arcade::AGame::setHighScore(const std::string &gameName, long score)
+bool arcade::AGame::setHighScore(const std::string &gameName, const std::string &username, long score)
 {
     ScoreManager sm;
+    std::optional<std::pair<std::string, long>> bestScore;
 
-    try {
-        if (sm.get(gameName) < score) {
-            sm.set(gameName, score);
-            return true;
-        }
+    sm.setNewScore(gameName, username, score);
+    bestScore = sm.getBestScore(gameName);
+    if (bestScore == std::nullopt)
         return false;
-    } catch(const std::out_of_range &e) {
-        sm.set(gameName, score);
-        return true;
-    }
+    return bestScore->first == username && bestScore->second == score;
 }

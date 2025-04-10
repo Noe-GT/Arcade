@@ -84,7 +84,7 @@ void arcade::Snake::handleTexts()
     texts.emplace_back(std::string("SNAKE"), 10, 10, 20);
     if (this->_gameState == AS::GameState::OVER) {
         if (this->_highScore == UNDEFINED) {
-            if (this->setHighScore("snake", this->_snakeLen - BASE_SNAKE_LEN))
+            if (this->setHighScore("snake", "empty", this->_snakeLen - BASE_SNAKE_LEN))
                 this->_highScore = TRUE;
             else
                 this->_highScore = FALSE;

@@ -20,7 +20,7 @@ namespace arcade
             ~AGame() = default;
             virtual void compute(std::queue<arcade::Event> &eventQueue) = 0;
             Data &getData() final;
-            bool setHighScore(const std::string &gameName, long score);
+            bool setHighScore(const std::string &gameName, const std::string &username, long score);
 
         protected:
             enum HighScoreState

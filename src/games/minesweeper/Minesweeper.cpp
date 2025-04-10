@@ -261,7 +261,7 @@ void arcade::Minesweeper::setTexts()
     if (this->_status == WIN) {
         this->_data.getTexts().push_back(Text("You won !", 0, WINDOW_HEIGHT - 120, 30));
         if (this->_highScore == UNDEFINED) {
-            if (this->setHighScore("minesweeper", this->_score))
+            if (this->setHighScore("minesweeper", "empty", this->_score))
                 this->_highScore = TRUE;
             else
                 this->_highScore = FALSE;

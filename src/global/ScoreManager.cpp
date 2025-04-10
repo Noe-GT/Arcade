@@ -9,72 +9,153 @@
 
 ScoreManager::ScoreManager()
 {
+    this->retrScoreboard();
 }
 
-long ScoreManager::get(const std::string &gameName) const
+void ScoreManager::display() const
 {
-    std::fstream file;
-    std::string line;
-    std::stringstream ss;
-    std::string tmp;
+    for (const std::pair<const std::string, std::vector<std::pair<std::string, long>>> &it : this->_scoreboard) {
+        std::cout << it.first << " :" << std::endl;
+        for (size_t i = 0; i < it.second.size(); i++) {
+            std::cout << "\t" << it.second[i].first << " (" << it.second[i].second << ")" << std::endl;
+        }
+    }
+}
 
-    if (!this->isScoreboardSane())
-        throw ScoreboardException("Scoreboard badly formated");
-    file.open(SCOREBOARD_FILENAME, std::fstream::in);
-    if (file.bad() || !file.is_open() || file.fail())
+bool ScoreManager::isExistingUser(const std::string &gameName, const std::string &username) const
+{
+    std::vector<std::pair<std::string, long>> list;
+
+    if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
+        return false;
+    list = this->_scoreboard.at(gameName);
+    for (size_t i = 0; i < list.size(); i++)
+        if (list[i].first == username)
+            return true;
+    return false;
+}
+
+void ScoreManager::retrScoreboard()
+{
+    std::fstream file(SCOREBOARD_FILENAME, std::fstream::in);
+    std::string line;
+    std::istringstream iss;
+    std::string gameName;
+    std::string username;
+    std::string scoreStr;
+    long score;
+
+    if (!file.is_open()) {
+        file.open(SCOREBOARD_FILENAME, std::fstream::out);
+        file.close();
+        return;
+    }
+    if (!file.is_open() || file.bad() || file.fail())
         throw ScoreboardException("Can't open file");
     while (std::getline(file, line)) {
-        ss << line;
-        ss >> tmp;
-        if (tmp == gameName) {
-            ss >> tmp;
+        if (this->getIStringStreamLength(line) != 3) {
             file.close();
-            return std::stol(tmp);
+            throw ScoreboardException("Scoreboard badly formated");
         }
-        ss.str("");
+        iss.str(line);
+        iss >> gameName >> username >> scoreStr;
+        if (!this->isNumber(scoreStr)) {
+            file.close();
+            throw ScoreboardException("Third element in scoreboard must be a number");
+        }
+        score = std::stol(scoreStr);
+        if (!this->isExistingUser(gameName, username))
+            this->_scoreboard[gameName].emplace_back(username, score);
+        iss.clear();
     }
     file.close();
-    throw std::out_of_range("No game named '" + gameName + "' found in scoreboard");
+    this->sortScoreboard();
+    this->delExtraScores();
 }
 
-void ScoreManager::set(const std::string &gameName, long score)
+void ScoreManager::delExtraScores()
 {
-    std::fstream file;
-    std::fstream res;
-    std::string line;
-    std::stringstream ss;
-    std::string tmp;
-    bool found = false;
+    for (std::pair<const std::string, std::vector<std::pair<std::string, long>>> &it : this->_scoreboard)
+        while (it.second.size() > MAX_STORABLE_SCORES)
+            it.second.pop_back();
+}
 
-    if (!this->isScoreboardSane())
-        throw ScoreboardException("Scoreboard badly formated");
-    file.open(SCOREBOARD_FILENAME, std::fstream::in);
-    res.open(".arcade_tmp", std::fstream::out);
-    if (file.bad() || !file.is_open() || file.fail() || res.bad() || !res.is_open() || res.fail())
-        throw ScoreboardException("Can't open file");
-    while (std::getline(file, line)) {
-        ss << line;
-        ss >> tmp;
-        if (tmp == gameName) {
-            found = true;
-            res << tmp;
-            res << " ";
-            res << score;
-            res << "\n";
-        } else {
-            res << line;
-            res << "\n";
+void ScoreManager::sortScoreboard()
+{
+    for (std::pair<const std::string, std::vector<std::pair<std::string, long>>> &it : this->_scoreboard) {
+        std::sort(it.second.begin(), it.second.end(),
+            [](const std::pair<std::string, long> &a, const std::pair<std::string, long> &b)
+            {
+                return a.second > b.second;
+            }
+        );
+    }
+}
+
+std::optional<std::pair<std::string, long>> ScoreManager::getBestScore(const std::string &gameName) const
+{
+    std::vector<std::pair<std::string, long>> list;
+
+    if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
+        return std::nullopt;
+    list = this->_scoreboard.at(gameName);
+    if (list.size() == 0)
+        return std::nullopt;
+    return list[0];
+}
+
+std::optional<std::vector<std::pair<std::string, long>>> ScoreManager::getScoresFromGame(const std::string &gameName) const
+{
+    if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
+        return std::nullopt;
+    return this->_scoreboard.at(gameName);
+}
+
+void ScoreManager::setNewScore(const std::string &gameName, const std::string &username, long score)
+{
+    std::vector<std::pair<std::string, long>> list;
+    size_t i = 0;
+
+    if (this->_scoreboard.find(gameName) == this->_scoreboard.end()) {
+        this->_scoreboard[gameName].emplace_back(username, score);
+        return this->resetScoreboardFile();
+    }
+    list = this->_scoreboard.at(gameName);
+    for (; i < list.size(); i++) {
+        if (list[i].first == username && list[i].second >= score) {
+            break;
+        } else if (list[i].second < score) {
+            list.insert(list.begin() + i, std::pair(username, score));
+            break;
         }
-        ss.str("");
+    }
+    for (size_t j = 0; j < list.size(); j++) {
+        if (j == i) {
+            continue;
+        } else if (list[j].first == username) {
+            list.erase(list.begin() + j);
+        }
+    }
+    while (list.size() > MAX_STORABLE_SCORES) {
+        list.pop_back();
+    }
+    this->resetScoreboardFile();
+}
+
+void ScoreManager::resetScoreboardFile()
+{
+    std::vector<std::pair<std::string, long>> list;
+    std::fstream file(".arcade_tmp", std::fstream::out);
+
+    if (!file.is_open() || file.bad() || file.fail())
+        throw ScoreboardException("Can't open file");
+    for (std::pair<const std::string, std::vector<std::pair<std::string, long>>> it : this->_scoreboard) {
+        list = it.second;
+        for (size_t i = 0; i < list.size(); i++) {
+            file << it.first << " " << list[i].first << " " << list[i].second << std::endl;
+        }
     }
     file.close();
-    if (!found) {
-        res << gameName;
-        res << " ";
-        res << score;
-        res << "\n";
-    }
-    res.close();
     std::remove(SCOREBOARD_FILENAME);
     std::rename(".arcade_tmp", SCOREBOARD_FILENAME);
 }
@@ -87,43 +168,13 @@ bool ScoreManager::isNumber(const std::string &str) const
     return true;
 }
 
-size_t ScoreManager::getStringStreamLength(std::stringstream &&ss) const
+size_t ScoreManager::getIStringStreamLength(const std::string &str) const
 {
     size_t len = 0;
     std::string tmp;
+    std::istringstream iss(str);
 
-    while (ss >> tmp)
+    while (iss >> tmp)
         len++;
     return len;
-}
-
-bool ScoreManager::isScoreboardSane() const
-{
-    std::fstream file(SCOREBOARD_FILENAME, std::fstream::in);
-    std::fstream newFile;
-    std::string line;
-    std::stringstream ss;
-    std::string score;
-
-    if (!file.is_open()) {
-        newFile.open(SCOREBOARD_FILENAME, std::fstream::out);
-        newFile.close();
-        return true;
-    }
-    while (std::getline(file, line)) {
-        if (this->getStringStreamLength(std::stringstream(line)) != 2) {
-            file.close();
-            return false;
-        }
-        ss << line;
-        ss >> score;
-        ss >> score;
-        if (!this->isNumber(score)) {
-            file.close();
-            return false;
-        }
-        ss.str("");
-    }
-    file.close();
-    return true;
 }
