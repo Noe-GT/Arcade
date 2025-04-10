@@ -2,7 +2,7 @@ name: "Arcade - GitHub Actions"
 
 env:
   EXECUTABLE: "arcade"
-  LIBS: "lib/arcade_menu.so;lib/arcade_mineweeper.so;lib/arcade_snake.so;lib/arcade_ncurses.so;lib/arcade_sdl2.so;lib/arcade_sfml.so"
+  LIBS: "lib/arcade_menu.so;lib/arcade_minesweeper.so;lib/arcade_snake.so;lib/arcade_ncurses.so;lib/arcade_sdl2.so;lib/arcade_sfml.so"
 
 on:
   push:
@@ -60,9 +60,9 @@ jobs:
           IFS=';' read -ra libs <<< "${{ env.LIBS }}"
           for lib in "${libs[@]}"; do
             if [ -x "$lib" ] && [ -f "$lib" ]; then
-              echo "Found executable: $lib"
+              echo "Found library: $lib"
             else
-              echo "Missing or not executable: $lib"
+              echo "Missing library: $lib"
               exit 1
             fi
           done
