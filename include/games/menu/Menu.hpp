@@ -15,6 +15,7 @@
 #define MAPX 40
 #define MAPY 30
 #define ASSETS_PATH "assets/games/menu/"
+#define MAX_USERNAME_LENGTH 20
 
 namespace arcade
 {

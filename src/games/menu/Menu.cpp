@@ -148,7 +148,7 @@ void arcade::Menu::handleUserName(arcade::Event &event)
 {
     if (event.getType() == arcade::Event::Type::DEL && !this->_userName.empty())
         this->_userName.pop_back();
-    else if (this->_eventCharMap.find(event.getType()) != this->_eventCharMap.end())
+    else if (this->_userName.size() < MAX_USERNAME_LENGTH && this->_eventCharMap.find(event.getType()) != this->_eventCharMap.end())
         this->_userName.push_back(this->_eventCharMap.at(event.getType()));
 }
 
