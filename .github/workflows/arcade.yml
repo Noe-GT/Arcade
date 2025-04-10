@@ -31,6 +31,7 @@ jobs:
       - name: Make clean
         run: make clean
       - name: Search executable
+        shell: bash
         run: |
           if [ -x "${{ env.EXECUTABLE }}" ] && [ -f "${{ env.EXECUTABLE }}" ]; then
             echo "Found executable: "${{ env.EXECUTABLE }}""
@@ -56,6 +57,7 @@ jobs:
       - name: Make clean
         run: make clean
       - name: Search libs
+        shell: bash
         run: |
           IFS=';' read -ra libs <<< "${{ env.LIBS }}"
           for lib in "${libs[@]}"; do
