@@ -1,0 +1,38 @@
+name: "Arcade - GitHub Actions"
+
+env :
+  EXECUTABLES: "arcade"
+
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    branches:
+      - 'main'
+
+jobs:
+  check_program_compilation:
+    name: Compilation checker
+    runs-on: ubuntu-latest
+    container:
+      image: epitechcontent/epitest-docker
+    steps:
+      - name: Repository checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Make
+        run: make
+        timeout-minutes: 2
+      - name: Make clean
+        run: make clean
+      - name: Search executable files
+        run: |
+          IFS=',' read -ra executables <<< "${{ env.EXECUTABLES }}"
+          for ex in "${executables[@]}"; do
+            find . -type f -name "$ex" -executable -print -quit | grep -s "$ex"
+            if [ "$?" -ne "0" ]; then
+              exit 1
+            fi
+          done
