@@ -26,6 +26,9 @@
 #define ACCELERATION 5 // reduction of the time between movements for each score point
 #define ASSETS_PATH "assets/games/snake/"
 #define BONUS_FOOD_LIFETIME 4000 // time food stays on the map in miliseconds
+#define BOOST_DURATION 1300
+#define BOOST_SPEED_INCREASE 100
+#define BOOST_COOLDOWN 6000
 
 namespace arcade
 {
@@ -107,6 +110,7 @@ namespace arcade
             void addReference(int label, std::string path, char symbol, Data &data);
             void move();
             void handleTexts();
+            void handleTextBoost();
             bool colision(std::pair<int, int> pos);
             void directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct);
             void handleEvents(std::queue<arcade::Event> &eventQueue);
@@ -122,10 +126,12 @@ namespace arcade
             std::pair<int, int> elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> pos);
             std::pair<int, int> elongateSnakeY(arcade::Snake::Direction direct, std::pair<int, int> pos);
             void handleSpeed();
+            void boostSpeed();
 
             arcade::Snake::GameState _gameState;
             std::chrono::steady_clock::time_point _startTime;
-            std::chrono::steady_clock::time_point _timeRef;
+            std::chrono::steady_clock::time_point _lastMove;
+            std::chrono::steady_clock::time_point _lastBoost;
             std::chrono::steady_clock::time_point _currentTime;
             int _snakeLen;
             Direction _direction;
@@ -133,6 +139,7 @@ namespace arcade
             arcade::Snake::Food _food;
             arcade::Snake::Food _bonusFood;
             int _moveInterval;
+            bool _boost;
     };
 };
 

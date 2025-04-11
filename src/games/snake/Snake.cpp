@@ -19,8 +19,9 @@ void arcade::Snake::reset()
 
     this->_gameState = INITIAL_STATE;
     this->_startTime = std::chrono::steady_clock::now();
-    this->_timeRef = this->_startTime;
+    this->_lastMove = this->_startTime;
     this->_currentTime = this->_startTime;
+    this->_lastBoost = this->_startTime;
     this->_snakeLen = BASE_SNAKE_LEN;
     this->_direction = DRIGHT;
     data.getGameMap() = std::vector(MAPY, std::vector(MAPX, 0));
@@ -70,12 +71,12 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING) {
-        if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= this->_moveInterval) {
+        this->handleSpeed();
+        if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_lastMove).count() >= this->_moveInterval) {
             this->move();
-            this->_timeRef = this->_currentTime;
+            this->_lastMove = this->_currentTime;
             this->drawSnake();
         }
-        this->handleSpeed();
         this->handleBonusFood();
     }
     this->handleTexts();
@@ -94,15 +95,25 @@ void arcade::Snake::handleTexts()
     } else if (this->_gameState == AS::GameState::START) {
         texts.emplace_back("(press any key to start)", 450, 400, 20);
     } else {
-        texts.emplace_back(std::string("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN)), 10, 40, 20);
+        texts.emplace_back("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 10, 40, 20);
+        if (!this->_boost)
+            this->handleTextBoost();
         this->_data.getTexts().push_back(Text("'R' to restart / arrows to move / esc to close", 50, 850, 20));
     }
 }
 
-void arcade::Snake::handleSpeed()
+void arcade::Snake::handleTextBoost()
 {
-    this->_moveInterval = BASE_SPEED - (this->_snakeLen - BASE_SNAKE_LEN) * ACCELERATION;
+    std::vector<arcade::Text> &texts = this->getData().getTexts();
+    int cooldown = (BOOST_COOLDOWN / 1000) - std::chrono::duration_cast<std::chrono::seconds>(this->_currentTime - this->_lastBoost).count();
+
+    if (cooldown > 0)
+        texts.emplace_back("Boost: " + std::to_string(cooldown) + "s", 10, 60, 20);
+    else
+        texts.emplace_back("Boost: READY", 10, 60, 20);
 }
+
+
 
 void arcade::Snake::directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct)
 {
@@ -181,6 +192,9 @@ void arcade::Snake::eventMoveSwitch(Event &event)
         case arcade::Event::Type::LEFT:
             if (this->_direction != DRIGHT)
                 this->_direction = DLEFT;
+            break;
+        case arcade::Event::Type::SPACE:
+            this->boostSpeed();
             break;
         default:
             break;
@@ -352,6 +366,8 @@ void arcade::Snake::eat()
         pos = this->elongateSnakeY(direction, pos);
     if (pos == this->_snakeTiles.front()._pos)
         return;
+    if (this->_moveInterval > ACCELERATION)
+        this->_moveInterval -= ACCELERATION;
     this->_snakeTiles.emplace_front(pos, direction);
     this->setMapTile(pos, AS::Chunk::BODY_BOTTOMLEFT);
     this->_snakeLen++;
@@ -362,6 +378,24 @@ void arcade::Snake::handleBonusFood()
     if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_bonusFood.getSpawnTime()).count() > BONUS_FOOD_LIFETIME) {
         this->getData().setGameMapCell(this->_bonusFood.getPos().first, this->_bonusFood.getPos().second, AS::Chunk::EMPTY);
         this->_bonusFood = Food(this->getData(), this->_currentTime, AS::Food::FoodType::BONUS);
+    }
+}
+
+void arcade::Snake::handleSpeed()
+{
+    if (this->_boost &&
+        std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_lastBoost).count() > BOOST_DURATION) {
+        this->_boost = false;
+        this->_moveInterval += BOOST_SPEED_INCREASE;
+    }
+}
+
+void arcade::Snake::boostSpeed()
+{
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_lastBoost).count() > BOOST_COOLDOWN) {
+        this->_lastBoost = this->_currentTime;
+        this->_moveInterval -= BOOST_SPEED_INCREASE;
+        this->_boost = true;
     }
 }
 
