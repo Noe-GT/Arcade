@@ -9,6 +9,7 @@ classDiagram
     IGame : +virtual void compute(queue<Event> &eventQueue)
     IGame : +virtual Data &getData()
     Core : 
+    Global : 
     IGraphical : virtual void display(Data &data)
     IGraphical : virtual void catchEvent(queue<Event> &eventQueue)
     IGame <|-- AGame
@@ -18,38 +19,64 @@ classDiagram
     Core <|-- Core_hpp
     Core <|-- DLLoader
     Core <|-- LibLister
+    Global <|-- Data
+    Global <|-- Event
+    Global <|-- ScoreManager
     IGraphical  <|-- AGraphical
     AGraphical  <|-- SFML
     AGraphical  <|-- SDL2
     AGraphical  <|-- NCurses
+    class ScoreManager {
+        +long get(const string &gameName) const
+        +void set(const string &gameName, long score)
+        +bool isNumber(const string &str) const
+        +size_t getStringStreamLength(stringstream &&ss) const
+        +bool isScoreboardSane() const
+    }
+    class Event {
+        +enum class Type
+        +Type getType() const
+        +pair<int, int> getMousePosition() const
+        +bool isKeyboardEvent() const
+        +bool isMouseEvent() const
+        +Type _type
+        +int _mouseX
+        +int _mouseY
+    }
+    class Data {
+        +vector<std::vector<int>> &getGameMap()
+        +map<int, pair<string, char>> &getMapReferences()
+        +pair<string, char> getReference(int label) const
+        +vector< Text> &getTexts()
+        +void setGameMapCell(size_t x, size_t y, int value)
+    }
     class NCurses {
-        void display(Data &data) final
-        void catchEvent(queue<Event> &eventQueue) final
-        static const unordered_map<int, Type> eventMap
-        void manageMouseEvents(queue<Event> &eventQueue)
-        void drawLine(int length) const
-        void drawMap(Data &data)
-        void displayChar(int label, map<int, pair<string, char>> mapRefs) const
-        void displayTexts(vector< Text> &texts)
-        pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY)
-        
-        WINDOW *_window
-        pair<size_t, size_t> _startPos
-        pair<size_t, size_t> _mapPos
-        size_t _textsN
+        +void display(Data &data) final
+        +void catchEvent(queue<Event> &eventQueue) final
+        +static const unordered_map<int, Type> eventMap
+        +void manageMouseEvents(queue<Event> &eventQueue)
+        +void drawLine(int length) const
+        +void drawMap(Data &data)
+        +void displayChar(int label, map<int, pair<string, char>> mapRefs) const
+        +void displayTexts(vector< Text> &texts)
+        +pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY)
+        +WINDOW *_window
+        +pair<size_t, size_t> _startPos
+        +pair<size_t, size_t> _mapPos
+        +size_t _textsN
      }
     class SDL2 {
-        void display(Data &data) final
-        void catchEvent(queue<Event> &eventQueue) final
-        static const unordered_map<SDL_Keycode, Type> _eventMap
-        void setChunk(const string &filepath, const SDL_Rect &pos)
-        void setExtras(const Text &extras)
-        pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY)
-        shared_ptr <SDL_Surface> _surface
-        shared_ptr <SDL_Window> _window
-        shared_ptr<SDL_Renderer> _renderer
-        SDL_Event _event
-        bool _isRunning
+        +void display(Data &data) final
+        +void catchEvent(queue<Event> &eventQueue) final
+        +static const unordered_map<SDL_Keycode, Type> _eventMap
+        +void setChunk(const string &filepath, const SDL_Rect &pos)
+        +void setExtras(const Text &extras)
+        +pair<int, int> getTilePosFromMouseClick(const int mouseX, const int mouseY)
+        +shared_ptr <SDL_Surface> _surface
+        +shared_ptr <SDL_Window> _window
+        +shared_ptr<SDL_Renderer> _renderer
+        +SDL_Event _event
+        +bool _isRunning
     }
     class SFML {
         +static const unordered_map<Key, Type> _eventMap
