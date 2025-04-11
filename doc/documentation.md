@@ -30,6 +30,8 @@ extern "C"
 - Edit the ```Makefile``` at the root to execute your Makefile. 
 - Compile and run it.
 
+## Game to Core commands
+# Lib switch ($-swgme / $-swgrc)
 if you want your lib to incorporate graphical or game library switching you must do the following:
 - add a new text at the end of the arcade::Data._texts vector.
 - The text must be composed of a keyword ("$-swgrc" for graphical or "$-swgme" for game).
@@ -40,6 +42,8 @@ Here are some examples:
 - "$-swgme:$arcade_snake.so"
 - "$-swgrc:$next"
 - "$-swgrc:$arcade_sfml.so"
+
+# Player name change ($-swply)
 
 ## Menu
 Library names are passed to menu from core through the arcade::Data._texts vector of the menu under the following format:

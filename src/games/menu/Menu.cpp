@@ -39,7 +39,7 @@ const std::unordered_map<arcade::Event::Type, char> arcade::Menu::_eventCharMap 
 arcade::Menu::Menu():
     _selectedGraphic(0),
     _selectedGame(0),
-    _userName(""),
+    _playerName(""),
     _gameLibs(),
     _graphicLibs()
 {
@@ -98,12 +98,12 @@ void arcade::Menu::handleTexts()
     if (!this->_graphicLibs.empty())
         texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 100, 440, 30);
     texts.emplace_back(std::string(""), 0, 0, 0);
-    texts.emplace_back(std::string("Username:"), 100, 500, 35);
-    texts.emplace_back(std::string(this->_userName), 100, 540, 30);
+    texts.emplace_back(std::string("Playername:"), 100, 500, 35);
+    texts.emplace_back(std::string(this->_playerName), 100, 540, 30);
     texts.emplace_back(std::string(""), 0, 0, 0);
     this->handleLeadeboard();
     texts.emplace_back(std::string(""), 0, 0, 0);
-    texts.emplace_back(std::string("( graphical <> | game ^v | username a->z | start ENTER )"), 100, 800, 20);
+    texts.emplace_back(std::string("( graphical <> | game ^v | playername a->z | start ENTER )"), 100, 800, 20);
 }
 
 void arcade::Menu::handleLeadeboard()
@@ -165,17 +165,17 @@ void arcade::Menu::eventSwitch(Event &event)
             this->runGame();
             break;
         default:
-            this->handleUserName(event);
+            this->handlePlayerName(event);
             break;
     }
 }
 
-void arcade::Menu::handleUserName(arcade::Event &event)
+void arcade::Menu::handlePlayerName(arcade::Event &event)
 {
-    if (event.getType() == arcade::Event::Type::DEL && !this->_userName.empty())
-        this->_userName.pop_back();
-    else if (this->_userName.size() < MAX_USERNAME_LENGTH && this->_eventCharMap.find(event.getType()) != this->_eventCharMap.end())
-        this->_userName.push_back(this->_eventCharMap.at(event.getType()));
+    if (event.getType() == arcade::Event::Type::DEL && !this->_playerName.empty())
+        this->_playerName.pop_back();
+    else if (this->_playerName.size() < MAX_PLAYER_NAME_LENGTH && this->_eventCharMap.find(event.getType()) != this->_eventCharMap.end())
+        this->_playerName.push_back(this->_eventCharMap.at(event.getType()));
 }
 
 
@@ -183,7 +183,7 @@ void arcade::Menu::runGame()
 {
     this->getData().getTexts().emplace_back("$-swgme:" + this->_gameLibs[this->_selectedGame], -400, -400, 0);
     this->getData().getTexts().emplace_back("$-swgrc:" + this->_graphicLibs[this->_selectedGraphic], -400, -400, 0);
-    this->getData().getTexts().emplace_back("$-gusrn:" + this->_userName, -400, -400, 0);
+    this->getData().getTexts().emplace_back("$-swply:" + this->_playerName, -400, -400, 0);
 }
 
 extern "C"

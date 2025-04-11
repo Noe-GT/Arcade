@@ -22,13 +22,13 @@ void ScoreManager::display() const
     }
 }
 
-bool ScoreManager::isExistingUser(const std::string &gameName, const std::string &username) const
+bool ScoreManager::isExistingPlayer(const std::string &gameName, const std::string &playerName) const
 {
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end())
         return false;
     const std::vector<std::pair<std::string, long>> &list = this->_scoreboard.at(gameName);
     for (size_t i = 0; i < list.size(); i++)
-        if (list[i].first == username)
+        if (list[i].first == playerName)
             return true;
     return false;
 }
@@ -39,7 +39,7 @@ void ScoreManager::retrScoreboard()
     std::string line;
     std::istringstream iss;
     std::string gameName;
-    std::string username;
+    std::string playerName;
     std::string scoreStr;
     long score;
 
@@ -56,14 +56,14 @@ void ScoreManager::retrScoreboard()
             throw ScoreboardException("Scoreboard badly formated");
         }
         iss.str(line);
-        iss >> gameName >> username >> scoreStr;
+        iss >> gameName >> playerName >> scoreStr;
         if (!this->isNumber(scoreStr)) {
             file.close();
             throw ScoreboardException("Third element in scoreboard must be a number");
         }
         score = std::stol(scoreStr);
-        if (!this->isExistingUser(gameName, username))
-            this->_scoreboard[gameName].emplace_back(username, score);
+        if (!this->isExistingPlayer(gameName, playerName))
+            this->_scoreboard[gameName].emplace_back(playerName, score);
         iss.clear();
     }
     file.close();
@@ -107,34 +107,34 @@ std::optional<const std::vector<std::pair<std::string, long>>> ScoreManager::get
     return this->_scoreboard.at(gameName);
 }
 
-void ScoreManager::setNewScore(const std::string &gameName, const std::string &username, long score)
+void ScoreManager::setNewScore(const std::string &gameName, const std::string &playerName, long score)
 {
     size_t i = 0;
 
     // immediatly add new score if game doesnt exist
     if (this->_scoreboard.find(gameName) == this->_scoreboard.end()) {
-        this->_scoreboard[gameName].emplace_back(username, score);
+        this->_scoreboard[gameName].emplace_back(playerName, score);
         return this->resetScoreboardFile();
     }
     std::vector<std::pair<std::string, long>> &list = this->_scoreboard.at(gameName);
     for (; i < list.size(); i++) {
         // if the player has already a better score, nothing is changed
-        if (list[i].first == username && list[i].second >= score) {
+        if (list[i].first == playerName && list[i].second >= score) {
             break;
         } else if (list[i].second < score) { // if the new score beats the current one, it is inserted before
-            list.insert(list.begin() + i, std::pair(username, score));
+            list.insert(list.begin() + i, std::pair(playerName, score));
             break;
         }
     }
     // if the score hasnt been inserted or found, it is added to the end
     if (i == list.size()) {
-        list.push_back(std::pair(username, score));
+        list.push_back(std::pair(playerName, score));
     }
-    // the list of score for a game is explored and all scores previously done by the user are deleted
+    // the list of score for a game is explored and all scores previously done by the player are deleted
     for (size_t j = 0; j < list.size(); j++) {
         if (j == i) {
             continue;
-        } else if (list[j].first == username) {
+        } else if (list[j].first == playerName) {
             list.erase(list.begin() + j);
         }
     }

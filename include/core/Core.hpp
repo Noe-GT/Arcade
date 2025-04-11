@@ -38,7 +38,7 @@ namespace arcade {
             void run();
 
         private:
-            bool setHighScore(const std::string &gameName, const std::string &username, long score);
+            bool setHighScore(const std::string &gameName, const std::string &playerName, long score);
             bool handleEvents();
             void handleCommands();
             void handleLibSwitch(arcade::Core::Libtype lib, std::string &value);
@@ -48,7 +48,7 @@ namespace arcade {
 
             arcade::LibLister _libLister;
             size_t _menuLib;
-            std::string _userName;
+            std::string _playerName;
             std::unique_ptr<DLLoader> _graphLoader;
             std::unique_ptr<DLLoader> _gameLoader;
             std::unique_ptr<IGraphical> _graphical;

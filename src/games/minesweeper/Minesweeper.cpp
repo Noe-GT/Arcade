@@ -262,7 +262,7 @@ void arcade::Minesweeper::setTexts()
     } else if (this->_status == LOSE)
         this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 120, 30));
     this->_data.getTexts().push_back(Text("Press 'R' to restart", 0, WINDOW_HEIGHT - 30, 30));
-    if (this->_status == WIN)
+    if (this->_status == WIN || this->_status == LOSE)
         this->_data.getTexts().push_back(Text("$-score:" + std::to_string(this->_score), 0, 0, 0));
 }
 

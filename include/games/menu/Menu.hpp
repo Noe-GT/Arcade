@@ -16,7 +16,7 @@
 #define MAPX 40
 #define MAPY 30
 #define ASSETS_PATH "assets/games/menu/"
-#define MAX_USERNAME_LENGTH 20
+#define MAX_PLAYER_NAME_LENGTH 20
 
 namespace arcade
 {
@@ -42,12 +42,12 @@ namespace arcade
             void setLibsNames();
             void runGame();
             void eventSwitch(Event &event);
-            void handleUserName(arcade::Event &eventQueue);
+            void handlePlayerName(arcade::Event &eventQueue);
             void handleLeadeboard();
 
             size_t _selectedGraphic;
             size_t _selectedGame;
-            std::string _userName;
+            std::string _playerName;
             std::vector<std::string> _gameLibs;
             std::vector<std::string> _graphicLibs;
     };

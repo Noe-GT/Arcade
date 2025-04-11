@@ -10,7 +10,7 @@
 arcade::Core::Core(const std::string &graphicalLib):
     _libLister(),
     _menuLib(this->_libLister.getIndexGame(MENU_LIB)),
-    _userName("user")
+    _playerName("player")
 {
     if (!this->_libLister.isGraphicalLib(graphicalLib))
         throw LibraryLoadingException("Invalid graphical library: " + graphicalLib);
@@ -133,12 +133,12 @@ void arcade::Core::handleCommands()
                 this->handleLibSwitch(LGRAPH, value);
             } else if (command == "$-swgme") {
                 this->handleLibSwitch(LGAME, value);
-            } else if (command == "$-gusrn") {
+            } else if (command == "$-swply") {
                 if (value != "")
-                    this->_userName = value;
+                    this->_playerName = value;
             } else if (command == "$-score") {
                 score = std::stol(value.substr(value.find(':') + 1));
-                this->setHighScore(this->_libLister.getGameLibs()[this->_loadedGame], this->_userName, score);
+                this->setHighScore(this->_libLister.getGameLibs()[this->_loadedGame], this->_playerName, score);
             }
         }
         if (this->_game->getData().getTexts().empty())
@@ -184,14 +184,14 @@ void arcade::Core::menuHandler()
     this->_game->getData().getTexts().push_back(arcade::Text("$-libs", 0, 0, 0));
 }
 
-bool arcade::Core::setHighScore(const std::string &gameName, const std::string &username, long score)
+bool arcade::Core::setHighScore(const std::string &gameName, const std::string &playerName, long score)
 {
     ScoreManager sm;
     std::optional<std::pair<std::string, long>> bestScore;
 
-    sm.setNewScore(gameName, username, score);
+    sm.setNewScore(gameName, playerName, score);
     bestScore = sm.getBestScore(gameName);
     if (bestScore == std::nullopt)
         return false;
-    return bestScore->first == username && bestScore->second == score;
+    return bestScore->first == playerName && bestScore->second == score;
 }
