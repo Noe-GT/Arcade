@@ -252,10 +252,37 @@ extern "C"
 - Compile and test it !
 > **Note:** You can't launch your game directly with```./arcade lib/aracade_game.so```, this is only with graphical lib and you will select your game in the menu
 
+----
 
 ### Add a new graphical library
 
 To add a new graphical library in this arcade, you **must** follow these steps:
+
+- Create a folder in ```src/graphicals``` and ```include/graphicals``` folders (example: ```src/graphicals/SDL2```/```include/graphicals/SDL2```).
+- In this folder in ```src```, create a Makefile that will compile your graphical lib and put ```.o``` in a ```bin``` folder (you can have an example [here](../src/graphicals/SDL2/Makefile)).
+- **Your lib must follow this format ```arcade_[graphical_lib_name].so``` in ```./lib``` folder**.
+- Add your Makefile in the global [```./Makefile```](../Makefile) in ```GRAPHICALS``` section.
+- Your main class of your game must add these [extern C functions](assets/externc.png):
+```cpp
+extern "C"
+{
+    bool *isGame()
+    {
+        return false;
+    }
+
+    arcade::IGame *getLibEntryPoint()
+    {
+        return new arcade::[YOUR_GRAPHICAL_LIB_CLASS];
+    }
+}
+```
+- Your game must inherit from [```AGraphcial```](../include/graphicals/AGraphical.hpp) and implement at least functions in [```IGraphcial```](../include/graphicals/IGraphical.hpp) and [```AGraphcial```](../include/graphicals/AGraphical.hpp)
+- Compile and test it !
+
+____
+
+### Add switching library
 
 if you want your lib to incorporate graphical or game library switching you must do the following:
 - add a new text at the end of the arcade::Data._texts vector.
@@ -267,6 +294,8 @@ Here are some examples:
 - "$-swgme:$arcade_snake.so"
 - "$-swgrc:$next"
 - "$-swgrc:$arcade_sfml.so"
+
+----
 
 ## Menu
 Library names are passed to menu from core through the arcade::Data._texts vector of the menu under the following format:
