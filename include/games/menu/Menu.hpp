@@ -10,6 +10,7 @@
 
 #include "games/AGame.hpp"
 #include "core/LibLister.hpp"
+#include "global/ScoreManager.hpp"
 
 #define AM arcade::Menu
 #define MAPX 40
@@ -34,14 +35,15 @@ namespace arcade
             static const std::unordered_map<arcade::Event::Type, char> _eventCharMap;
 
         private:
-            void handleTexts();
-            void handleEvents(std::queue<arcade::Event> &eventQueue);
             void init_mapReferences(arcade::Data &data);
             void addReference(int label, std::string path, char symbol, Data &data);
+            void handleTexts();
+            void handleEvents(std::queue<arcade::Event> &eventQueue);
             void setLibsNames();
-            void eventSwitch(Event &event);
             void runGame();
+            void eventSwitch(Event &event);
             void handleUserName(arcade::Event &eventQueue);
+            void handleLeadeboard();
 
             size_t _selectedGraphic;
             size_t _selectedGame;

@@ -84,7 +84,7 @@ void arcade::Snake::handleTexts()
     if (this->_gameState == AS::GameState::OVER) {
         texts.emplace_back("GAME OVER!", 450, 350, 40);
         texts.emplace_back("(press any key to restart)", 450, 400, 20);
-        texts.emplace_back("$-score:snake;" + std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 0);
+        texts.emplace_back("$-score:" + std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 0, 0, 0);
     } else if (this->_gameState == AS::GameState::START) {
         texts.emplace_back("(press any key to start)", 450, 400, 20);
     } else {

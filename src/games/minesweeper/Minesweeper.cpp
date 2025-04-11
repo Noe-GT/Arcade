@@ -263,7 +263,7 @@ void arcade::Minesweeper::setTexts()
         this->_data.getTexts().push_back(Text("You lost !", 0, WINDOW_HEIGHT - 120, 30));
     this->_data.getTexts().push_back(Text("Press 'R' to restart", 0, WINDOW_HEIGHT - 30, 30));
     if (this->_status == WIN)
-        this->_data.getTexts().push_back(Text("$-score:minesweeper;" + std::to_string(this->_score), 0, 0, 0));
+        this->_data.getTexts().push_back(Text("$-score:" + std::to_string(this->_score), 0, 0, 0));
 }
 
 void arcade::Minesweeper::incrTile(size_t x, size_t y)

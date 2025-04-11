@@ -88,15 +88,41 @@ void arcade::Menu::handleTexts()
     if (!texts.empty() && texts.back().getContent() == "$-libs")
         this->setLibsNames();
     texts.clear();
-    texts.emplace_back(std::string("ARCADE"), 480, 250, 50);
-    texts.emplace_back(std::string("Game:"), 325, 400, 20);
+    texts.emplace_back(std::string("ARCADE"), 100, 200, 75);
+    texts.emplace_back(std::string(""), 0, 0, 0);
+    texts.emplace_back(std::string("Game:"), 100, 300, 35);
     if (!this->_gameLibs.empty())
-        texts.emplace_back(this->_gameLibs[this->_selectedGame], 325, 450, 20);
-    texts.emplace_back(std::string("Graphic lib:"), 725, 400, 20);
+        texts.emplace_back(this->_gameLibs[this->_selectedGame], 100, 340, 30);
+    texts.emplace_back(std::string(""), 0, 0, 0);
+    texts.emplace_back(std::string("Graphic lib:"), 100, 400, 35);
     if (!this->_graphicLibs.empty())
-        texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 725, 450, 20);
-    texts.emplace_back(std::string("Username:"), 500, 550, 20);
-    texts.emplace_back(std::string(this->_userName), 500, 600, 20);
+        texts.emplace_back(this->_graphicLibs[this->_selectedGraphic], 100, 440, 30);
+    texts.emplace_back(std::string(""), 0, 0, 0);
+    texts.emplace_back(std::string("Username:"), 100, 500, 35);
+    texts.emplace_back(std::string(this->_userName), 100, 540, 30);
+    texts.emplace_back(std::string(""), 0, 0, 0);
+    this->handleLeadeboard();
+    texts.emplace_back(std::string(""), 0, 0, 0);
+    texts.emplace_back(std::string("( graphical <> | game ^v | username a->z | start ENTER )"), 100, 800, 20);
+}
+
+void arcade::Menu::handleLeadeboard()
+{
+    std::vector<arcade::Text> &texts = this->getData().getTexts();
+    ScoreManager sm;
+    std::optional<std::vector<std::pair<std::string, long>>> scores;
+    int index = 0;
+
+    texts.emplace_back("LEADERBOARD", 650, 250, 35);
+    scores = sm.getScoresFromGame(this->_gameLibs[this->_selectedGame]);
+    if (scores.has_value()) {
+        for (std::pair<std::string, long> score : scores.value()) {
+            texts.emplace_back(score.first + " : " + std::to_string(score.second), 650, 300 + (35 * index), 30);
+            index++;
+        }
+    } else {
+        texts.emplace_back("no scores", 650, 300, 30);
+    }
 }
 
 void arcade::Menu::handleEvents(std::queue<arcade::Event> &eventQueue)

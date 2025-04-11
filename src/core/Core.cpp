@@ -137,9 +137,8 @@ void arcade::Core::handleCommands()
                 if (value != "")
                     this->_userName = value;
             } else if (command == "$-score") {
-                gameName = value.substr(0, value.find(';'));
-                score = std::stol(value.substr(value.find(';') + 1));
-                this->setHighScore(gameName, this->_userName, score);
+                score = std::stol(value.substr(value.find(':') + 1));
+                this->setHighScore(this->_libLister.getGameLibs()[this->_loadedGame], this->_userName, score);
             }
         }
         if (this->_game->getData().getTexts().empty())
