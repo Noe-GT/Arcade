@@ -36,6 +36,7 @@ void arcade::Snake::reset()
     this->drawSnake();
     this->_food = Food(data, 10, 15, this->_currentTime, AS::Food::FoodType::NORMAL);
     this->_bonusFood = Food(data, 3, 6, this->_currentTime, AS::Food::FoodType::BONUS);
+    this->_moveInterval = BASE_SPEED;
 }
 
 void arcade::Snake::init_mapReferences(arcade::Data &data)
@@ -69,12 +70,13 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING) {
-        if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= BASE_SPEED) {
+        if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= this->_moveInterval) {
             this->move();
             this->_timeRef = this->_currentTime;
             this->drawSnake();
         }
-        this->handleFood();
+        this->handleSpeed();
+        this->handleBonusFood();
     }
     this->handleTexts();
 }
@@ -95,6 +97,11 @@ void arcade::Snake::handleTexts()
         texts.emplace_back(std::string("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN)), 10, 40, 20);
         this->_data.getTexts().push_back(Text("'R' to restart / arrows to move / esc to close", 50, 850, 20));
     }
+}
+
+void arcade::Snake::handleSpeed()
+{
+    this->_moveInterval = BASE_SPEED - (this->_snakeLen - BASE_SNAKE_LEN) * ACCELERATION;
 }
 
 void arcade::Snake::directionSwitch(std::pair<int, int> &pos, arcade::Snake::Direction direct)
@@ -350,9 +357,9 @@ void arcade::Snake::eat()
     this->_snakeLen++;
 }
 
-void arcade::Snake::handleFood()
+void arcade::Snake::handleBonusFood()
 {
-    if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_bonusFood.getSpawnTime()).count() > FOOD_LIFETIME) {
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_bonusFood.getSpawnTime()).count() > BONUS_FOOD_LIFETIME) {
         this->getData().setGameMapCell(this->_bonusFood.getPos().first, this->_bonusFood.getPos().second, AS::Chunk::EMPTY);
         this->_bonusFood = Food(this->getData(), this->_currentTime, AS::Food::FoodType::BONUS);
     }
