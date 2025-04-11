@@ -340,7 +340,7 @@ extern "C"
         return true;
     }
 
-    arcade::IGame *getLibEntryPoint()
+    arcade::IGame *entryPoint()
     {
         return new arcade::Minesweeper;
     }

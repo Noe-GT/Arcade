@@ -237,12 +237,12 @@ To add a new game in this arcade, you **must** follow these steps:
 ```cpp
 extern "C"
 {
-    bool *isGame()
+    bool isGame()
     {
         return true;
     }
 
-    arcade::IGame *getLibEntryPoint()
+    arcade::IGame *entryPoint()
     {
         return new arcade::[YOUR_GAME_CLASS];
     }
@@ -266,12 +266,12 @@ To add a new graphical library in this arcade, you **must** follow these steps:
 ```cpp
 extern "C"
 {
-    bool *isGame()
+    bool isGame()
     {
         return false;
     }
 
-    arcade::IGame *getLibEntryPoint()
+    arcade::IGame *entryPoint()
     {
         return new arcade::[YOUR_GRAPHICAL_LIB_CLASS];
     }

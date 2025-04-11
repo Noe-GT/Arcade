@@ -238,7 +238,7 @@ extern "C"
         return false;
     }
 
-    arcade::IGraphical *getLibEntryPoint()
+    arcade::IGraphical *entryPoint()
     {
         return new arcade::SDL2;
     }

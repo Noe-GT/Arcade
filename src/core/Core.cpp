@@ -18,9 +18,9 @@ arcade::Core::Core(const std::string &graphicalLib):
         throw LibraryLoadingException("Invalid game library: " + std::string(MENU_LIB));
 
     this->_graphLoader = std::make_unique<DLLoader>(graphicalLib);
-    this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
+    this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("entryPoint"));
     this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + MENU_LIB);
-    this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
+    this->_game.reset(this->_gameLoader->getInstance<IGame>("entryPoint"));
 
     this->_loadedGame = this->_menuLib;
     this->_loadedGraphical = this->_libLister.getIndexGraphical(graphicalLib);
@@ -80,12 +80,12 @@ void arcade::Core::libSwitch(arcade::Core::Libtype type, size_t toLoad)
     if (type == LGRAPH && this->_loadedGraphical != toLoad) {
         this->_graphical.reset();
         this->_graphLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGraphicalLibs()[toLoad]);
-        this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("getLibEntryPoint"));
+        this->_graphical.reset(this->_graphLoader->getInstance<IGraphical>("entryPoint"));
         this->_loadedGraphical = toLoad;
     } else if (type == LGAME && this->_loadedGame != toLoad) {
         this->_game.reset();
         this->_gameLoader = std::make_unique<DLLoader>(this->_libLister.getLibDirectory() + this->_libLister.getGameLibs()[toLoad]);
-        this->_game.reset(this->_gameLoader->getInstance<IGame>("getLibEntryPoint"));
+        this->_game.reset(this->_gameLoader->getInstance<IGame>("entryPoint"));
         this->_loadedGame = toLoad;
         if (this->_loadedGame == this->_menuLib)
             this->menuHandler();
