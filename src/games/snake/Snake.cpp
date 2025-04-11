@@ -89,6 +89,7 @@ void arcade::Snake::handleTexts()
         texts.emplace_back("(press any key to start)", 450, 400, 20);
     } else {
         texts.emplace_back(std::string("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN)), 10, 40, 20);
+        this->_data.getTexts().push_back(Text("'R' to restart / arrows to move / esc to close", 50, 850, 20));
     }
 }
 
@@ -178,8 +179,11 @@ void arcade::Snake::handleEvents(std::queue<arcade::Event> &eventQueue)
         } else if (this->_gameState == AS::GameState::OVER) {
             if (eventQueue.front().getType() != arcade::Event::Type::ESCAPE)
                 this->reset();
-        } else
+        } else {
+            if (eventQueue.front().getType() == arcade::Event::Type::R)
+                this->reset();
             this->eventMoveSwitch(eventQueue.front());
+        }
         eventQueue.pop();
     }
 }
