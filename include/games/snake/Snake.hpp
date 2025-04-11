@@ -24,6 +24,7 @@
 #define BASE_SNAKE_LEN 4
 #define BASE_SPEED 200 // time in miliseconds between movements (low is fast)
 #define ASSETS_PATH "assets/games/snake/"
+#define FOOD_LIFETIME 7000 // time food stays on the map in miliseconds
 
 namespace arcade
 {
@@ -78,11 +79,14 @@ namespace arcade
             {
                 public:
                     Food();
-                    Food(Data &data);
-                    Food(Data &data, int x, int y);
+                    Food(Data &data, std::chrono::steady_clock::time_point time);
+                    Food(Data &data, int x, int y, std::chrono::steady_clock::time_point time);
+                    std::chrono::steady_clock::time_point getSpawnTime() const;
+                    std::pair<int, int> &getPos();
                     ~Food() = default;
                 private:
-                    std::pair<int,int> _pos;
+                    std::pair<int, int> _pos;
+                    std::chrono::steady_clock::time_point _spawnTime;
             };
 
             Snake();
@@ -105,6 +109,7 @@ namespace arcade
             void drawSnakeTail(int i);
             void drawSnakeBody(int i);
             void eat();
+            void handleFood();
             int getMapTile(std::pair<int, int> pos);
             std::pair<int, int> elongateSnakeX(arcade::Snake::Direction direct, std::pair<int, int> pos);
             std::pair<int, int> elongateSnakeY(arcade::Snake::Direction direct, std::pair<int, int> pos);
