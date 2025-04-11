@@ -28,7 +28,7 @@
 #define BONUS_FOOD_LIFETIME 4000 // time food stays on the map in miliseconds
 #define BOOST_DURATION 1300
 #define BOOST_SPEED_INCREASE 100
-#define BOOST_COOLDOWN 6000
+#define BOOST_COOLDOWN 7000
 
 namespace arcade
 {
