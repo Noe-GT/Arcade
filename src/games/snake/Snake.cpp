@@ -42,7 +42,7 @@ void arcade::Snake::init_mapReferences(arcade::Data &data)
 {
     this->addReference(AS::Chunk::EMPTY, "empty.png", '-', data);
     this->addReference(AS::Chunk::FOOD, "apple.png", 'F', data);
-    this->addReference(AS::Chunk::BONUS_FOOD, "gold_apple.png", 'F', data);
+    this->addReference(AS::Chunk::BONUS_FOOD, "gold_apple.png", 'B', data);
     this->addReference(AS::Chunk::HEAD_UP, "head_up.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_DOWN, "head_down.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_RIGHT, "head_right.png", 'o', data);
