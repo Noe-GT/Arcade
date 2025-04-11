@@ -225,25 +225,37 @@ classDiagram
 
 ---
 
-To add a new game or a new graphic library to this arcade, you must follow these rules:
+### Add a new game
 
-- You have to create a folder with the name of the game or the graphical library and place it in the good folder (```./src/games/[FOLDER]``` ```./include/games/[FOLDER]``` for games and ```./src/graphicals/[FOLDER]``` ```./include/graphicals/[FOLDER]```).
-- Your game must inherit from [```./include/games/IGame.hpp```](../include/games/IGame.hpp) and implements methods. It is the same for graphic library ([```./include/graphicals/IGraphical.hpp```](../include/graphicals/IGraphical.hpp)).
-- Create an [extern C function](assets/externc.png) in your class. This function will be executed when your shared object will be load in the program. Your function must be called ```getLibEntryPoint``` and return a C pointer to a ```IGame``` or ```IGraphical``` object.
+To add a new game in this arcade, you **must** follow these steps:
 
-Example:
+- Create a folder in ```src/games``` and ```include/games``` folders (example: ```src/games/snake```/```include/games/snake```).
+- In this folder in ```src```, create a Makefile that will compile your game and put ```.o``` in a ```bin``` folder (you can have an example [here](../src/games/snake/Makefile)).
+- **Your lib must follow this format ```arcade_[game_name].so``` in ```./lib``` folder**.
+- Add your Makefile in the global [```./Makefile```](../Makefile) in ```GAMES``` section.
+- Your main class of your game must add these [extern C functions](assets/externc.png):
 ```cpp
 extern "C"
 {
-    your_lib *getLibEntryPoint(void)
+    bool *isGame()
     {
-        return new your_lib;
+        return true;
+    }
+
+    arcade::IGame *getLibEntryPoint()
+    {
+        return new arcade::[YOUR_GAME_CLASS];
     }
 }
 ```
-- Create your Makefile in your folder to compile your game or graphical library in shared object. Your shared object must be called in that way: ```arcade_[NAME_LIB_OR_GAME].so``` and it will be located in ```./lib/``` folder.
-- Edit the ```Makefile``` at the root to execute your Makefile. 
-- Compile and run it.
+- Your game must inherit from [```AGame```](../include/games/AGame.hpp) and implement at least functions in [```IGame```](../include/games/IGame.hpp) and [```AGame```](../include/games/AGame.hpp)
+- Compile and test it !
+> **Note:** You can't launch your game directly with```./arcade lib/aracade_game.so```, this is only with graphical lib and you will select your game in the menu
+
+
+### Add a new graphical library
+
+To add a new graphical library in this arcade, you **must** follow these steps:
 
 if you want your lib to incorporate graphical or game library switching you must do the following:
 - add a new text at the end of the arcade::Data._texts vector.
