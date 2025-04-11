@@ -41,6 +41,15 @@ namespace arcade {
                 return func();
             };
 
+            bool isGame(const std::string &instanceName) const
+            {
+                std::function<bool()> func = reinterpret_cast<bool (*)()>(dlsym(this->_lib, instanceName.c_str()));
+
+                if (!func)
+                    throw LibraryLoadingException(dlerror());
+                return func();
+            };
+
         private:
             void *_lib;
     };

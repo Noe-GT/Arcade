@@ -188,9 +188,9 @@ void arcade::Menu::runGame()
 
 extern "C"
 {
-    bool *isGame()
+    bool isGame()
     {
-        return new bool(true);
+        return true;
     }
 
     arcade::IGame *getLibEntryPoint()

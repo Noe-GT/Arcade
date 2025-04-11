@@ -377,9 +377,9 @@ _pos(x, y)
 
 extern "C"
 {
-    bool *isGame()
+    bool isGame()
     {
-        return new bool(true);
+        return true;
     }
 
     arcade::IGame *getLibEntryPoint()

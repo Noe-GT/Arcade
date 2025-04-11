@@ -193,9 +193,9 @@ void arcade::SFML::catchEvent(std::queue<arcade::Event> &eventQueue)
 
 extern "C"
 {
-    bool *isGame()
+    bool isGame()
     {
-        return new bool(false);
+        return false;
     }
 
     arcade::IGraphical *getLibEntryPoint()

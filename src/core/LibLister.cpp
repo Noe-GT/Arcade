@@ -14,7 +14,7 @@ _libDirectory(LIB_DIRECTORY)
     struct dirent *dirent;
     std::vector<std::string> libs;
     std::string tmp;
-    std::unique_ptr<bool> libGame;
+    bool libGame;
 
     if (!dir)
         throw PathFindingException("Can't find 'lib' directory");
@@ -28,10 +28,10 @@ _libDirectory(LIB_DIRECTORY)
     closedir(dir);
     for (size_t i = 0; i < libs.size(); i++) {
         arcade::DLLoader loader(this->_libDirectory + libs[i]);
-        libGame.reset(loader.getInstance<bool>("isGame"));
-        if (libGame && !*libGame)
+        libGame = loader.isGame("isGame");
+        if (!libGame)
             this->_graphicalLibs.push_back(libs[i]);
-        else if (libGame && *libGame)
+        else if (libGame)
             this->_gameLibs.push_back(libs[i]);
         else
             throw LibraryLoadingException("Unknown library type");
