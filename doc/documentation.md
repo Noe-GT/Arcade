@@ -27,15 +27,24 @@ extern "C"
 }
 ```
 - Create your Makefile in your folder to compile your game or graphical library in shared object. Your shared object must be called in that way: ```arcade_[NAME_LIB_OR_GAME].so``` and it will be located in ```./lib/``` folder.
-- Edit the ```Makefile``` at the root to execute your Makefile. 
+- Edit the ```Makefile``` at the root to execute your Makefile.
 - Compile and run it.
 
 ## Game to Core commands
+- commands must always be added at the end of the arcade::Data._texts vector
+- commands always begin with "$-"
+- commands can be added in chain
+- a colon must be used to separate the command from the value "$-cmd:value"
+
+# Available commands:
+- swgme / swgrc
+- swply
+- score
+
 # Lib switch ($-swgme / $-swgrc)
-if you want your lib to incorporate graphical or game library switching you must do the following:
-- add a new text at the end of the arcade::Data._texts vector.
-- The text must be composed of a keyword ("$-swgrc" for graphical or "$-swgme" for game).
-- Following the keyword must be colons and the lib name or the keyword $next.
+Graphical or game library switching.
+Commands : "$-swgrc" for graphical or "$-swgme" for game.
+Following the Commands must be colons and the lib name or the keyword $next.
 
 Here are some examples:
 - "$-swgme:$next"
@@ -43,7 +52,24 @@ Here are some examples:
 - "$-swgrc:$next"
 - "$-swgrc:$arcade_sfml.so"
 
+$next switches to the next available lib, ignoring the menu.
+
 # Player name change ($-swply)
+Change stored player name.
+Following the Command must be colons and the player name.
+
+Here are some examples:
+- "$-swply:duckling"
+- "$-swply:iamtheplayer"
+
+# New score ($-score)
+Add new score to the leaderboard if it is a high score.
+Following the Command must be colons and the score as a number.
+
+Here are some examples:
+- "$-score:54"
+- "$-score:147526"
+- "$-score:0"
 
 ## Menu
 Library names are passed to menu from core through the arcade::Data._texts vector of the menu under the following format:
