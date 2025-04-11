@@ -75,7 +75,6 @@ _textsN(0)
 
 arcade::NCurses::~NCurses()
 {
-    std::cout << "Ncurses destroy" << std::endl;
     endwin();
 }
 
