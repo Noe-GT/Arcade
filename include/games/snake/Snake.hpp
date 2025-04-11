@@ -48,6 +48,7 @@ namespace arcade
             enum Chunk {
                 EMPTY,
                 FOOD,
+                BONUS_FOOD,
                 HEAD_UP,
                 HEAD_DOWN,
                 HEAD_RIGHT,
@@ -78,15 +79,21 @@ namespace arcade
             class Food
             {
                 public:
+                    enum FoodType {
+                        NORMAL,
+                        BONUS
+                    };
+
                     Food();
-                    Food(Data &data, std::chrono::steady_clock::time_point time);
-                    Food(Data &data, int x, int y, std::chrono::steady_clock::time_point time);
+                    Food(Data &data, std::chrono::steady_clock::time_point time, AS::Food::FoodType type);
+                    Food(Data &data, int x, int y, std::chrono::steady_clock::time_point time, AS::Food::FoodType type);
                     std::chrono::steady_clock::time_point getSpawnTime() const;
                     std::pair<int, int> &getPos();
                     ~Food() = default;
                 private:
                     std::pair<int, int> _pos;
                     std::chrono::steady_clock::time_point _spawnTime;
+                    AS::Food::FoodType _type;
             };
 
             Snake();
@@ -122,6 +129,7 @@ namespace arcade
             Direction _direction;
             std::deque<SnakeTile> _snakeTiles;
             arcade::Snake::Food _food;
+            arcade::Snake::Food _bonusFood;
     };
 };
 

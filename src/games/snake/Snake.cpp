@@ -34,13 +34,15 @@ void arcade::Snake::reset()
     this->_snakeTiles.emplace_back(std::pair(19, 15), this->_direction);
     this->_snakeTiles.emplace_back(std::pair(20, 15), this->_direction);
     this->drawSnake();
-    this->_food = Food(data, 10, 15, this->_currentTime);
+    this->_food = Food(data, 10, 15, this->_currentTime, AS::Food::FoodType::NORMAL);
+    this->_bonusFood = Food(data, 3, 6, this->_currentTime, AS::Food::FoodType::BONUS);
 }
 
 void arcade::Snake::init_mapReferences(arcade::Data &data)
 {
     this->addReference(AS::Chunk::EMPTY, "empty.png", '-', data);
     this->addReference(AS::Chunk::FOOD, "apple.png", 'F', data);
+    this->addReference(AS::Chunk::BONUS_FOOD, "gold_apple.png", 'F', data);
     this->addReference(AS::Chunk::HEAD_UP, "head_up.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_DOWN, "head_down.png", 'o', data);
     this->addReference(AS::Chunk::HEAD_RIGHT, "head_right.png", 'o', data);
@@ -67,12 +69,12 @@ void arcade::Snake::compute(std::queue<arcade::Event> &eventQueue)
     this->handleEvents(eventQueue);
     this->_currentTime = std::chrono::steady_clock::now();
     if (this->_gameState == arcade::Snake::GameState::RUNNING) {
-            this->handleFood();
-            if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= BASE_SPEED) {
-                this->move();
-                this->_timeRef = this->_currentTime;
-            }
-        this->drawSnake();
+        if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_timeRef).count() >= BASE_SPEED) {
+            this->move();
+            this->_timeRef = this->_currentTime;
+            this->drawSnake();
+        }
+        this->handleFood();
     }
     this->handleTexts();
 }
@@ -117,13 +119,15 @@ void arcade::Snake::move()
 {
     std::pair<int, int> pos = this->_snakeTiles.back()._pos;
     bool eat = false;
+    int chunkType;
 
     this->directionSwitch(pos, this->_direction);
     if (this->colision(pos)) {
         this->_gameState = arcade::Snake::GameState::OVER;
     }
     else {
-        if (this->getData().getGameMap()[pos.second][pos.first] == AS::Chunk::FOOD) {
+        chunkType = this->getData().getGameMap()[pos.second][pos.first];
+        if (chunkType == AS::Chunk::FOOD || chunkType == AS::Chunk::BONUS_FOOD) {
             eat = true;
             this->eat();
         }
@@ -132,7 +136,10 @@ void arcade::Snake::move()
         this->_snakeTiles.pop_front();
         this->_snakeTiles.front()._direction = this->_snakeTiles[1]._direction;
         if (eat) {
-            this->_food = Food(this->getData(), this->_currentTime);
+            if (chunkType == AS::Chunk::BONUS_FOOD)
+                this->_bonusFood = Food(this->getData(), this->_currentTime, AS::Food::FoodType::BONUS);
+            else
+                this->_food = Food(this->getData(), this->_currentTime, AS::Food::FoodType::NORMAL);
         }
     }
 }
@@ -141,7 +148,8 @@ bool arcade::Snake::colision(std::pair<int, int> pos)
 {
     if (pos.first >= MAPX || pos.first < 0 || pos.second >= MAPY || pos.second < 0 ||
         (this->getData().getGameMap()[pos.second][pos.first] != AS::Chunk::EMPTY &&
-        this->getData().getGameMap()[pos.second][pos.first] != AS::Chunk::FOOD)) {
+        this->getData().getGameMap()[pos.second][pos.first] != AS::Chunk::FOOD &&
+        this->getData().getGameMap()[pos.second][pos.first] != AS::Chunk::BONUS_FOOD)) {
         return true;
     }
     return false;
@@ -344,9 +352,9 @@ void arcade::Snake::eat()
 
 void arcade::Snake::handleFood()
 {
-    if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_food.getSpawnTime()).count() > FOOD_LIFETIME) {
-        this->getData().setGameMapCell(this->_food.getPos().first, this->_food.getPos().second, AS::Chunk::EMPTY);
-        this->_food = Food(this->getData(), this->_currentTime);
+    if (std::chrono::duration_cast<std::chrono::milliseconds>(this->_currentTime - this->_bonusFood.getSpawnTime()).count() > FOOD_LIFETIME) {
+        this->getData().setGameMapCell(this->_bonusFood.getPos().first, this->_bonusFood.getPos().second, AS::Chunk::EMPTY);
+        this->_bonusFood = Food(this->getData(), this->_currentTime, AS::Food::FoodType::BONUS);
     }
 }
 
@@ -367,9 +375,10 @@ _pos(-1, -1)
 {
 }
 
-arcade::Snake::Food::Food(Data &data, std::chrono::steady_clock::time_point time) :
+arcade::Snake::Food::Food(Data &data, std::chrono::steady_clock::time_point time, AS::Food::FoodType type) :
 _pos(-1, -1),
-_spawnTime(time)
+_spawnTime(time),
+_type(type)
 {
     RandGen rg;
 
@@ -377,14 +386,21 @@ _spawnTime(time)
         this->_pos.first = rg.get<size_t>(0, MAPX - 1);
         this->_pos.second = rg.get<size_t>(0, MAPY - 1);
     }
-    data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
+    if (type == AS::Food::FoodType::BONUS)
+        data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::BONUS_FOOD);
+    else
+        data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
 }
 
-arcade::Snake::Food::Food(Data &data, int x, int y, std::chrono::steady_clock::time_point time) :
+arcade::Snake::Food::Food(Data &data, int x, int y, std::chrono::steady_clock::time_point time, AS::Food::FoodType type) :
 _pos(x, y),
-_spawnTime(time)
+_spawnTime(time),
+_type(type)
 {
-    data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
+    if (type == AS::Food::FoodType::BONUS)
+        data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::BONUS_FOOD);
+    else
+        data.setGameMapCell(this->_pos.first, this->_pos.second, AS::Chunk::FOOD);
 }
 
 std::chrono::steady_clock::time_point arcade::Snake::Food::getSpawnTime() const
