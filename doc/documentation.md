@@ -271,7 +271,7 @@ extern "C"
         return false;
     }
 
-    arcade::IGame *entryPoint()
+    arcade::IGraphical *entryPoint()
     {
         return new arcade::[YOUR_GRAPHICAL_LIB_CLASS];
     }
