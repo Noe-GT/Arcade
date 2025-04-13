@@ -97,7 +97,7 @@ void arcade::Snake::handleTexts()
     } else {
         texts.emplace_back("Score: " + std::to_string(this->_snakeLen - BASE_SNAKE_LEN), 10, 40, 20);
         this->handleTextBoost();
-        this->_data.getTexts().push_back(Text("'R' to restart / arrows to move / esc to close", 50, 850, 20));
+        this->_data.getTexts().push_back(Text("'R' to restart / arrows to move / space to boost / esc to close", 50, 850, 20));
     }
 }
 
