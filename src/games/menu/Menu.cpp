@@ -103,7 +103,7 @@ void arcade::Menu::handleTexts()
     texts.emplace_back(std::string(""), 0, 0, 0);
     this->handleLeadeboard();
     texts.emplace_back(std::string(""), 0, 0, 0);
-    texts.emplace_back(std::string("( graphical <> | game ^v | playername a->z | start ENTER )"), 100, 800, 20);
+    texts.emplace_back(std::string("( graphical <> | game ^v | playername a->z + del | start ENTER )"), 100, 800, 20);
 }
 
 void arcade::Menu::handleLeadeboard()
